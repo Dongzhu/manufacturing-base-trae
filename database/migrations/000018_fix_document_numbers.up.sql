@@ -1,0 +1,4 @@
+-- 000018: 单据编号规范化
+-- 说明：编号规则为「前缀 + yyyyMMdd + 4位序号」，需通过 Go 迁移工具执行（读取 system_settings 前缀并按 created_at 重排）。
+-- 执行命令（在 backend-go 目录下）：
+--   go run ./cmd/fix-docnos

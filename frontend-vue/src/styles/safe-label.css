@@ -1,0 +1,37 @@
+/**
+ * safe-label.css - 单行 ellipsis 兜底样式
+ *
+ * 用法：使用 useSafeLabel() 渲染的 span 元素会自动带 .safe-label 类名
+ * 适用于：
+ *  - NSelect / NTree / NPopover 内部 label
+ *  - DataTable 列 render 函数返回的 span
+ *  - 任意需要"单行截断 + title 兜底"的容器
+ */
+.safe-label {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+  /* 防止 transform/opacity 影响 ellipsis 计算 */
+  min-width: 0;
+}
+
+/* 表格列内的单行文本 */
+.n-data-table .safe-label {
+  width: 100%;
+}
+
+/* Naive UI 下拉菜单项内的 label 限定宽度 */
+.n-base-select-menu .safe-label,
+.n-tree-node-content__text .safe-label {
+  max-width: 100%;
+  display: inline-block;
+}
+
+/* Drawer/Modal/Form 容器内的关键信息 span */
+.n-drawer .safe-label,
+.n-modal .safe-label {
+  max-width: 100%;
+}

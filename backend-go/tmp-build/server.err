@@ -1,0 +1,3 @@
+2026/07/15 06:35:14 AutoMigrate 已跳过（默认关闭）。如需开发环境自动迁移：传入 --auto-migrate 或设置 AUTO_MIGRATE=1；生产环境请使用 cmd/migrate
+2026/07/15 06:35:14 cache: Redis 已连接
+2026/07/15 06:35:14 智造系统 Go 服务启动于 http://localhost:15055

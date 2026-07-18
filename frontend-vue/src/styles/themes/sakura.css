@@ -1,0 +1,117 @@
+/* ============================================================
+ * 樱花粉主题 (Sakura)
+ * ------------------------------------------------------------
+ * 灵感来自日本樱花季
+ * 浅粉底 + 樱粉主色 + 桃粉强调，浪漫温柔
+ * ============================================================ */
+
+[data-theme="sakura"] {
+  /* 背景层级 —— 浅粉 */
+  --color-bg-base: #fdf2f8;
+  --color-bg-elevated: #ffffff;
+  --color-bg-surface: #fef7fa;
+  --color-bg-hover: rgba(236, 72, 153, 0.06);
+  --color-bg-active: rgba(236, 72, 153, 0.1);
+  --color-bg-selected: rgba(236, 72, 153, 0.14);
+
+  /* 渐变 —— 樱雪 */
+  --gradient-bg: linear-gradient(180deg, #fdf2f8 0%, #fce7f3 100%);
+
+  /* 文字层级 */
+  --text-primary: #500724;
+  --text-secondary: #831843;
+  --text-tertiary: #4b5563;
+  --text-disabled: #9ca3af;
+  --text-inverse: #ffffff;
+
+  /* 边框 —— 樱粉半透明 */
+  --border-color: rgba(236, 72, 153, 0.2);
+  --border-color-strong: rgba(244, 114, 182, 0.4);
+  --border-color-light: rgba(236, 72, 153, 0.12);
+  --glass-border: rgba(236, 72, 153, 0.18);
+
+  /* 语义色 —— 樱粉主色 */
+  --color-primary: #ec4899;
+  --color-primary-hover: #f472b6;
+  --color-primary-pressed: #db2777;
+  --color-primary-light: rgba(236, 72, 153, 0.1);
+
+  /* 主题专属色：桃粉 */
+  --color-electric: #f472b6;
+  --color-electric-light: rgba(244, 114, 182, 0.12);
+
+  /* 状态色 */
+  --color-success: #059669;
+  --color-success-hover: #10b981;
+  --color-success-light: rgba(5, 150, 105, 0.1);
+
+  --color-warning: #d97706;
+  --color-warning-hover: #f59e0b;
+  --color-warning-light: rgba(217, 119, 6, 0.1);
+
+  --color-error: #dc2626;
+  --color-error-hover: #ef4444;
+  --color-error-light: rgba(220, 38, 38, 0.1);
+
+  --color-info: #ec4899;
+  --color-info-light: rgba(236, 72, 153, 0.1);
+
+  /* 链接/强调色 */
+  --color-link: #db2777;
+  --color-accent: #f9a8d4;
+
+  /* 卡片 */
+  --color-card-bg: #ffffff;
+  --color-card-border: rgba(236, 72, 153, 0.15);
+  --color-card-shadow: 0 4px 16px rgba(80, 7, 36, 0.08);
+
+  /* 输入框 */
+  --color-input-bg: #ffffff;
+  --color-input-border: rgba(236, 72, 153, 0.25);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(236, 72, 153, 0.15);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(236, 72, 153, 0.35);
+  --scrollbar-track: rgba(253, 242, 248, 0.5);
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(80, 7, 36, 0.06);
+  --shadow-md: 0 4px 16px rgba(80, 7, 36, 0.1);
+  --shadow-lg: 0 8px 32px rgba(80, 7, 36, 0.14);
+  --shadow-focus: 0 0 0 2px rgba(236, 72, 153, 0.3);
+  --shadow-glow: 0 0 16px rgba(236, 72, 153, 0.18);
+
+  /* 遮罩 */
+  --color-overlay: rgba(80, 7, 36, 0.4);
+  --color-backdrop: rgba(253, 242, 248, 0.85);
+
+  /* 侧边栏 */
+  --sidebar-bg: #500724;
+  --sidebar-item-text: rgba(252, 231, 243, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(236, 72, 153, 0.28);
+  --sidebar-item-hover-bg: rgba(244, 114, 182, 0.15);
+  --sidebar-group-text: rgba(252, 231, 243, 0.62);
+  --sidebar-arrow-color: rgba(252, 231, 243, 0.52);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(255, 255, 255, 0.85);
+  --topbar-bg-sticky: rgba(255, 255, 255, 0.95);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(255, 255, 255, 0.95);
+  --bottom-nav-border: rgba(236, 72, 153, 0.15);
+
+  /* 标签 */
+  --tag-bg: rgba(236, 72, 153, 0.1);
+  --tag-text: #db2777;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(236, 72, 153, 0.25), rgba(249, 168, 212, 0.15));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #ec4899 0%, #f472b6 100%);
+}

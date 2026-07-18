@@ -1,0 +1,117 @@
+/* ============================================================
+ * 宇宙深空主题 (Cosmic)
+ * ------------------------------------------------------------
+ * 灵感来自深空星云 + 银河系
+ * 深空蓝底 + 星光紫 + 极光青，浩瀚神秘
+ * ============================================================ */
+
+[data-theme="cosmic"] {
+  /* 背景层级 —— 深空 */
+  --color-bg-base: #050714;
+  --color-bg-elevated: #0a0e22;
+  --color-bg-surface: #131836;
+  --color-bg-hover: rgba(99, 102, 241, 0.08);
+  --color-bg-active: rgba(99, 102, 241, 0.14);
+  --color-bg-selected: rgba(99, 102, 241, 0.2);
+
+  /* 渐变 —— 深空星云 */
+  --gradient-bg: linear-gradient(180deg, #050714 0%, #0a0e22 50%, #131836 100%);
+
+  /* 文字层级 —— 星光 */
+  --text-primary: rgba(240, 245, 255, 0.95);
+  --text-secondary: rgba(200, 210, 245, 0.80);
+  --text-tertiary: rgba(160, 175, 215, 0.62);
+  --text-disabled: rgba(120, 135, 175, 0.42);
+  --text-inverse: #050714;
+
+  /* 边框 —— 星光半透明 */
+  --border-color: rgba(99, 102, 241, 0.25);
+  --border-color-strong: rgba(6, 182, 212, 0.4);
+  --border-color-light: rgba(99, 102, 241, 0.12);
+  --glass-border: rgba(99, 102, 241, 0.2);
+
+  /* 语义色 —— 宇宙紫主色 */
+  --color-primary: #6366f1;
+  --color-primary-hover: #818cf8;
+  --color-primary-pressed: #4f46e5;
+  --color-primary-light: rgba(99, 102, 241, 0.18);
+
+  /* 主题专属色：星光青 */
+  --color-electric: #06b6d4;
+  --color-electric-light: rgba(6, 182, 212, 0.15);
+
+  /* 状态色 */
+  --color-success: #10b981;
+  --color-success-hover: #34d399;
+  --color-success-light: rgba(16, 185, 129, 0.14);
+
+  --color-warning: #f59e0b;
+  --color-warning-hover: #fbbf24;
+  --color-warning-light: rgba(245, 158, 11, 0.14);
+
+  --color-error: #ef4444;
+  --color-error-hover: #f87171;
+  --color-error-light: rgba(239, 68, 68, 0.14);
+
+  --color-info: #6366f1;
+  --color-info-light: rgba(99, 102, 241, 0.14);
+
+  /* 链接/强调色 */
+  --color-link: #06b6d4;
+  --color-accent: #8b5cf6;
+
+  /* 卡片 */
+  --color-card-bg: rgba(19, 24, 54, 0.72);
+  --color-card-border: rgba(99, 102, 241, 0.22);
+  --color-card-shadow: 0 4px 16px rgba(5, 7, 20, 0.7);
+
+  /* 输入框 */
+  --color-input-bg: rgba(10, 14, 34, 0.85);
+  --color-input-border: rgba(99, 102, 241, 0.3);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(99, 102, 241, 0.18);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(99, 102, 241, 0.4);
+  --scrollbar-track: rgba(10, 14, 34, 0.3);
+
+  /* 阴影 —— 宇宙光晕 */
+  --shadow-sm: 0 1px 3px rgba(5, 7, 20, 0.4);
+  --shadow-md: 0 4px 16px rgba(5, 7, 20, 0.6);
+  --shadow-lg: 0 8px 32px rgba(5, 7, 20, 0.7);
+  --shadow-focus: 0 0 0 2px rgba(99, 102, 241, 0.5);
+  --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.4);
+
+  /* 遮罩 */
+  --color-overlay: rgba(2, 3, 12, 0.7);
+  --color-backdrop: rgba(5, 7, 20, 0.9);
+
+  /* 侧边栏 */
+  --sidebar-bg: rgba(8, 11, 28, 0.96);
+  --sidebar-item-text: rgba(200, 210, 245, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(99, 102, 241, 0.22);
+  --sidebar-item-hover-bg: rgba(99, 102, 241, 0.12);
+  --sidebar-group-text: rgba(200, 210, 245, 0.6);
+  --sidebar-arrow-color: rgba(200, 210, 245, 0.5);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(8, 11, 28, 0.88);
+  --topbar-bg-sticky: rgba(3, 4, 14, 0.98);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(8, 11, 28, 0.96);
+  --bottom-nav-border: rgba(99, 102, 241, 0.2);
+
+  /* 标签 */
+  --tag-bg: rgba(99, 102, 241, 0.18);
+  --tag-text: #818cf8;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.18));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+}

@@ -1,0 +1,8 @@
+﻿-- 000058 down: 逆序删除模型库 5 张表
+SET FOREIGN_KEY_CHECKS=0;
+DROP TABLE IF EXISTS bom_item_models;
+DROP TABLE IF EXISTS model_versions;
+DROP TABLE IF EXISTS model_files;
+DROP TABLE IF EXISTS model_tags;
+DROP TABLE IF EXISTS model_assets;
+SET FOREIGN_KEY_CHECKS=1;

@@ -1,0 +1,10 @@
+CREATE TABLE system_settings (
+  id CHAR(36) PRIMARY KEY,
+  `key` VARCHAR(100) NOT NULL UNIQUE,
+  `value` TEXT NOT NULL,
+  label VARCHAR(200) NOT NULL,
+  category VARCHAR(50) NOT NULL DEFAULT 'general',
+  value_type VARCHAR(20) NOT NULL DEFAULT 'string',
+  description TEXT NULL,
+  updated_at DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

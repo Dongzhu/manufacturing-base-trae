@@ -1,0 +1,41 @@
+﻿src/api/finance.ts(118,14): error TS2741: Property 'void' is missing in type '{ draft: { label: string; type: "default"; }; submitted: { label: string; type: "warning"; }; approved: { label: string; type: "info"; }; rejected: { label: string; type: "error"; }; posted: { label: string; type: "success"; }; reconciled: { ...; }; cancelled: { ...; }; }' but required in type 'Record<CashReceiptStatus, { label: string; type: "info" | "success" | "warning" | "error" | "default"; }>'.
+src/components/ProjectScopeTreeSelect.vue(233,45): error TS2322: Type 'string' is not assignable to type 'boolean | undefined'.
+src/components/ProjectScopeTreeSelect.vue(306,47): error TS2322: Type 'string' is not assignable to type 'boolean | undefined'.
+src/config/traceEvents.ts(480,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(481,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(482,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/views/finance/CashReceiptHubView.vue(355,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/finance/CashReceiptList.vue(183,6): error TS2345: Argument of type '{ search: string; onReset: any; onSearch: any; }' is not assignable to parameter of type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps ...'.
+  Property 'fields' is missing in type '{ search: string; onReset: any; onSearch: any; }' but required in type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; }'.
+src/views/logistics/CustomerListView.vue(174,6): error TS2345: Argument of type '{ search: string; onReset: any; onSearch: any; }' is not assignable to parameter of type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps ...'.
+  Property 'fields' is missing in type '{ search: string; onReset: any; onSearch: any; }' but required in type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; }'.
+src/views/logistics/DeliveryReceiptDetailView.vue(91,67): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/logistics/ShipmentCreateView.vue(45,7): error TS2353: Object literal may only specify known properties, and 'product_model' does not exist in type '{ sales_order_id?: string | undefined; carrier?: string | undefined; tracking_no?: string | undefined; }'.
+src/views/ProcessFlowView.vue(126,5): error TS2322: Type '{ data: LinkGraph; }' is not assignable to type 'LinkGraph | { correlation_id: string; project?: { id: string; code: string; name: string; } | undefined; batch?: { id: string; code: string; name: string; } | undefined; flow_line_id?: string | undefined; current_stage?: string | undefined; context?: { ...; } | undefined; attachments?: { ...; }[] | undefined; links:...'.
+src/views/project/ProjectListView.vue(112,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'boolean' is not assignable to type '(row: any) => boolean'.
+src/views/settings/RolePermissionView.vue(30,7): error TS6198: All destructured elements are unused.
+src/views/settings/UserListView.vue(145,30): error TS2322: Type '(extraParams?: Record<string, string | number | undefined> | undefined) => Promise<void>' is not assignable to type 'MaybeArray<(e: MouseEvent) => void> | undefined'.
+  Type '(extraParams?: Record<string, string | number | undefined> | undefined) => Promise<void>' is not assignable to type '(e: MouseEvent) => void'.
+    Types of parameters 'extraParams' and 'e' are incompatible.
+      Type 'MouseEvent' is not assignable to type 'Record<string, string | number | undefined>'.
+        Index signature for type 'string' is missing in type 'MouseEvent'.
+src/views/templates/CustomTemplateListView.vue(192,3): error TS2322: Type 'LayoutBlock[]' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(192,46): error TS2345: Argument of type 'string[]' is not assignable to parameter of type 'Record<string, string | boolean>'.
+  Index signature for type 'string' is missing in type 'string[]'.
+src/views/templates/CustomTemplateListView.vue(221,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(222,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(224,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(225,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(226,5): error TS2322: Type 'unknown' is not assignable to type 'boolean'.
+src/views/templates/CustomTemplateListView.vue(229,50): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/views/templates/CustomTemplateListView.vue(240,79): error TS2554: Expected 2 arguments, but got 3.
+src/views/templates/CustomTemplateListView.vue(314,10): error TS2322: Type '({ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; } | { title: string; key: string; width: number; type?: undefined; minWidth?: undefined; render?: undefined; } | { ...; } | { ...; } | { ...; })[]' is not assignable to type 'TableColumn<any>[]'.
+  Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; } | { title: string; key: string; width: number; type?: undefined; minWidth?: undefined; render?: undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'TableColumn<any>'.
+    Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type 'TableColumn<any>'.
+      Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type 'TableBaseColumn<any>'.
+        Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type '{ title?: TableColumnTitle | undefined; titleColSpan?: number | undefined; type?: undefined; key: ColumnKey; tree?: boolean | undefined; sorter?: boolean | "default" | Sorter<...> | undefined; ... 21 more ...; rowSpan?: ((rowData: any, rowIndex: number) => number) | undefined; }'.
+          Types of property 'type' are incompatible.
+            Type 'string' is not assignable to type 'undefined'.

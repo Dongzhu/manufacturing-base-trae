@@ -1,0 +1,117 @@
+/* ============================================================
+ * 极光主题 (Aurora)
+ * ------------------------------------------------------------
+ * 灵感来自北欧极光，翠绿 + 极光紫 + 极光青的流动感
+ * 深绿底色营造神秘的自然氛围
+ * ============================================================ */
+
+[data-theme="aurora"] {
+  /* 背景层级 —— 深绿黑色 */
+  --color-bg-base: #001a1f;
+  --color-bg-elevated: #002830;
+  --color-bg-surface: #003a45;
+  --color-bg-hover: rgba(0, 255, 157, 0.08);
+  --color-bg-active: rgba(0, 255, 157, 0.14);
+  --color-bg-selected: rgba(0, 255, 157, 0.2);
+
+  /* 渐变 —— 极光夜幕 */
+  --gradient-bg: linear-gradient(180deg, #001a1f 0%, #002830 50%, #003a45 100%);
+
+  /* 文字层级 */
+  --text-primary: rgba(230, 255, 245, 0.95);
+  --text-secondary: rgba(170, 240, 220, 0.80);
+  --text-tertiary: rgba(120, 200, 180, 0.62);
+  --text-disabled: rgba(100, 170, 150, 0.42);
+  --text-inverse: #001a1f;
+
+  /* 边框 —— 极光绿半透明 */
+  --border-color: rgba(0, 255, 157, 0.22);
+  --border-color-strong: rgba(124, 58, 237, 0.4);
+  --border-color-light: rgba(0, 255, 157, 0.12);
+  --glass-border: rgba(0, 255, 157, 0.2);
+
+  /* 语义色 —— 极光绿主色 */
+  --color-primary: #00ff9d;
+  --color-primary-hover: #4dffb6;
+  --color-primary-pressed: #00cc7d;
+  --color-primary-light: rgba(0, 255, 157, 0.18);
+
+  /* 主题专属色：极光紫 */
+  --color-electric: #7c3aed;
+  --color-electric-light: rgba(124, 58, 237, 0.15);
+
+  /* 状态色 */
+  --color-success: #00ff9d;
+  --color-success-hover: #4dffb6;
+  --color-success-light: rgba(0, 255, 157, 0.14);
+
+  --color-warning: #fbbf24;
+  --color-warning-hover: #fcd34d;
+  --color-warning-light: rgba(251, 191, 36, 0.14);
+
+  --color-error: #ef4444;
+  --color-error-hover: #f87171;
+  --color-error-light: rgba(239, 68, 68, 0.14);
+
+  --color-info: #06b6d4;
+  --color-info-light: rgba(6, 182, 212, 0.14);
+
+  /* 链接/强调色 */
+  --color-link: #06b6d4;
+  --color-accent: #7c3aed;
+
+  /* 卡片 —— 深绿半透明 */
+  --color-card-bg: rgba(0, 58, 69, 0.72);
+  --color-card-border: rgba(0, 255, 157, 0.2);
+  --color-card-shadow: 0 4px 16px rgba(0, 26, 31, 0.65);
+
+  /* 输入框 */
+  --color-input-bg: rgba(0, 40, 48, 0.85);
+  --color-input-border: rgba(0, 255, 157, 0.3);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(0, 255, 157, 0.18);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(0, 255, 157, 0.4);
+  --scrollbar-track: rgba(0, 40, 48, 0.3);
+
+  /* 阴影 —— 极光光晕 */
+  --shadow-sm: 0 1px 3px rgba(0, 26, 31, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 26, 31, 0.6);
+  --shadow-lg: 0 8px 32px rgba(0, 26, 31, 0.7);
+  --shadow-focus: 0 0 0 2px rgba(0, 255, 157, 0.5);
+  --shadow-glow: 0 0 20px rgba(0, 255, 157, 0.35);
+
+  /* 遮罩 */
+  --color-overlay: rgba(0, 12, 15, 0.7);
+  --color-backdrop: rgba(0, 26, 31, 0.9);
+
+  /* 侧边栏 */
+  --sidebar-bg: rgba(0, 22, 28, 0.96);
+  --sidebar-item-text: rgba(170, 240, 220, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(0, 255, 157, 0.22);
+  --sidebar-item-hover-bg: rgba(0, 255, 157, 0.12);
+  --sidebar-group-text: rgba(170, 240, 220, 0.6);
+  --sidebar-arrow-color: rgba(170, 240, 220, 0.5);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(0, 22, 28, 0.88);
+  --topbar-bg-sticky: rgba(0, 14, 18, 0.98);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(0, 22, 28, 0.96);
+  --bottom-nav-border: rgba(0, 255, 157, 0.2);
+
+  /* 标签 */
+  --tag-bg: rgba(0, 255, 157, 0.18);
+  --tag-text: #4dffb6;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(0, 255, 157, 0.22), rgba(124, 58, 237, 0.15));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #00ff9d 0%, #7c3aed 100%);
+}

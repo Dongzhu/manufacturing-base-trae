@@ -1,0 +1,74 @@
+﻿src/components/BomTreePanel.vue(35,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/BomTreePanel.vue(36,5): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/EditButton.vue(111,10): error TS1117: An object literal cannot have multiple properties with the same name.
+src/components/EditButton.vue(131,6): error TS1117: An object literal cannot have multiple properties with the same name.
+src/components/ProjectScopeTreeSelect.vue(233,45): error TS2322: Type 'string' is not assignable to type 'boolean | undefined'.
+src/components/ProjectScopeTreeSelect.vue(306,47): error TS2322: Type 'string' is not assignable to type 'boolean | undefined'.
+src/components/WorkflowActions.vue(130,28): error TS18048: '__VLS_ctx.approvalHistory' is possibly 'undefined'.
+src/config/traceEvents.ts(480,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(481,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(482,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(504,35): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(505,51): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/utils/templatePreview.ts(42,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { title: string; subtitle: string; accent: string; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(47,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { fields: string[]; columns: number; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(52,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { title: string; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(57,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { columns: number; showUnit: true; showStatus: true; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(62,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { company: string; showTime: true; }; }' but required in type 'LayoutComponent'.
+src/utils/visualEditor/core/contractTemplates.ts(166,51): error TS2304: Cannot find name 'ExpiryDate'.
+src/utils/visualEditor/core/contractTemplates.ts(166,71): error TS2304: Cannot find name 'ExpiryDate'.
+src/utils/visualEditor/core/contractTemplates.ts(288,35): error TS2304: Cannot find name 'DepositAmount'.
+src/utils/visualEditor/core/contractTemplates.ts(288,65): error TS2304: Cannot find name 'DepositAmount'.
+src/utils/visualEditor/core/contractTemplates.ts(288,91): error TS2304: Cannot find name 'formatAmountToChinese'.
+src/utils/visualEditor/core/contractTemplates.ts(288,113): error TS2304: Cannot find name 'DepositAmount'.
+src/utils/visualEditor/layout/templates.ts(272,3): error TS2820: Type '"split-1-3"' is not assignable to type 'LayoutTemplateType'. Did you mean '"split-1-2"'?
+src/utils/visualEditor/layout/templates.ts(303,3): error TS2322: Type '"split-2-3"' is not assignable to type 'LayoutTemplateType'.
+src/views/field/FieldRecordFormView.vue(103,34): error TS2322: Type 'number | null' is not assignable to type 'FormattedValue | null | undefined'.
+  Type 'number' is not assignable to type 'FormattedValue | null | undefined'.
+src/views/finance/CashReceiptHubView.vue(74,35): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/finance/CashReceiptHubView.vue(355,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/finance/CashReceiptList.vue(183,6): error TS2345: Argument of type '{ search: string; onReset: any; onSearch: any; }' is not assignable to parameter of type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps ...'.
+  Property 'fields' is missing in type '{ search: string; onReset: any; onSearch: any; }' but required in type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; }'.
+src/views/finance/FinanceDashboardView.vue(90,35): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/finance/PayableImprestView.vue(21,18): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/PayableImprestView.vue(38,33): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/PayableListView.vue(57,27): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/finance/ReceivableImprestView.vue(21,18): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/ReceivableImprestView.vue(38,33): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/ReceivableListView.vue(61,27): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/logistics/CustomerListView.vue(174,6): error TS2345: Argument of type '{ search: string; onReset: any; onSearch: any; }' is not assignable to parameter of type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps ...'.
+  Property 'fields' is missing in type '{ search: string; onReset: any; onSearch: any; }' but required in type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; }'.
+src/views/logistics/DeliveryReceiptDetailView.vue(91,67): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/logistics/ShipmentCreateView.vue(45,7): error TS2353: Object literal may only specify known properties, and 'product_model' does not exist in type '{ sales_order_id?: string | undefined; carrier?: string | undefined; tracking_no?: string | undefined; }'.
+src/views/ProcessFlowView.vue(126,5): error TS2322: Type '{ data: LinkGraph; }' is not assignable to type 'LinkGraph | { correlation_id: string; project?: { id: string; code: string; name: string; } | undefined; batch?: { id: string; code: string; name: string; } | undefined; flow_line_id?: string | undefined; current_stage?: string | undefined; context?: { ...; } | undefined; attachments?: { ...; }[] | undefined; links:...'.
+src/views/production/ProductionOrderListView.vue(40,5): error TS2353: Object literal may only specify known properties, and 'page_size' does not exist in type '{ page?: number | undefined; status?: string | undefined; project_id?: string | undefined; batch_id?: string | undefined; correlation_id?: string | undefined; }'.
+src/views/project/ProjectListView.vue(112,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'boolean' is not assignable to type '(row: any) => boolean'.
+src/views/settings/RolePermissionView.vue(30,7): error TS6198: All destructured elements are unused.
+src/views/settings/UserListView.vue(145,30): error TS2322: Type '(extraParams?: Record<string, string | number | undefined> | undefined) => Promise<void>' is not assignable to type 'MaybeArray<(e: MouseEvent) => void> | undefined'.
+  Type '(extraParams?: Record<string, string | number | undefined> | undefined) => Promise<void>' is not assignable to type '(e: MouseEvent) => void'.
+    Types of parameters 'extraParams' and 'e' are incompatible.
+      Type 'MouseEvent' is not assignable to type 'Record<string, string | number | undefined>'.
+        Index signature for type 'string' is missing in type 'MouseEvent'.
+src/views/templates/CustomTemplateListView.vue(192,3): error TS2322: Type 'LayoutBlock[]' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(192,46): error TS2345: Argument of type 'string[]' is not assignable to parameter of type 'Record<string, string | boolean>'.
+  Index signature for type 'string' is missing in type 'string[]'.
+src/views/templates/CustomTemplateListView.vue(221,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(222,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(224,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(225,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(226,5): error TS2322: Type 'unknown' is not assignable to type 'boolean'.
+src/views/templates/CustomTemplateListView.vue(229,50): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/views/templates/CustomTemplateListView.vue(240,79): error TS2554: Expected 2 arguments, but got 3.
+src/views/templates/CustomTemplateListView.vue(314,10): error TS2322: Type '({ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; } | { title: string; key: string; width: number; type?: undefined; minWidth?: undefined; render?: undefined; } | { ...; } | { ...; } | { ...; })[]' is not assignable to type 'TableColumn<any>[]'.
+  Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; } | { title: string; key: string; width: number; type?: undefined; minWidth?: undefined; render?: undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'TableColumn<any>'.
+    Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type 'TableColumn<any>'.
+      Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type 'TableBaseColumn<any>'.
+        Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type '{ title?: TableColumnTitle | undefined; titleColSpan?: number | undefined; type?: undefined; key: ColumnKey; tree?: boolean | undefined; sorter?: boolean | "default" | Sorter<...> | undefined; ... 21 more ...; rowSpan?: ((rowData: any, rowIndex: number) => number) | undefined; }'.
+          Types of property 'type' are incompatible.
+            Type 'string' is not assignable to type 'undefined'.
+src/views/warehouse/InventoryView.vue(52,71): error TS2353: Object literal may only specify known properties, and 'page_size' does not exist in type '{ page?: number | undefined; }'.

@@ -1,0 +1,5 @@
+﻿
+tsc_output.txt:1050:src/views/contracts/TemplateRenderView.vue(129,69): error TS2339: Property 'var_type' does not exis
+t on type 'ContractTemplateVar'.
+
+

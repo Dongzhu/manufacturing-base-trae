@@ -1,0 +1,4338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BOM Studio V4.0 · 电力行业组件化设计平台</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; }
+
+  :root {
+    --bg-0: #0a0e1a;
+    --bg-1: #0f1524;
+    --bg-2: #161d30;
+    --bg-3: #1d273d;
+    --border: #2a3650;
+    --text-0: #e8edf7;
+    --text-1: #aab6d1;
+    --text-2: #6b7a99;
+    --accent: #4f8cff;
+    --accent-2: #00d4ff;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  body { background: var(--bg-0); color: var(--text-0); }
+
+  .app {
+    display: grid;
+    grid-template-rows: 52px 1fr 28px;
+    height: 100vh;
+  }
+
+  /* ========== 顶部工具栏 ========== */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: var(--bg-1);
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .toolbar-title {
+    font-size: 15px;
+    font-weight: 600;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .toolbar-divider { width: 1px; height: 24px; background: var(--border); flex-shrink: 0; }
+  .tab-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-1);
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { background: var(--bg-2); color: var(--text-0); }
+  .tab-btn.active {
+    background: rgba(79, 140, 255, 0.15);
+    color: var(--accent);
+    border-color: rgba(79, 140, 255, 0.3);
+  }
+  .toolbar-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-2);
+    color: var(--text-1);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-3); color: var(--text-0); border-color: var(--accent); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #3d7aff);
+    color: white;
+    border-color: transparent;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .bom-select {
+    padding: 6px 10px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-0);
+    font-size: 12px;
+    cursor: pointer;
+    max-width: 200px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .bom-select:hover, .bom-select:focus { border-color: var(--accent); }
+  .bom-select option { background: var(--bg-2); color: var(--text-0); }
+  .select-label {
+    font-size: 11px;
+    color: var(--text-2);
+    white-space: nowrap;
+  }
+  .conn-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .conn-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+  .conn-online .conn-dot { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .conn-offline .conn-dot { background: var(--danger); }
+  .conn-demo .conn-dot { background: var(--warning); }
+
+  /* ========== 主内容区 ========== */
+  .main {
+    display: grid;
+    grid-template-columns: 260px 1fr 300px;
+    overflow: hidden;
+  }
+
+  /* ========== 左侧面板 ========== */
+  .left-panel {
+    background: var(--bg-1);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-0);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-header .count {
+    font-size: 11px;
+    color: var(--text-2);
+    font-weight: normal;
+  }
+
+  .category-tabs {
+    display: flex;
+    padding: 8px;
+    gap: 4px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+  .cat-tab {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cat-tab:hover { background: var(--bg-2); color: var(--text-1); }
+  .cat-tab.active { background: rgba(79, 140, 255, 0.2); color: var(--accent); }
+  .cat-count {
+    background: var(--bg-2);
+    color: var(--text-2);
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 10px;
+    min-width: 18px;
+    text-align: center;
+  }
+  .cat-tab.active .cat-count { background: var(--accent); color: #fff; }
+
+  .material-search {
+    padding: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .material-search input {
+    width: 100%;
+    padding: 7px 10px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    color: var(--text-1);
+    border-radius: 5px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .material-search input:focus { border-color: var(--accent); }
+
+  .component-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .comp-empty {
+    text-align: center;
+    color: var(--text-2);
+    padding: 30px 10px;
+    font-size: 12px;
+  }
+  .comp-price {
+    font-size: 10px;
+    color: var(--accent);
+    margin-top: 2px;
+  }
+  .comp-item {
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: grab;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .comp-item:hover {
+    border-color: var(--accent);
+    transform: translateX(2px);
+    background: var(--bg-3);
+  }
+  .comp-item:active { cursor: grabbing; }
+  .comp-item .comp-icon {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    margin-bottom: 6px;
+  }
+  .comp-item .comp-name { font-size: 12px; font-weight: 500; color: var(--text-0); }
+  .comp-item .comp-code { font-size: 10px; color: var(--text-2); margin-top: 2px; }
+  .comp-item .comp-cat {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(79, 140, 255, 0.2);
+    color: var(--accent);
+  }
+
+  /* ========== 中央画布区 ========== */
+  .canvas-area {
+    position: relative;
+    background: var(--bg-0);
+    overflow: hidden;
+  }
+  .canvas-2d, .canvas-3d {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  .canvas-2d.active, .canvas-3d.active { display: block; }
+
+  /* 2D 画布 */
+  .canvas-2d {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background:
+      linear-gradient(rgba(42, 54, 80, 0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42, 54, 80, 0.3) 1px, transparent 1px);
+    background-size: 20px 20px;
+    cursor: default;
+  }
+  .canvas-2d.panning {
+    cursor: grabbing !important;
+  }
+  .canvas-2d.space-pan {
+    cursor: grab;
+  }
+  .canvas-2d.space-pan:active {
+    cursor: grabbing;
+  }
+  .canvas-2d-inner {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .canvas-grid {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 4000px;
+    height: 3000px;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  /* 动态网格背景 - 随缩放变化 */
+  .canvas-2d .grid-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(42, 54, 80, 0.3) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(42, 54, 80, 0.3) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  /* 画布控件 */
+  .canvas-controls {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px;
+    z-index: 50;
+    box-shadow: var(--shadow);
+  }
+  .canvas-ctrl-btn {
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    color: var(--text-1);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .canvas-ctrl-btn:hover {
+    background: var(--bg-3);
+    color: var(--text-0);
+  }
+  .canvas-zoom-label {
+    font-size: 11px;
+    color: var(--text-2);
+    min-width: 48px;
+    text-align: center;
+    padding: 0 4px;
+    user-select: none;
+  }
+  .canvas-hint {
+    position: absolute;
+    bottom: 16px;
+    left: 16px;
+    font-size: 11px;
+    color: var(--text-2);
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .canvas-minimap {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 160px;
+    height: 120px;
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    z-index: 50;
+    overflow: hidden;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+  .canvas-minimap:hover {
+    opacity: 1;
+  }
+  .canvas-minimap-viewport {
+    position: absolute;
+    border: 2px solid var(--accent);
+    background: rgba(79, 140, 255, 0.1);
+    pointer-events: none;
+  }
+  .canvas-node {
+    position: absolute;
+    min-width: 160px;
+    background: var(--bg-2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: move;
+    transition: box-shadow 0.2s, border-color 0.2s;
+    user-select: none;
+  }
+  .canvas-node:hover {
+    border-color: var(--accent);
+    box-shadow: 0 4px 20px rgba(79, 140, 255, 0.3);
+  }
+  .canvas-node.selected {
+    border-color: var(--accent-2);
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15), 0 4px 20px rgba(79, 140, 255, 0.4);
+  }
+  .canvas-node.root {
+    background: linear-gradient(135deg, rgba(79, 140, 255, 0.15), rgba(0, 212, 255, 0.1));
+    border-color: var(--accent);
+  }
+  .canvas-node.subsystem {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(79, 140, 255, 0.08));
+    border-color: #8b5cf6;
+  }
+  .canvas-node.search-match {
+    border-color: var(--warning);
+    box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
+  }
+  .canvas-node.search-current {
+    border-color: var(--warning);
+    box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.5), 0 0 20px rgba(251, 191, 36, 0.3);
+    animation: searchPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes searchPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.5), 0 0 20px rgba(251, 191, 36, 0.3); }
+    50% { box-shadow: 0 0 0 5px rgba(251, 191, 36, 0.3), 0 0 30px rgba(251, 191, 36, 0.5); }
+  }
+  .node-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .node-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    background: rgba(79, 140, 255, 0.2);
+  }
+  .node-title { flex: 1; }
+  .node-name { font-size: 12px; font-weight: 600; color: var(--text-0); }
+  .node-code { font-size: 10px; color: var(--text-2); }
+  .node-body { font-size: 11px; color: var(--text-1); line-height: 1.6; }
+  .node-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    margin-right: 4px;
+    margin-bottom: 2px;
+    border-radius: 3px;
+    font-size: 9px;
+    background: var(--bg-3);
+    color: var(--text-2);
+  }
+  .node-tag.key { background: rgba(251, 191, 36, 0.15); color: var(--warning); }
+  .node-qty {
+    position: absolute;
+    top: -8px; right: -8px;
+    width: 24px; height: 24px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600;
+  }
+
+  .canvas-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .canvas-node { z-index: 1; }
+
+  /* 3D 画布 */
+  .canvas-3d { background: linear-gradient(180deg, #0a0e1a 0%, #0d1525 100%); }
+  #three-canvas { width: 100%; height: 100%; display: block; }
+
+  .view-controls {
+    position: absolute;
+    top: 16px; left: 16px;
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+  }
+  .view-btn {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: rgba(22, 29, 48, 0.9);
+    border: 1px solid var(--border);
+    color: var(--text-1);
+    cursor: pointer;
+    font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    backdrop-filter: blur(10px);
+  }
+  .view-btn:hover { background: var(--bg-3); color: var(--text-0); border-color: var(--accent); }
+  .view-btn.active { color: var(--accent); border-color: var(--accent); background: rgba(79, 140, 255, 0.15); }
+
+  .anim-controls {
+    position: absolute;
+    bottom: 20px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 10;
+    background: rgba(22, 29, 48, 0.9);
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .anim-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: var(--text-1);
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+  }
+  .anim-btn:hover { color: var(--text-0); border-color: var(--accent); }
+  .anim-btn.primary { background: var(--accent); color: white; border-color: transparent; }
+  .anim-btn.primary:hover { opacity: 0.9; }
+
+  .speed-control {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+    border-left: 1px solid var(--border);
+  }
+  .speed-control label { font-size: 11px; color: var(--text-2); }
+  .speed-control input[type="range"] { width: 80px; accent-color: var(--accent); }
+
+  /* 3D 标注 */
+  .annotation {
+    position: absolute;
+    pointer-events: auto;
+    z-index: 5;
+    transform: translate(-50%, -100%);
+  }
+  .annotation-dot {
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border: 2px solid white;
+    border-radius: 50%;
+    position: absolute;
+    bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(79, 140, 255, 0.6); }
+    50% { box-shadow: 0 0 0 8px rgba(79, 140, 255, 0); }
+  }
+  .annotation-label {
+    background: rgba(22, 29, 48, 0.95);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--text-0);
+    white-space: nowrap;
+    margin-bottom: 8px;
+    backdrop-filter: blur(10px);
+  }
+
+  /* ========== 右侧属性面板 ========== */
+  .right-panel {
+    background: var(--bg-1);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .prop-section {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .prop-section-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-0);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .prop-section-title::before {
+    content: '';
+    width: 3px; height: 12px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  .prop-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .prop-label {
+    width: 72px;
+    font-size: 11px;
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+  .prop-value {
+    flex: 1;
+    font-size: 12px;
+    color: var(--text-0);
+    padding: 5px 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+  .prop-input {
+    flex: 1;
+    padding: 5px 8px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-0);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .prop-input:focus { border-color: var(--accent); }
+
+  .custom-fields-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .add-field-btn {
+    padding: 4px 10px;
+    font-size: 11px;
+    background: rgba(79, 140, 255, 0.15);
+    color: var(--accent);
+    border: 1px solid rgba(79, 140, 255, 0.3);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .add-field-btn:hover { background: rgba(79, 140, 255, 0.25); }
+
+  .custom-field-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    background: var(--bg-2);
+    border-radius: 4px;
+  }
+  .custom-field-key {
+    font-size: 11px;
+    color: var(--text-1);
+    min-width: 60px;
+  }
+  .custom-field-val {
+    flex: 1;
+    font-size: 11px;
+    color: var(--text-0);
+  }
+  .field-delete {
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 4px;
+  }
+  .field-delete:hover { color: var(--danger); }
+
+  /* BOM 树 */
+  .bom-tree { flex: 1; overflow-y: auto; padding: 8px; }
+  .tree-node {
+    padding: 6px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .tree-node:hover { background: var(--bg-2); }
+  .tree-node.selected { background: rgba(79, 140, 255, 0.15); color: var(--accent); }
+  .tree-toggle {
+    width: 16px; height: 16px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-2);
+    font-size: 10px;
+    transition: transform 0.2s;
+  }
+  .tree-toggle.expanded { transform: rotate(90deg); }
+  .tree-level-1 { padding-left: 8px; }
+  .tree-level-2 { padding-left: 24px; }
+  .tree-level-3 { padding-left: 40px; }
+  .tree-level-4 { padding-left: 56px; }
+  .tree-level-5 { padding-left: 72px; }
+  .tree-icon { font-size: 14px; }
+  .tree-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tree-qty { color: var(--text-2); font-size: 11px; flex-shrink: 0; }
+
+  /* 统计信息 */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-card {
+    padding: 10px;
+    background: var(--bg-2);
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .stat-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+
+  /* ========== 底部状态栏 ========== */
+  .statusbar {
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: var(--bg-1);
+    border-top: 1px solid var(--border);
+    gap: 16px;
+    font-size: 11px;
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+  .statusbar-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .statusbar-item .val {
+    color: var(--text-1);
+    font-weight: 500;
+  }
+  .statusbar-item .val.accent { color: var(--accent); }
+  .statusbar-item .val.success { color: var(--success); }
+  .statusbar-item .val.warning { color: var(--warning); }
+  .statusbar-sep { width: 1px; height: 16px; background: var(--border); }
+  .statusbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .statusbar input.plan-qty {
+    width: 60px;
+    padding: 2px 6px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    color: var(--text-0);
+    font-size: 11px;
+    text-align: center;
+    outline: none;
+  }
+  .statusbar input.plan-qty:focus { border-color: var(--accent); }
+
+  /* ========== 模态框 ========== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    min-width: 360px;
+    max-width: 480px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .modal-form .form-group { margin-bottom: 14px; }
+  .modal-form label {
+    display: block;
+    font-size: 12px;
+    color: var(--text-1);
+    margin-bottom: 6px;
+  }
+  .modal-form input, .modal-form select, .modal-form textarea {
+    width: 100%;
+    padding: 8px 12px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-0);
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .modal-form input:focus, .modal-form select:focus, .modal-form textarea:focus {
+    border-color: var(--accent);
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  /* ========== Toast ========== */
+  .toast-container {
+    position: fixed;
+    top: 70px;
+    right: 20px;
+    z-index: 2000;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: white;
+    box-shadow: var(--shadow);
+    animation: toastIn 0.3s ease-out;
+    pointer-events: auto;
+    max-width: 320px;
+  }
+  .toast-success { background: linear-gradient(135deg, #059669, #10b981); }
+  .toast-error { background: linear-gradient(135deg, #dc2626, #ef4444); }
+  .toast-info { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+  .toast-warning { background: linear-gradient(135deg, #d97706, #f59e0b); }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--text-2); }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--text-2);
+    font-size: 12px;
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+
+  /* Loading spinner */
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* v4.2: 最近使用/收藏 section 样式 */
+  .meta-section {
+    border-top: 1px solid #2a2d35;
+    padding: 8px 12px 4px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .meta-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: #8a8f9a;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding-bottom: 6px;
+  }
+  .meta-clear {
+    color: #5b9dff;
+    cursor: pointer;
+    font-size: 11px;
+    text-transform: none;
+  }
+  .meta-clear:hover { color: #ffffff; }
+  .meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 12px;
+  }
+  .meta-item:hover { background: #1a1d24; }
+  .meta-item-name {
+    color: #d4d6da;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+  .meta-item-code {
+    color: #5b9dff;
+    font-family: monospace;
+    font-size: 11px;
+    margin-right: 6px;
+  }
+  .meta-item-star { color: #5b9dff; cursor: pointer; user-select: none; }
+  .meta-item-star.filled { color: #ffc107; }
+
+  /* v4.2: 画布节点高亮 */
+  .canvas-node.highlighted { outline: 2px solid #5b9dff !important; outline-offset: 2px; }
+  .meta-item.highlighted { background: #1f3a5c; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 顶部工具栏 -->
+  <div class="toolbar">
+    <div class="toolbar-title">BOM Studio V4.0</div>
+    <div class="toolbar-divider"></div>
+    <span class="select-label">产品</span>
+    <select class="bom-select" id="product-select" onchange="onProductChange(this.value)">
+      <option value="">-- 选择产品 --</option>
+    </select>
+    <span class="select-label">BOM</span>
+    <select class="bom-select" id="bom-version-select" onchange="onBOMVersionChange(this.value)">
+      <option value="">-- 选择BOM --</option>
+    </select>
+    <span class="select-label">分类</span>
+    <select class="bom-select" id="category-filter-select" onchange="onCategoryFilterChange(this.value)">
+      <option value="all">全部分类</option>
+    </select>
+    <span class="select-label">子系统</span>
+    <select class="bom-select" id="subsystem-filter-select" onchange="onSubsystemFilterChange(this.value)">
+      <option value="all">全部子系统</option>
+    </select>
+    <span class="select-label">工序</span>
+    <select class="bom-select" id="process-stage-filter-select" onchange="onProcessStageFilterChange(this.value)">
+      <option value="all">全部工序</option>
+    </select>
+    <div class="toolbar-divider"></div>
+    <div class="tab-btn" data-view="tree" onclick="switchView('tree')">BOM树</div>
+    <div class="tab-btn active" data-view="2d" onclick="switchView('2d')">2D画布</div>
+    <div class="tab-btn" data-view="3d" onclick="switchView('3d')">3D组装</div>
+    <div class="toolbar-right">
+      <button class="btn" onclick="addCustomField()">+ 自定义字段</button>
+      <button class="btn" onclick="exportBOM()">导出</button>
+      <button class="btn btn-primary" onclick="saveBOM()" id="save-btn">保存</button>
+      <div class="conn-status conn-demo" id="conn-status">
+        <span class="conn-dot"></span>
+        <span id="conn-text">DEMO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main">
+    <!-- 左侧组件库 -->
+    <div class="left-panel">
+      <div class="panel-header">
+        <span>组件库</span>
+        <span class="count" id="comp-count">0 个</span>
+      </div>
+      <div class="category-tabs" id="category-tabs"></div>
+      <div class="material-search">
+        <input id="material-search" type="text" placeholder="🔍 搜索物料编码 / 名称 / 规格" oninput="onMaterialSearchInput(this.value)" />
+      </div>
+      <!-- v4.2: 最近使用物料区 -->
+      <div class="meta-section" id="recent-section" style="display:none;">
+        <div class="meta-section-header"><span>⏱ 最近使用</span><span class="meta-clear" onclick="clearRecentList()">清空</span></div>
+        <div class="meta-list" id="recent-list"></div>
+      </div>
+      <!-- v4.2: 收藏物料区 -->
+      <div class="meta-section" id="favorite-section" style="display:none;">
+        <div class="meta-section-header"><span>⭐ 我的收藏</span></div>
+        <div class="meta-list" id="favorite-list"></div>
+      </div>
+      <div class="component-list" id="component-list"></div>
+    </div>
+
+    <!-- 中央画布 -->
+    <div class="canvas-area">
+      <!-- 2D 画布 -->
+      <div class="canvas-2d active" id="canvas-2d">
+        <div class="grid-bg" id="grid-bg"></div>
+        <div class="canvas-2d-inner" id="canvas-2d-inner">
+          <div class="canvas-grid" id="canvas-grid">
+            <svg class="canvas-svg" id="canvas-svg"></svg>
+          </div>
+        </div>
+        <!-- 画布控件：缩放/平移 -->
+        <div class="canvas-controls">
+          <button class="canvas-ctrl-btn" id="zoom-out" title="缩小 (滚轮向下)">−</button>
+          <span class="canvas-zoom-label" id="zoom-label">100%</span>
+          <button class="canvas-ctrl-btn" id="zoom-in" title="放大 (滚轮向上)">+</button>
+          <button class="canvas-ctrl-btn" id="zoom-reset" title="重置视图 (0)">⟲</button>
+          <button class="canvas-ctrl-btn" id="zoom-fit" title="适应画布 (F)">⛶</button>
+        </div>
+        <div class="canvas-hint" id="canvas-hint">滚轮缩放 · 中键/空格+左键拖拽平移 · 左键拖拽节点</div>
+        <!-- 小地图 -->
+        <div class="canvas-minimap" id="canvas-minimap">
+          <canvas id="minimap-canvas" width="160" height="120"></canvas>
+          <div class="canvas-minimap-viewport" id="minimap-viewport"></div>
+        </div>
+      </div>
+
+      <!-- 3D 画布 -->
+      <div class="canvas-3d" id="canvas-3d">
+        <canvas id="three-canvas"></canvas>
+        <div class="view-controls">
+          <button class="view-btn active" title="透视" onclick="setViewMode('perspective')">透</button>
+          <button class="view-btn" title="正视图" onclick="setViewMode('front')">正</button>
+          <button class="view-btn" title="侧视图" onclick="setViewMode('side')">侧</button>
+          <button class="view-btn" title="俯视图" onclick="setViewMode('top')">俯</button>
+          <button class="view-btn" title="线框模式" onclick="toggleWireframe()" id="wireframe-btn">框</button>
+          <button class="view-btn" title="爆炸图" onclick="toggleExplodedView()" id="explode-btn">炸</button>
+        </div>
+        <div class="anim-controls">
+          <button class="anim-btn primary" id="assemble-btn" onclick="toggleAssemble()">自动组装</button>
+          <button class="anim-btn" onclick="resetView()">重置</button>
+          <div class="speed-control">
+            <label>速度</label>
+            <input type="range" id="anim-speed" min="0.1" max="3" step="0.1" value="1" oninput="updateSpeed(this.value)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧属性面板 -->
+    <div class="right-panel">
+      <div class="panel-header">属性面板</div>
+
+      <div class="prop-section">
+        <div class="prop-section-title">基本信息</div>
+        <div class="prop-row">
+          <span class="prop-label">名称</span>
+          <input class="prop-input" id="prop-name" value="未选中" readonly />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">编码</span>
+          <input class="prop-input" id="prop-code" value="-" readonly />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">数量</span>
+          <input class="prop-input" id="prop-qty" type="number" value="1" onchange="updateQuantity(this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">单位</span>
+          <input class="prop-input" id="prop-unit" value="台" readonly />
+        </div>
+      </div>
+
+      <div class="prop-section">
+        <div class="prop-section-title">规格参数</div>
+        <div class="prop-row">
+          <span class="prop-label">规格</span>
+          <input class="prop-input" id="prop-spec" value="-" readonly />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">分类</span>
+          <input class="prop-input" id="prop-category" value="-" readonly />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">位置号</span>
+          <input class="prop-input" id="prop-position-no" value="-" onchange="updateNodeField('position_no', this.value)" />
+        </div>
+      </div>
+
+      <div class="prop-section" id="prop-price-section" style="display:none">
+        <div class="prop-section-title">价格与成本</div>
+        <div class="prop-row">
+          <span class="prop-label">单价 ¥</span>
+          <input class="prop-input" id="prop-unit-price" type="number" step="0.01" value="0" onchange="updateNodeField('unit_price', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">总价 ¥</span>
+          <input class="prop-input" id="prop-total-price" value="0" readonly />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">备件率 %</span>
+          <input class="prop-input" id="prop-scrap-rate" type="number" step="0.01" value="0" onchange="updateNodeField('scrap_rate', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">自制/外购</span>
+          <select class="prop-input" id="prop-make-or-buy" onchange="updateNodeField('make_or_buy', this.value)">
+            <option value="buy">外购</option>
+            <option value="make">自制</option>
+            <option value="subcontract">外协</option>
+          </select>
+        </div>
+        <div class="prop-row">
+          <span class="prop-label" style="display:flex;align-items:center;gap:4px">
+            <input type="checkbox" id="prop-is-key" onchange="updateNodeField('is_key_part', this.checked ? 1 : 0)" />
+            关键件
+          </span>
+        </div>
+      </div>
+
+      <div class="prop-section" id="prop-process-section" style="display:none">
+        <div class="prop-section-title">工艺路线</div>
+        <div class="prop-row">
+          <span class="prop-label">工序</span>
+          <select class="prop-input" id="prop-process-stage" onchange="updateNodeField('process_stage', this.value)">
+            <option value="">-</option>
+            <option value="来料检验">来料检验</option>
+            <option value="加工">加工</option>
+            <option value="装配">装配</option>
+            <option value="焊接">焊接</option>
+            <option value="测试">测试</option>
+            <option value="老化">老化</option>
+            <option value="包装">包装</option>
+            <option value="出厂检验">出厂检验</option>
+          </select>
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">子工序</span>
+          <input class="prop-input" id="prop-sub-process" value="-" onchange="updateNodeField('sub_process', this.value)" />
+        </div>
+      </div>
+
+      <div class="prop-section" id="prop-3d-section" style="display:none">
+        <div class="prop-section-title">3D 与扩展</div>
+        <div class="prop-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <span class="prop-label">3D 模型</span>
+          <div id="prop-model-3d-preview" style="width:100%;height:80px;background:var(--bg-1);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:11px">
+            无 3D 模型
+          </div>
+        </div>
+        <div class="prop-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <span class="prop-label">物料图标</span>
+          <div id="prop-icon-preview" style="display:flex;align-items:center;gap:6px">
+            <span id="prop-icon" style="font-size:24px">📦</span>
+            <span id="prop-color" style="width:24px;height:24px;border-radius:4px;background:#4f8cff"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="prop-section" id="prop-bom-deep-section">
+        <div class="prop-section-title">BOM 深化属性</div>
+        <div class="prop-row">
+          <span class="prop-label">图号</span>
+          <input class="prop-input" id="prop-drawing-no" value="-" onchange="updateNodeField('drawingNo', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">物料版本</span>
+          <input class="prop-input" id="prop-material-version" value="1.0" onchange="updateNodeField('materialVersion', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">工位</span>
+          <input class="prop-input" id="prop-workstation" value="-" onchange="updateNodeField('workstation', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">工序顺序</span>
+          <input class="prop-input" id="prop-operation-seq" type="number" value="0" onchange="updateNodeField('operationSeq', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">准备工时</span>
+          <input class="prop-input" id="prop-setup-minutes" type="number" step="0.01" value="0" onchange="updateNodeField('setupMinutes', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">加工工时</span>
+          <input class="prop-input" id="prop-run-minutes" type="number" step="0.01" value="0" onchange="updateNodeField('runMinutes', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">提前期 (天)</span>
+          <input class="prop-input" id="prop-lead-time-days" type="number" value="0" onchange="updateNodeField('leadTimeDays', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">工装编码</span>
+          <input class="prop-input" id="prop-tooling-code" value="-" onchange="updateNodeField('toolingCode', this.value)" />
+        </div>
+        <div class="prop-row" style="flex-direction:column;align-items:flex-start;gap:4px">
+          <span class="prop-label" style="display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="prop-is-virtual" onchange="updateNodeField('isVirtual', this.checked ? 1 : 0)" />
+            虚拟件
+          </span>
+          <span class="prop-label" style="display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="prop-is-auxiliary" onchange="updateNodeField('isAuxiliary', this.checked ? 1 : 0)" />
+            辅件
+          </span>
+          <span class="prop-label" style="display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="prop-is-critical" onchange="updateNodeField('isCritical', this.checked ? 1 : 0)" />
+            关键件
+          </span>
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">安装位置</span>
+          <input class="prop-input" id="prop-installation-point" value="-" onchange="updateNodeField('installationPoint', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">点位编码</span>
+          <input class="prop-input" id="prop-point-code" value="-" onchange="updateNodeField('pointCode', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">线缆长度 (m)</span>
+          <input class="prop-input" id="prop-cable-length" type="number" step="0.01" value="0" onchange="updateNodeField('cableLength', this.value)" />
+        </div>
+        <div class="prop-row">
+          <span class="prop-label">线缆规格</span>
+          <input class="prop-input" id="prop-cable-spec" value="-" onchange="updateNodeField('cableSpec', this.value)" />
+        </div>
+      </div>
+
+      <div class="prop-section" id="prop-remark-section" style="display:none">
+        <div class="prop-section-title">备注</div>
+        <div class="prop-row" style="flex-direction:column;align-items:stretch;gap:6px">
+          <textarea class="prop-input" id="prop-remark" rows="3" placeholder="备注信息" onchange="updateNodeField('remark', this.value)"></textarea>
+        </div>
+      </div>
+
+      <div class="prop-section">
+        <div class="custom-fields-header">
+          <div class="prop-section-title" style="margin-bottom:0">自定义字段</div>
+          <button class="add-field-btn" onclick="openAddFieldModal()">+ 添加</button>
+        </div>
+        <div id="custom-fields-list">
+          <div class="empty-state">
+            <div class="empty-icon">📝</div>
+            <div>暂无自定义字段</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-header">BOM 结构</div>
+      <div class="bom-tree" id="bom-tree"></div>
+
+      <div class="prop-section">
+        <div class="prop-section-title">统计信息</div>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-items">0</div>
+            <div class="stat-label">组件总数</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-levels">0</div>
+            <div class="stat-label">层级深度</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total" style="color:var(--success)">0</div>
+            <div class="stat-label">总成本</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-key">0</div>
+            <div class="stat-label">关键部件</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部状态栏 -->
+  <div class="statusbar">
+    <div class="statusbar-item">节点: <span class="val accent" id="sb-nodes">0</span></div>
+    <div class="statusbar-sep"></div>
+    <div class="statusbar-item">层级: <span class="val" id="sb-levels">0</span></div>
+    <div class="statusbar-sep"></div>
+    <div class="statusbar-item">关键件: <span class="val warning" id="sb-key">0</span></div>
+    <div class="statusbar-sep"></div>
+    <div class="statusbar-item">总金额: <span class="val success" id="sb-amount">0</span></div>
+    <div class="statusbar-sep"></div>
+    <div class="statusbar-item">视图: <span class="val" id="sb-view">BOM树</span></div>
+    <div class="statusbar-right">
+      <div class="statusbar-item">计划数量: <input class="plan-qty" id="plan-qty" type="number" value="1" min="1" onchange="updatePlanQty(this.value)" /></div>
+      <div class="statusbar-sep"></div>
+      <div class="statusbar-item">API: <span class="val" id="sb-api">DEMO</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- 添加自定义字段模态框 -->
+<div class="modal-overlay" id="field-modal">
+  <div class="modal">
+    <div class="modal-title">添加自定义字段</div>
+    <div class="modal-form">
+      <div class="form-group">
+        <label>字段名称</label>
+        <input type="text" id="new-field-key" placeholder="例如：保修期限" />
+      </div>
+      <div class="form-group">
+        <label>字段值</label>
+        <input type="text" id="new-field-value" placeholder="例如：3年" />
+      </div>
+      <div class="form-group">
+        <label>字段类型</label>
+        <select id="new-field-type">
+          <option value="text">文本</option>
+          <option value="number">数值</option>
+          <option value="boolean">是/否</option>
+          <option value="date">日期</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeFieldModal()">取消</button>
+      <button class="btn btn-primary" onclick="confirmAddField()">确认添加</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast容器 -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// =====================================================
+// 常量与配置
+// =====================================================
+const API_BASE = '';
+const LS_KEY_BOM = 'bom_studio_bom_';
+const LS_KEY_TOKEN = 'access_token';
+
+// postMessage 受信任 origin 白名单：仅允许主应用同源及显式配置的外部宿主。
+// 通过 data-attribute 或 query 参数覆盖，便于不同环境部署。
+const TRUSTED_PARENT_ORIGINS = (() => {
+  const fromAttr = document.currentScript?.dataset?.trustedOrigins;
+  const fromQuery = new URLSearchParams(location.search).get('trustedOrigins');
+  const defaults = [location.origin];
+  const extras = (fromAttr || fromQuery || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return Array.from(new Set([...defaults, ...extras]));
+})();
+
+function isTrustedOrigin(origin) {
+  return TRUSTED_PARENT_ORIGINS.includes(origin);
+}
+
+// HTML 转义：防止 innerHTML 注入导致 DOM XSS。
+// 所有来自后端或用户输入的数据在插入 innerHTML 前必须经过此函数。
+function escapeHtml(val) {
+  if (val === null || val === undefined) return '';
+  return String(val)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// 属性转义：用于 onclick/title 等 HTML 属性内的字符串字面量。
+// 先转义 HTML 特殊字符防止属性逃逸，再用 escapeHtml 处理引号。
+function escapeAttr(val) {
+  return escapeHtml(val);
+}
+
+// JS 字符串字面量转义：用于内联 onclick="fn('...')" 中的参数，
+// 防止单引号闭合注入。对 node.id 等会拼进内联事件的标识符尤其重要。
+function escapeJsString(val) {
+  if (val === null || val === undefined) return '';
+  return String(val)
+    .replace(/\\/g, '\\\\')
+    .replace(/'/g, "\\'")
+    .replace(/"/g, '\\"')
+    .replace(/<\/script>/g, '<\\/script>');
+}
+
+// =====================================================
+// 数据模型：BOM 组件化数据 v4.1（运行时从后端动态加载）
+// =====================================================
+let CATEGORIES = [
+  { id: 'all', name: '全部', icon: '📦' }
+];
+
+const CAT_ICON_MAP = {
+  video: '📹', iot: '📡', bigdata: '💻', intel: '🤖', info: '🖥️', accessory: '🔧',
+  electrical: '⚡', mechanical: '⚙️', cable: '🔌', sensor: '📡', other: '📦'
+};
+
+// 运行时组件库（启动后由 loadMaterials() 填充）
+let COMPONENT_LIBRARY = [];
+
+// Demo BOM 数据（后端不可达时使用）
+const DEMO_BOM_DATA = {
+  id: 'demo-bom-1',
+  code: 'BOM-DEMO-001-V1.0',
+  name: '110kV变电站视频监控系统 (Demo)',
+  version: 'V1.0',
+  status: 'active',
+  productId: 'demo-product-1',
+  root: {
+    id: 'node-root', compId: null, name: '110kV变电站视频监控系统', code: 'PRD-VS-001',
+    qty: 1, unit: '套', category: null, isKey: true,
+    position: { x: 400, y: 200 },
+    position3d: [0, 0.5, 0],
+    children: [
+      { id: 'node-front', compId: null, name: '前端采集子系统', code: 'SUB-VS-01',
+        qty: 1, unit: '套', category: 'subsystem', isKey: true,
+        position: { x: 100, y: 500 }, position3d: [-3, 0, -1.5],
+        children: [
+          { id: 'node-cam1', compId: 'comp-vs-cam-dome', name: '高清网络球型摄像机', code: 'MAT-VS-001', qty: 16, unit: '台', spec: '4K H.265', position: { x: 20, y: 750 }, position3d: [-3.8, -0.2, -2.8], children: [] },
+          { id: 'node-cam2', compId: 'comp-vs-cam-gun', name: '高清网络枪型摄像机', code: 'MAT-VS-002', qty: 8, unit: '台', position: { x: 220, y: 750 }, position3d: [-2.2, -0.2, -2.8], children: [] },
+          { id: 'node-pole', compId: 'comp-acc-pole', name: '监控立杆', code: 'MAT-ACC-001', qty: 24, unit: '根', position: { x: 120, y: 920 }, position3d: [-3, -0.5, -3.5], children: [] },
+        ]
+      },
+      { id: 'node-storage', compId: null, name: '存储管理子系统', code: 'SUB-VS-02',
+        qty: 1, unit: '套', category: 'subsystem', isKey: true,
+        position: { x: 400, y: 500 }, position3d: [0, 0, -1.5],
+        children: [
+          { id: 'node-nvr', compId: 'comp-vs-nvr', name: '网络硬盘录像机', code: 'MAT-VS-003', qty: 2, unit: '台', position: { x: 320, y: 750 }, position3d: [-0.8, -0.1, -2.8],
+            children: [
+              { id: 'node-hdd', compId: 'comp-vs-hdd', name: '监控级存储硬盘', code: 'MAT-VS-005', qty: 16, unit: '块', position: { x: 320, y: 920 }, position3d: [-0.8, -0.4, -3.2], children: [] },
+            ]
+          },
+          { id: 'node-spd', compId: 'comp-acc-spd', name: '三合一防雷器', code: 'MAT-ACC-003', qty: 200, unit: '套', position: { x: 520, y: 750 }, position3d: [0.8, -0.2, -2.8], children: [] },
+        ]
+      },
+      { id: 'node-center', compId: null, name: '监控中心子系统', code: 'SUB-VS-03',
+        qty: 1, unit: '套', category: 'subsystem', isKey: true,
+        position: { x: 700, y: 500 }, position3d: [3, 0, -1.5],
+        children: [
+          { id: 'node-server', compId: 'comp-vs-server', name: '视频监控服务器', code: 'MAT-VS-004', qty: 1, unit: '台', position: { x: 620, y: 750 }, position3d: [2.2, -0.1, -2.5], children: [] },
+          { id: 'node-switch', compId: 'comp-acc-switch', name: '工业以太网交换机', code: 'MAT-ACC-002', qty: 3, unit: '台', position: { x: 800, y: 750 }, position3d: [3.8, -0.1, -2.5], children: [] },
+          { id: 'node-fiber', compId: 'comp-acc-fiber', name: '光纤跳线', code: 'MAT-ACC-004', qty: 200, unit: '根', position: { x: 710, y: 920 }, position3d: [3, -0.4, -3], children: [] },
+        ]
+      },
+    ]
+  }
+};
+
+// =====================================================
+// 全局状态
+// =====================================================
+let currentBom = null;       // 当前BOM对象（内部格式）
+let currentBomId = null;     // 当前BOM的后端ID
+let currentProductId = null; // 当前产品ID
+let currentView = '2d';
+let selectedNodeId = null;
+let currentCategory = 'all';
+let currentMaterialSearch = '';
+let currentContext = { project_id: '', batch_id: '', correlation_id: '' };
+let categoriesLoaded = false;
+let dragComp = null;
+let dragNode = null;
+let dragOffset = { x: 0, y: 0 };
+let treeExpanded = new Set();
+let apiState = 'demo'; // 'online' | 'offline' | 'demo'
+// v4.2: 子系统/工序过滤
+let filterSubsystemId = 'all';
+let filterProcessStage = 'all';
+// v4.2: meta 数据（分类/最近/收藏）
+let materialCategories = [];
+let recentMaterials = [];
+let favoriteMaterials = [];
+
+// 2D画布视口状态
+let viewport = {
+  panX: 0,
+  panY: 0,
+  scale: 1,
+  isPanning: false,
+  panStartX: 0,
+  panStartY: 0,
+  panStartPanX: 0,
+  panStartPanY: 0,
+  spacePressed: false,
+  snapToGrid: true
+};
+const MIN_SCALE = 0.2;
+const MAX_SCALE = 3;
+const CANVAS_GRID_W = 4000;
+const CANVAS_GRID_H = 3000;
+let products = [];
+let boms = [];
+let materialsCache = [];
+let planQty = 1;
+// token 优先从 sessionStorage 读取（关闭页面即失效），向后兼容 localStorage。
+let accessToken = (sessionStorage.getItem(LS_KEY_TOKEN) || localStorage.getItem(LS_KEY_TOKEN)) || '';
+
+// 3D 相关
+let scene, camera, renderer, controls;
+let meshes = {};
+let animationId = null;
+let isExploded = false;
+let isWireframe = false;
+let isAssembling = false;
+let animationProgress = 1;
+let animationSpeed = 1;
+let annotations = [];
+let raycaster, mouse;
+let is3DInitialized = false; // 延迟初始化标志
+
+// =====================================================
+// API 客户端
+// =====================================================
+const API = {
+  async request(method, path, data) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (accessToken) headers['Authorization'] = 'Bearer ' + accessToken;
+    const opts = { method, headers };
+    if (data && (method === 'POST' || method === 'PUT' || method === 'PATCH')) {
+      opts.body = JSON.stringify(data);
+    }
+    const url = API_BASE + path;
+    try {
+      const resp = await fetch(url, opts);
+      if (resp.status === 401) {
+        setApiState('demo');
+        throw new Error('未授权，已切换到Demo模式');
+      }
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      const json = await resp.json();
+      if (json.code !== undefined && json.code !== 0) {
+        throw new Error(json.message || 'API错误 code=' + json.code);
+      }
+      return json.data !== undefined ? json.data : json;
+    } catch (err) {
+      if (err.message && err.message.includes('Failed to fetch')) {
+        setApiState('demo');
+      }
+      throw err;
+    }
+  },
+  listProducts(params) {
+    const qs = params ? '?' + new URLSearchParams(params).toString() : '?page_size=200';
+    return this.request('GET', '/api/v1/production/products' + qs);
+  },
+  listBOMs(productId) {
+    return this.request('GET', `/api/v1/production/products/${productId}/boms`);
+  },
+  getBOMTree(id) {
+    return this.request('GET', `/api/v1/production/boms/${id}/tree`);
+  },
+  updateBOM(id, payload) {
+    return this.request('PUT', `/api/v1/production/boms/${id}`, payload);
+  },
+  createBOM(payload) {
+    return this.request('POST', '/api/v1/production/boms', payload);
+  },
+  activateBOM(id) {
+    return this.request('POST', `/api/v1/production/boms/${id}/activate`);
+  },
+  copyBOM(id, data) {
+    return this.request('POST', `/api/v1/production/boms/${id}/copy`, data);
+  },
+  listMaterials(params) {
+    const qs = params ? '?' + new URLSearchParams(params).toString() : '';
+    return this.request('GET', '/api/v1/purchase/materials' + qs);
+  },
+  listMaterialsPage(params) {
+    return this.listMaterials({ ...params, page_size: params.page_size || 500 });
+  }
+};
+
+// =====================================================
+// 数据模型转换
+// =====================================================
+function matchComponentByCode(code) {
+  if (!code) return null;
+  // 优先精确匹配 componentLibrary
+  let comp = COMPONENT_LIBRARY.find(c => c.code === code);
+  if (comp) return comp;
+  // 兼容 material_id 直接匹配
+  comp = COMPONENT_LIBRARY.find(c => String(c.material_id) === String(code));
+  if (comp) return comp;
+  // 模糊匹配：去掉前缀比较
+  const codeLower = String(code).toLowerCase();
+  comp = COMPONENT_LIBRARY.find(c => codeLower.includes(String(c.code).toLowerCase()) || String(c.code).toLowerCase().includes(codeLower));
+  if (comp) return comp;
+  // 按关键字匹配
+  for (const c of COMPONENT_LIBRARY) {
+    if (c.name && code.includes(c.name.substring(0, 4))) return c;
+  }
+  return null;
+}
+
+// 颜色哈希（fallback 用于没有 color 字段的物料）
+function hashColor(seed) {
+  const palette = ['#4f8cff', '#00d4ff', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444', '#06b6d4', '#eab308', '#84cc16', '#ec4899', '#6366f1', '#a855f7'];
+  let h = 0;
+  const s = String(seed || 'x');
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return palette[h % palette.length];
+}
+
+function resolveCompIcon(comp) {
+  if (!comp) return '📦';
+  if (comp.icon) return comp.icon;
+  return CAT_ICON_MAP[comp.category] || '📦';
+}
+
+function getNodeIconAndColor(node, comp) {
+  if (comp && comp.icon) return { icon: comp.icon, color: comp.color || hashColor(comp.id) };
+  if (comp) return { icon: CAT_ICON_MAP[comp.category] || '📦', color: comp.color || hashColor(comp.id) };
+  if (node.category === 'subsystem' || node.level === 2) return { icon: '📦', color: '#8b5cf6' };
+  if (node.isKey) return { icon: '⭐', color: '#fbbf24' };
+  return { icon: '🔧', color: '#4f8cff' };
+}
+
+function convertBackendTreeToInternal(treeData, bomMeta) {
+  // 兼容多种后端返回格式：单根对象、{root:...}、{tree:...}、数组
+  let treeNode;
+  if (Array.isArray(treeData)) {
+    // 后端返回数组格式，取第一个作为根节点（V3 API风格）
+    treeNode = treeData[0] || { id: 'root', name: '根节点', children: treeData.slice(1) };
+  } else if (treeData.root) {
+    treeNode = treeData.root;
+  } else if (treeData.tree) {
+    treeNode = treeData.tree;
+  } else {
+    treeNode = treeData;
+  }
+  // treeNode: {id, code, name, level, level_label, quantity, unit, spec, position_no, is_key_part, process_stage, sub_process, subsystem, children}
+  // 递归转换，自动布局2D/3D位置
+  const idCounter = { val: 0 };
+  const subsystemPositions = []; // 记录子系统位置用于环绕
+
+  function convertNode(node, level, parentPos2d, parentPos3d, index, siblings) {
+    idCounter.val++;
+    // 兼容字段名差异：material/material_name等
+    const nodeCode = node.code || node.material_code || node.sku || '';
+    const nodeName = node.name || node.material_name || node.item_name || '未命名';
+    const nodeQty = node.quantity || node.qty || 1;
+    const nodeUnit = node.unit || node.uom || '个';
+    const nodeSpec = node.spec || node.specification || '';
+    const nodeChildren = node.children || node.items || node.child_items || [];
+    const comp = level >= 3 ? matchComponentByCode(nodeCode) : null;
+    const internalId = 'node-' + (node.id || idCounter.val);
+
+    let position, position3d;
+    if (level === 1) {
+      // 根节点在中心
+      position = { x: 500, y: 200 };
+      position3d = [0, 0.5, 0];
+    } else if (level === 2) {
+      // 子系统环绕根节点
+      const totalSiblings = siblings.length;
+      const angle = (index / Math.max(totalSiblings, 1)) * Math.PI * 2 - Math.PI / 2;
+      const radius = 320;
+      position = {
+        x: 500 + Math.cos(angle) * radius - 80,
+        y: 450 + Math.sin(angle) * radius * 0.6
+      };
+      position3d = [
+        Math.cos(angle) * 3.5,
+        0,
+        Math.sin(angle) * 2.5 - 1
+      ];
+      subsystemPositions.push({ id: internalId, pos2d: position, pos3d: position3d, angle, index });
+    } else {
+      // 物料节点在子系统周围
+      if (parentPos2d && parentPos3d) {
+        const childIdx = index;
+        const total = siblings.length;
+        const spread = Math.min(200, 60 + total * 30);
+        const offsetX = (childIdx - (total - 1) / 2) * spread;
+        position = {
+          x: parentPos2d.x + offsetX,
+          y: parentPos2d.y + 200
+        };
+        const angle3d = (childIdx / Math.max(total, 1)) * Math.PI - Math.PI / 2;
+        position3d = [
+          parentPos3d[0] + Math.cos(angle3d) * 1.2,
+          parentPos3d[1] - 0.3 - level * 0.15,
+          parentPos3d[2] - 1.2 - Math.sin(angle3d) * 0.5
+        ];
+      } else {
+        position = { x: 100 + index * 180, y: 200 + level * 150 };
+        position3d = [index * 1.5 - 2, -0.5 - level * 0.3, -1 - level * 0.5];
+      }
+    }
+
+    const children = nodeChildren.map((child, i) =>
+      convertNode(child, level + 1, position, position3d, i, nodeChildren)
+    );
+
+    return {
+      id: internalId,
+      backendId: node.id,
+      code: nodeCode,
+      name: nodeName,
+      qty: nodeQty,
+      unit: nodeUnit,
+      spec: nodeSpec,
+      category: level === 2 ? 'subsystem' : null,
+      isKey: !!(node.is_key_part || node.isKeyPart),
+      compId: comp ? comp.id : null,
+      position,
+      position3d,
+      position_no: node.position_no || node.positionNo || '',
+      process_stage: node.process_stage || node.processStage || '',
+      sub_process: node.sub_process || node.subProcess || '',
+      subsystem: node.subsystem || node.subsystem_name || '',
+      level_label: node.level_label || node.levelLabel || '',
+      customFields: {},
+      children
+    };
+  }
+
+  const root = convertNode(treeNode, 1, null, null, 0, [treeNode]);
+
+  return {
+    id: bomMeta?.id ? 'bom-' + bomMeta.id : ('bom-' + Date.now()),
+    backendId: bomMeta?.id || null,
+    code: bomMeta?.code || bomMeta?.bom_no || treeNode.code || treeNode.bom_no || 'BOM-NEW',
+    name: bomMeta?.name || bomMeta?.product_name || treeNode.name || '未命名BOM',
+    version: bomMeta?.version || 'V1.0',
+    status: bomMeta?.status || 'draft',
+    productId: bomMeta?.productId || bomMeta?.product_id || currentProductId,
+    root
+  };
+}
+
+function flattenBOMToItems(bom) {
+  const items = [];
+  const subsystems = [];
+  let sortOrder = 0;
+
+  function traverse(node, level, parentSubsystem, parentItemId) {
+    sortOrder++;
+    if (level === 2 && node.category === 'subsystem') {
+      subsystems.push({
+        code: node.code || '',
+        name: node.name,
+        sort_order: sortOrder,
+        remark: ''
+      });
+    }
+    // 叶子节点或有compId的节点作为物料项
+    const isMaterial = node.compId || !node.children || node.children.length === 0;
+    if (isMaterial && level >= 2) {
+      const rawMatId = node.materialId || node.backendId || node.compId || node.id;
+      // materialId 形如 "mat-xxxx" 时需要去掉前缀取后端真实 ID
+      const materialId = String(rawMatId).startsWith('mat-') ? String(rawMatId).slice(4) : rawMatId;
+      const itemId = node.id || `local-${sortOrder}`;
+      items.push({
+        // 基础标识
+        material_id: materialId,
+        material_code: node.code || '',
+        material_name: node.name || '',
+        // 数量与单位
+        quantity: (node.qty || 1) * planQty,
+        unit: node.unit || '个',
+        // 行级规格
+        spec: node.spec || '',
+        unit_price: Number(node.unitPrice) || 0,
+        // 结构
+        level: level,
+        parent_item_id: parentItemId || null,
+        subsystem_id: parentSubsystem && parentSubsystem.id ? parentSubsystem.id : null,
+        // 位置与排序
+        position_no: node.positionNo || node.code || '',
+        sort_order: sortOrder,
+        // 属性标记
+        is_key_part: node.isKey ? 1 : 0,
+        is_virtual: node.isVirtual ? 1 : 0,
+        is_auxiliary: node.isAuxiliary ? 1 : 0,
+        is_critical: node.isCritical ? 1 : 0,
+        // 基础属性
+        item_type: node.itemType || 'part',
+        item_no: node.itemNo || node.code || '',
+        drawing_no: node.drawingNo || '',
+        material_version: node.materialVersion || '1.0',
+        make_or_buy: node.makeOrBuy || 'buy',
+        material_type: node.materialType || 'purchased_part',
+        lead_time_days: Number(node.leadTimeDays) || 0,
+        // 工序
+        process_stage: node.process_stage || node.processStage || '装配',
+        sub_process: node.sub_process || node.subProcess || '组装',
+        workstation: node.workstation || '',
+        operation_seq: Number(node.operationSeq) || sortOrder * 10,
+        setup_minutes: Number(node.setupMinutes) || 0,
+        run_minutes: Number(node.runMinutes) || 0,
+        labor_minutes: Number(node.laborMinutes) || 0,
+        tooling_code: node.toolingCode || '',
+        // 损耗与成本
+        scrap_rate: Number(node.scrapRate) || 0,
+        construction_scrap_rate: Number(node.constructionScrapRate) || 0,
+        unit_price_quoted: Number(node.unitPriceQuoted) || 0,
+        // 供应
+        supplier_id: node.supplierId || node.preferredSupplierId || null,
+        // 工程BOM
+        installation_point: node.installationPoint || '',
+        point_code: node.pointCode || '',
+        cable_length: Number(node.cableLength) || 0,
+        cable_spec: node.cableSpec || '',
+        // 扩展
+        custom_fields: node.customFields || {},
+        model_3d: node.model3d || null,
+        remark: node.remark || '',
+        // 本地标识（用于回写）
+        _localId: itemId
+      });
+    }
+    if (node.children) {
+      node.children.forEach(child => traverse(
+        child,
+        level + 1,
+        level === 2 ? node : parentSubsystem,
+        isMaterial ? itemId : parentItemId
+      ));
+    }
+  }
+
+  traverse(bom.root, 1, null, null);
+  return { items, subsystems };
+}
+
+// =====================================================
+// 连接状态管理
+// =====================================================
+function setApiState(state) {
+  apiState = state;
+  const el = document.getElementById('conn-status');
+  const txt = document.getElementById('conn-text');
+  const sbApi = document.getElementById('sb-api');
+  el.className = 'conn-status conn-' + state;
+  const labels = { online: 'ONLINE', offline: 'OFFLINE', demo: 'DEMO' };
+  txt.textContent = labels[state] || state.toUpperCase();
+  sbApi.textContent = labels[state] || state.toUpperCase();
+  sbApi.className = 'val ' + (state === 'online' ? 'success' : state === 'demo' ? 'warning' : '');
+}
+
+// =====================================================
+// Toast 通知
+// =====================================================
+function toast(msg, type) {
+  type = type || 'info';
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast toast-' + type;
+  el.textContent = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.3s, transform 0.3s';
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(40px)';
+    setTimeout(() => el.remove(), 300);
+  }, 2800);
+}
+
+// =====================================================
+// 初始化
+// =====================================================
+let v4BackendConnected = false;
+let v4TokenWaitTimeout = null;
+
+async function v4TryConnectBackend(urlProductId, urlBomId) {
+  if (v4BackendConnected) return;
+  setApiState('connecting');
+  try {
+    await loadProducts();
+    v4BackendConnected = true;
+    setApiState('online');
+    toast('已连接到后端', 'success');
+    // v4.2: 请求父窗口推送 meta（分类/最近/收藏）
+    try {
+      sendParent('bom-studio:request-meta', {});
+    } catch (_) { /* 父窗口未就绪时静默忽略 */ }
+    // 如果URL有productId，选择该产品
+    if (urlProductId) {
+      document.getElementById('product-select').value = urlProductId;
+      await onProductChange(urlProductId);
+      if (urlBomId) {
+        setTimeout(() => loadBOM(urlBomId), 300);
+      }
+    }
+  } catch (e) {
+    console.log('API不可用，使用Demo模式', e);
+    setApiState('demo');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
+  initComponentLibrary();
+  setupCanvasDrop();
+  setupCanvasControls();
+  setupPostMessage();
+
+  // 从URL参数初始化主题和BOM选择
+  const urlParams = new URLSearchParams(window.location.search);
+  const themeParam = urlParams.get('theme');
+  if (themeParam) applyTheme(themeParam);
+
+  const urlProductId = urlParams.get('productId');
+  const urlBomId = urlParams.get('bomId');
+  const urlMode = urlParams.get('mode') || 'edit';
+  const urlScope = urlParams.get('scope') || 'product';
+  currentScope = urlScope;
+
+  if (urlMode === 'view') {
+    // 只读模式：禁用拖拽、编辑功能
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.comp-item').forEach(el => el.draggable = false);
+      const saveBtn = document.getElementById('save-btn');
+      if (saveBtn) saveBtn.style.display = 'none';
+      const addBtn = document.getElementById('add-subsystem-btn');
+      if (addBtn) addBtn.style.display = 'none';
+    });
+  }
+
+  // 默认加载Demo数据
+  loadDemoBOM();
+
+  // 初次渲染2D画布
+  setTimeout(() => {
+    render2DCanvas(currentBom);
+    setTimeout(() => { drawConnections(); fitToView(); }, 100);
+  }, 100);
+
+  // 操作提示5秒后自动淡出
+  setTimeout(() => {
+    const hint = document.getElementById('canvas-hint');
+    if (hint) {
+      hint.style.transition = 'opacity 1s';
+      hint.style.opacity = '0.3';
+    }
+  }, 6000);
+
+  // 小地图点击跳转
+  const minimap = document.getElementById('canvas-minimap');
+  if (minimap) {
+    minimap.addEventListener('click', (e) => {
+      if (currentView !== '2d') return;
+      const rect = minimap.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) / rect.width;
+      const my = (e.clientY - rect.top) / rect.height;
+      const inner = document.getElementById('canvas-2d-inner');
+      if (!inner) return;
+      const innerRect = inner.getBoundingClientRect();
+      // 将小地图比例位置转换为画布中心
+      viewport.panX = innerRect.width / 2 - (mx * CANVAS_GRID_W) * viewport.scale;
+      viewport.panY = innerRect.height / 2 - (my * CANVAS_GRID_H) * viewport.scale;
+      applyTransform();
+      setTimeout(() => drawConnections(), 30);
+    });
+  }
+
+  // 通知宿主已就绪
+  sendParent('bom-studio:ready', { version: '4.0' });
+
+  // 如果已有token（localStorage），立即尝试连接
+  if (accessToken) {
+    await v4TryConnectBackend(urlProductId, urlBomId);
+  } else {
+    // 等待父窗口传递token，3秒后也尝试连接
+    v4TokenWaitTimeout = setTimeout(() => {
+      if (!v4BackendConnected) {
+        v4TryConnectBackend(urlProductId, urlBomId);
+      }
+    }, 3000);
+  }
+});
+
+function loadDemoBOM() {
+  currentBom = JSON.parse(JSON.stringify(DEMO_BOM_DATA));
+  currentBomId = currentBom.id;
+  selectedNodeId = null;
+  treeExpanded = new Set([currentBom.root.id]);
+  assignNodeIds(currentBom.root);
+  renderAll();
+  setApiState('demo');
+}
+
+function assignNodeIds(node) {
+  if (!node.id) node.id = 'node-' + Math.random().toString(36).substr(2, 9);
+  if (node.children) node.children.forEach(assignNodeIds);
+}
+
+// =====================================================
+// 产品/BOM 加载
+// =====================================================
+async function loadProducts() {
+  try {
+    const data = await API.listProducts({ page_size: 200 });
+    const items = data.items || data || [];
+    products = Array.isArray(items) ? items : [];
+    const sel = document.getElementById('product-select');
+    sel.innerHTML = '<option value="">-- 选择产品 --</option>';
+    products.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = p.name || p.product_name || p.code || ('产品#' + p.id);
+      sel.appendChild(opt);
+    });
+    setApiState('online');
+    return products;
+  } catch (err) {
+    console.warn('加载产品列表失败:', err.message);
+    setApiState('demo');
+    return [];
+  }
+}
+
+async function onProductChange(productId) {
+  currentProductId = productId;
+  const bomSel = document.getElementById('bom-version-select');
+  bomSel.innerHTML = '<option value="">-- 选择BOM --</option>';
+
+  if (!productId) {
+    boms = [];
+    return;
+  }
+
+  try {
+    const data = await API.listBOMs(productId);
+    boms = data.items || data || [];
+    if (!Array.isArray(boms)) boms = [];
+    boms.forEach(b => {
+      const opt = document.createElement('option');
+      opt.value = b.id;
+      const label = (b.version || 'V1.0') + (b.status ? ' (' + b.status + ')' : '');
+      opt.textContent = (b.name || b.code || 'BOM') + ' - ' + label;
+      bomSel.appendChild(opt);
+    });
+    setApiState('online');
+  } catch (err) {
+    console.warn('加载BOM列表失败:', err.message);
+    toast('加载BOM列表失败: ' + err.message, 'error');
+  }
+}
+
+async function onBOMVersionChange(bomId) {
+  if (!bomId) return;
+  await loadBOM(bomId);
+  // 加载BOM后刷新子系统下拉
+  populateSubsystemFilter();
+  populateProcessStageFilter();
+}
+
+// v4.2: 分类过滤切换
+function onCategoryFilterChange(category) {
+  currentCategory = category || 'all';
+  // 重新渲染组件列表与画布
+  renderComponentList();
+  render2DCanvas(currentBom);
+}
+
+// v4.2: 子系统过滤切换（仅在画布上隐藏/显示）
+function onSubsystemFilterChange(subsystemId) {
+  filterSubsystemId = subsystemId || 'all';
+  render2DCanvas(currentBom);
+}
+
+// v4.2: 工序过滤切换（仅在画布上隐藏/显示）
+function onProcessStageFilterChange(stage) {
+  filterProcessStage = stage || 'all';
+  render2DCanvas(currentBom);
+}
+
+// v4.2: 渲染最近使用区
+function renderRecentSection() {
+  const sec = document.getElementById('recent-section');
+  const list = document.getElementById('recent-list');
+  if (!sec || !list) return;
+  if (!recentMaterials || recentMaterials.length === 0) {
+    sec.style.display = 'none';
+    return;
+  }
+  sec.style.display = 'block';
+  list.innerHTML = '';
+  recentMaterials.slice(0, 20).forEach(m => {
+    list.appendChild(buildMetaItem(m, false));
+  });
+}
+
+// v4.2: 渲染收藏区
+function renderFavoriteSection() {
+  const sec = document.getElementById('favorite-section');
+  const list = document.getElementById('favorite-list');
+  if (!sec || !list) return;
+  if (!favoriteMaterials || favoriteMaterials.length === 0) {
+    sec.style.display = 'none';
+    return;
+  }
+  sec.style.display = 'block';
+  list.innerHTML = '';
+  favoriteMaterials.forEach(m => {
+    list.appendChild(buildMetaItem(m, true));
+  });
+}
+
+// v4.2: 构建单个物料项 DOM
+function buildMetaItem(m, isFav) {
+  const div = document.createElement('div');
+  div.className = 'meta-item';
+  div.dataset.materialId = m.id || m.material_id || '';
+  div.innerHTML = `
+    <span class="meta-item-code">${escapeHtml((m.code || '').slice(0, 8))}</span>
+    <span class="meta-item-name" title="${escapeHtml(m.name || '')}">${escapeHtml(m.name || m.code || '')}</span>
+    <span class="meta-item-star ${isFav ? 'filled' : ''}" title="点击切换收藏">${isFav ? '★' : '☆'}</span>
+  `;
+  // 点击物料名 → 滚动到画布节点 + 高亮 + 通知父窗口
+  div.querySelector('.meta-item-name').addEventListener('click', () => {
+    highlightCanvasByMaterial(div.dataset.materialId);
+    sendParent('bom-studio:material-selected', { materialId: div.dataset.materialId });
+  });
+  div.querySelector('.meta-item-code').addEventListener('click', () => {
+    highlightCanvasByMaterial(div.dataset.materialId);
+    sendParent('bom-studio:material-selected', { materialId: div.dataset.materialId });
+  });
+  // 点击星标 → 切换收藏
+  div.querySelector('.meta-item-star').addEventListener('click', (ev) => {
+    ev.stopPropagation();
+    sendParent('bom-studio:request-toggle-favorite', { materialId: div.dataset.materialId });
+  });
+  // 双击物料 → 自动拖入画布（记录最近使用）
+  div.addEventListener('dblclick', () => {
+    sendParent('bom-studio:request-add-recent', { materialId: div.dataset.materialId });
+  });
+  return div;
+}
+
+// v4.2: 清空最近列表（仅本地，不删后端记录）
+function clearRecentList() {
+  recentMaterials = [];
+  renderRecentSection();
+  try { localStorage.removeItem('bom_recent_materials'); } catch (_) {}
+}
+
+// v4.2: 高亮画布上引用该物料的所有节点
+function highlightCanvasByMaterial(materialId) {
+  if (!currentBom || !currentBom.root) return;
+  // 清除旧高亮
+  document.querySelectorAll('.canvas-node.highlighted').forEach(el => el.classList.remove('highlighted'));
+  document.querySelectorAll('.meta-item.highlighted').forEach(el => el.classList.remove('highlighted'));
+  if (!materialId) return;
+  // 高亮 meta-item 自身
+  document.querySelectorAll(`.meta-item[data-material-id="${cssEscape(materialId)}"]`).forEach(el => el.classList.add('highlighted'));
+  // 收集匹配的节点 id 并高亮
+  const matchedNodeIds = [];
+  function walk(n) {
+    if (!n) return;
+    const nid = n.materialId || n.material_id || n.backendId || n.compId;
+    if (String(nid).replace(/^mat-/, '') === String(materialId).replace(/^mat-/, '')) {
+      matchedNodeIds.push(n.id);
+    }
+    (n.children || []).forEach(walk);
+  }
+  walk(currentBom.root);
+  matchedNodeIds.forEach(id => {
+    const el = document.querySelector(`.canvas-node[data-node-id="${cssEscape(id)}"]`);
+    if (el) {
+      el.classList.add('highlighted');
+      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    }
+  });
+  sendParent('bom-studio:material-selected', { materialId, nodeIds: matchedNodeIds });
+}
+
+// v4.2: 反向 - 画布节点被选中时高亮左侧
+function highlightLeftByMaterial(materialId) {
+  if (!materialId) return;
+  document.querySelectorAll('.meta-item.highlighted').forEach(el => el.classList.remove('highlighted'));
+  document.querySelectorAll(`.meta-item[data-material-id="${cssEscape(materialId)}"]`).forEach(el => {
+    el.classList.add('highlighted');
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+}
+
+// v4.2: CSS.escape 兼容（用于选择器）
+function cssEscape(s) {
+  if (window.CSS && CSS.escape) return CSS.escape(String(s));
+  return String(s).replace(/([!"#$%&'()*+,./:;<=>?@[\]^`{|}~])/g, '\\$1');
+}
+
+// v4.2: 简易 HTML 转义
+function escapeHtml(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// v4.2: 填充分类下拉（由后端 meta API 提供）
+function populateCategoryFilter(cats) {
+  const sel = document.getElementById('category-filter-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="all">全部分类</option>';
+  (cats || []).forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.category;
+    opt.textContent = `${c.category} (${c.count})`;
+    sel.appendChild(opt);
+  });
+}
+
+// v4.2: 填充子系统下拉（从当前BOM动态收集）
+function populateSubsystemFilter() {
+  const sel = document.getElementById('subsystem-filter-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="all">全部子系统</option>';
+  if (!currentBom || !currentBom.root || !currentBom.root.children) return;
+  currentBom.root.children.forEach(c => {
+    if (c.category === 'subsystem' || c.children) {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name || c.code || c.id;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+// v4.2: 填充工序下拉（从当前BOM动态收集）
+function populateProcessStageFilter() {
+  const sel = document.getElementById('process-stage-filter-select');
+  if (!sel) return;
+  sel.innerHTML = '<option value="all">全部工序</option>';
+  const stages = new Set();
+  function walk(n) {
+    if (!n) return;
+    if (n.process_stage) stages.add(n.process_stage);
+    if (n.processStage) stages.add(n.processStage);
+    (n.children || []).forEach(walk);
+  }
+  if (currentBom && currentBom.root) walk(currentBom.root);
+  Array.from(stages).sort().forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s;
+    opt.textContent = s;
+    sel.appendChild(opt);
+  });
+}
+
+async function loadBOM(bomId) {
+  try {
+    const treeData = await API.getBOMTree(bomId);
+    const bomMeta = boms.find(b => String(b.id) === String(bomId)) || { id: bomId };
+    const tree = treeData.root || treeData.tree || treeData;
+    currentBom = convertBackendTreeToInternal(tree, {
+      id: bomId,
+      code: bomMeta.code || tree.code,
+      name: bomMeta.name || tree.name,
+      version: bomMeta.version || 'V1.0',
+      status: bomMeta.status || 'draft',
+      productId: currentProductId
+    });
+    currentBomId = bomId;
+    currentBom.backendId = bomId;
+    selectedNodeId = null;
+    treeExpanded = new Set([currentBom.root.id]);
+    // 展开所有子系统
+    if (currentBom.root.children) {
+      currentBom.root.children.forEach(c => treeExpanded.add(c.id));
+    }
+    renderAll();
+    setApiState('online');
+    toast('BOM加载成功: ' + currentBom.name, 'success');
+  } catch (err) {
+    console.warn('加载BOM树失败:', err.message);
+    toast('加载BOM失败: ' + err.message, 'error');
+  }
+}
+
+function renderAll() {
+  renderBOM();
+  renderBomTree();
+  renderStats();
+  updateStatusBar();
+  clearPropertyPanel();
+  if (currentView === '2d') {
+    render2DCanvas(currentBom);
+    setTimeout(drawConnections, 50);
+  }
+  if (currentView === '3d') update3DScene();
+}
+
+// =====================================================
+// postMessage 通信
+// =====================================================
+let isDirty = false;
+let currentScope = 'product'; // 当前编辑的BOM层级
+
+function sendParent(type, data) {
+  try {
+    // 向父窗口发送消息时，对每个受信任 origin 各发一次。
+    // 不使用 '*' 通配符，防止消息泄露给任意嵌入方。
+    for (const origin of TRUSTED_PARENT_ORIGINS) {
+      window.parent.postMessage({ type, ...data }, origin);
+    }
+  } catch(e) {}
+}
+
+function markDirty() {
+  if (!isDirty) {
+    isDirty = true;
+    sendParent('bom-studio:dirty', {});
+  }
+}
+
+function clearDirty() {
+  isDirty = false;
+}
+
+function applyTheme(theme) {
+  // 简单主题切换：通过设置body的data-theme属性
+  document.body.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+  if (theme === 'dark') {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+}
+
+function setupPostMessage() {
+  window.addEventListener('message', async function(e) {
+    // 安全：校验消息来源 origin，仅接受白名单内父窗口的消息。
+    // 这是最关键的防御 —— 防止任意页面通过 iframe 嵌入本页面并发送恶意指令/窃取 token。
+    if (!isTrustedOrigin(e.origin)) return;
+    const msg = e.data;
+    if (!msg || typeof msg !== 'object' || !msg.type) return;
+    switch (msg.type) {
+      case 'bom-studio:ready':
+        // 忽略自身消息
+        break;
+      case 'bom-studio:load':
+        if (msg.payload || msg.data) {
+          const payload = msg.payload || msg.data;
+          if (payload.bom) {
+            currentBom = convertBackendTreeToInternal(
+              payload.bom.root || payload.bom,
+              payload.meta || payload.bom
+            );
+            currentBomId = currentBom.id;
+            selectedNodeId = null;
+            treeExpanded = new Set([currentBom.root.id]);
+            assignNodeIds(currentBom.root);
+            renderAll();
+          }
+        }
+        break;
+      case 'bom-studio:select':
+        // 确保先尝试连接后端，再加载数据
+        if (!v4BackendConnected) {
+          // 无论是否有 token，都尝试连接后端
+          await v4TryConnectBackend(msg.productId, msg.bomId);
+        }
+        
+        // 后端连接成功后，加载选中的产品/BOM
+        if (v4BackendConnected) {
+          if (msg.productId) {
+            const productSelect = document.getElementById('product-select');
+            productSelect.value = msg.productId;
+            currentProductId = msg.productId;
+            await onProductChange(msg.productId);
+            
+            if (msg.bomId) {
+              // 等待 BOM 列表加载完成后再选择
+              setTimeout(async () => {
+                const bomSelect = document.getElementById('bom-version-select');
+                bomSelect.value = msg.bomId;
+                await loadBOM(msg.bomId);
+              }, 500);
+            }
+          } else if (msg.bomId) {
+            // 只有 bomId，直接加载
+            setTimeout(async () => {
+              const bomSelect = document.getElementById('bom-version-select');
+              bomSelect.value = msg.bomId;
+              await loadBOM(msg.bomId);
+            }, 300);
+          }
+        } else {
+          // 后端不可达，显示提示
+          toast('后端服务不可用，无法加载产品数据', 'warning');
+        }
+        break;
+      case 'bom-studio:theme':
+        applyTheme(msg.theme || 'dark');
+        break;
+      case 'bom-studio:token':
+        // 安全：token 通过 postMessage 从受信任的父窗口传递。
+        // 已通过 isTrustedOrigin(e.origin) 校验发送方身份，此处不再需要额外校验。
+        // 注意：token 仅保存在 sessionStorage（关闭页面即失效），避免长期持久化。
+        // 生产环境推荐父窗口改用 HttpOnly Cookie + SameSite 策略，可彻底消除 postMessage 传 token 的需求。
+        if (msg.token && typeof msg.token === 'string') {
+          accessToken = msg.token;
+          try { sessionStorage.setItem(LS_KEY_TOKEN, accessToken); } catch(_) {}
+          if (v4TokenWaitTimeout) { clearTimeout(v4TokenWaitTimeout); v4TokenWaitTimeout = null; }
+          toast('Token已更新，正在连接后端...', 'success');
+          await v4TryConnectBackend();
+        }
+        break;
+      case 'bom-studio:refresh':
+        if (v4BackendConnected) {
+          await loadProducts();
+        } else {
+          await v4TryConnectBackend();
+        }
+        break;
+      case 'bom-studio:scope':
+        currentScope = msg.scope || 'product';
+        const scopeLabels = { project: '项目级', batch: '批次级', product: '产品级' };
+        const titleEl = document.querySelector('.toolbar-title');
+        if (titleEl && scopeLabels[msg.scope]) {
+          titleEl.textContent = 'BOM Studio V4.0 · ' + scopeLabels[msg.scope];
+        }
+        break;
+      case 'bom-studio:context':
+        // 接收项目/批次上下文，触发物料重新加载
+        // 兼容两种格式：{ context: {...} } 或直接 { project_id, batch_id, ... }
+        const ctx = msg.context || msg;
+        currentContext = {
+          project_id: ctx.project_id || '',
+          batch_id: ctx.batch_id || '',
+          correlation_id: ctx.correlation_id || ''
+        };
+        if (typeof sendParent === 'function') {
+          sendParent({
+            type: 'bom-studio:context-ack',
+            context: currentContext
+          });
+        }
+        if (v4BackendConnected) {
+          loadMaterials(currentMaterialSearch, currentCategory);
+        }
+        break;
+      // v4.2: 父窗口主动推送物料分类
+      case 'bom-studio:categories':
+        materialCategories = msg.items || [];
+        populateCategoryFilter(materialCategories);
+        break;
+      // v4.2: 父窗口主动推送最近使用物料
+      case 'bom-studio:recents':
+        recentMaterials = msg.items || [];
+        renderRecentSection();
+        break;
+      // v4.2: 父窗口主动推送收藏物料
+      case 'bom-studio:favorites':
+        favoriteMaterials = msg.items || [];
+        renderFavoriteSection();
+        break;
+      // v4.2: 父窗口主动请求全量 meta
+      case 'bom-studio:request-meta':
+        sendParent({ type: 'bom-studio:request-meta' });
+        break;
+      // v4.2: 父窗口主动请求切换收藏
+      case 'bom-studio:request-toggle-favorite':
+        if (msg.materialId) {
+          sendParent({ type: 'bom-studio:request-toggle-favorite', materialId: msg.materialId });
+        }
+        break;
+      // v4.2: 父窗口主动请求记录最近使用
+      case 'bom-studio:request-add-recent':
+        if (msg.materialId) {
+          sendParent({ type: 'bom-studio:request-add-recent', materialId: msg.materialId });
+        }
+        break;
+      // v4.2: 上下文变化，刷新物料
+      case 'bom-studio:context-changed':
+        if (v4BackendConnected) loadMaterials(currentMaterialSearch, currentCategory);
+        break;
+      case 'bom-studio:save':
+        if (v4BackendConnected) {
+          await saveBOM();
+        }
+        break;
+    }
+  });
+}
+
+// =====================================================
+// 左侧组件库（v4.1：运行时从后端动态加载）
+// =====================================================
+async function loadMaterials(searchTerm, categoryId) {
+  if (!v4BackendConnected) {
+    console.warn('[materials] 后端未连接，跳过加载');
+    return [];
+  }
+  const search = (searchTerm ?? currentMaterialSearch) || '';
+  const cat = categoryId ?? (currentCategory === 'all' ? '' : currentCategory);
+  try {
+    const params = { page_size: 500 };
+    if (search) params.search = search;
+    if (cat) params.category = cat;
+    if (currentContext.project_id) params.project_id = currentContext.project_id;
+    if (currentContext.batch_id) params.batch_id = currentContext.batch_id;
+    if (currentContext.correlation_id) params.correlation_id = currentContext.correlation_id;
+    const data = await API.listMaterialsPage(params);
+    const items = (data && (data.items || data)) || [];
+    const arr = Array.isArray(items) ? items : [];
+    COMPONENT_LIBRARY = arr.map(m => normalizeMaterialToComponent(m));
+    rebuildCategoriesFromLibrary();
+    if (!categoriesLoaded) {
+      categoriesLoaded = true;
+    }
+    renderCategoryTabs();
+    renderComponentList();
+    return COMPONENT_LIBRARY;
+  } catch (err) {
+    console.warn('[materials] 加载物料失败:', err && err.message);
+    return [];
+  }
+}
+
+function normalizeMaterialToComponent(m) {
+  let customObj = {};
+  if (m.custom_fields) {
+    if (typeof m.custom_fields === 'string') {
+      try { customObj = JSON.parse(m.custom_fields) || {}; } catch (_) { customObj = {}; }
+    } else if (typeof m.custom_fields === 'object') {
+      customObj = m.custom_fields;
+    }
+  }
+  let model3d = null;
+  if (m.model_3d) {
+    if (typeof m.model_3d === 'string') {
+      try { model3d = JSON.parse(m.model_3d); } catch (_) { model3d = null; }
+    } else if (typeof m.model_3d === 'object') {
+      model3d = m.model_3d;
+    }
+  }
+  return {
+    id: 'mat-' + m.id,
+    material_id: m.id,
+    code: m.code,
+    name: m.name,
+    category: m.category || 'other',
+    spec: m.spec || '',
+    unit: m.unit || 'pcs',
+    price: Number(m.unit_price) || 0,
+    icon: m.icon || '',
+    color: m.color || hashColor(m.id),
+    customFields: customObj,
+    model3d: model3d,
+    make_or_buy: m.make_or_buy || 'buy',
+    is_key_material: !!m.is_key_material,
+    material_type: m.material_type || 'purchased_part',
+  };
+}
+
+function rebuildCategoriesFromLibrary() {
+  const seen = new Map();
+  for (const c of COMPONENT_LIBRARY) {
+    const key = c.category || 'other';
+    if (!seen.has(key)) {
+      seen.set(key, { id: key, name: key, icon: CAT_ICON_MAP[key] || '📦', count: 0 });
+    }
+    seen.get(key).count++;
+  }
+  const dynCats = Array.from(seen.values()).sort((a, b) => a.name.localeCompare(b.name, 'zh-CN'));
+  CATEGORIES = [{ id: 'all', name: '全部', icon: '📦', count: COMPONENT_LIBRARY.length }, ...dynCats];
+}
+
+function renderCategoryTabs() {
+  const tabs = document.getElementById('category-tabs');
+  if (!tabs) return;
+  tabs.innerHTML = CATEGORIES.map(c =>
+    `<div class="cat-tab ${c.id === currentCategory ? 'active' : ''}" onclick="filterCategory('${c.id}')" title="${c.name}（${c.count || 0}）">${c.icon} ${c.name}<span class="cat-count">${c.count || 0}</span></div>`
+  ).join('');
+}
+
+function initComponentLibrary() {
+  renderCategoryTabs();
+  renderComponentList();
+  // 首次进入：尝试从后端加载物料
+  if (v4BackendConnected && COMPONENT_LIBRARY.length === 0) {
+    loadMaterials('', 'all');
+  }
+}
+
+function filterCategory(catId) {
+  currentCategory = catId;
+  renderCategoryTabs();
+  if (v4BackendConnected) {
+    loadMaterials(currentMaterialSearch, catId);
+  } else {
+    renderComponentList();
+  }
+}
+
+function onMaterialSearchInput(value) {
+  currentMaterialSearch = value || '';
+  if (materialSearchDebounce) clearTimeout(materialSearchDebounce);
+  materialSearchDebounce = setTimeout(() => {
+    if (v4BackendConnected) {
+      loadMaterials(currentMaterialSearch, currentCategory);
+    } else {
+      renderComponentList();
+    }
+  }, 300);
+}
+
+let materialSearchDebounce = null;
+
+function renderComponentList() {
+  const list = document.getElementById('component-list');
+  if (!list) return;
+  let comps = COMPONENT_LIBRARY || [];
+  // 内存层过滤（仅当不走后端过滤时）
+  if (!v4BackendConnected && currentCategory !== 'all') {
+    comps = comps.filter(c => c.category === currentCategory);
+  }
+  if (!v4BackendConnected && currentMaterialSearch) {
+    const kw = currentMaterialSearch.toLowerCase();
+    comps = comps.filter(c =>
+      (c.name || '').toLowerCase().includes(kw) ||
+      (c.code || '').toLowerCase().includes(kw) ||
+      (c.spec || '').toLowerCase().includes(kw)
+    );
+  }
+  const countEl = document.getElementById('comp-count');
+  if (countEl) countEl.textContent = comps.length + ' 个';
+
+  if (comps.length === 0) {
+    list.innerHTML = `<div class="comp-empty">${v4BackendConnected ? '未找到匹配的物料' : '后端未连接，请等待连接或刷新'}</div>`;
+    return;
+  }
+
+  list.innerHTML = comps.slice(0, 500).map(c => `
+    <div class="comp-item" draggable="true" ondragstart="onDragStart(event, '${c.id}')" ondragend="onDragEnd(event)" title="${escapeAttr(c.name)} | ${escapeAttr(c.code)} | ${escapeAttr(c.spec || '')}">
+      <div class="comp-cat">${(CATEGORIES.find(cat => cat.id === c.category) || {}).name || c.category || '未分类'}</div>
+      <div class="comp-icon" style="background:${c.color}20;color:${c.color}">${resolveCompIcon(c)}</div>
+      <div class="comp-name">${c.name}</div>
+      <div class="comp-code">${c.code}</div>
+      ${c.price ? `<div class="comp-price">¥${c.price.toFixed(2)}/${c.unit}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function escapeAttr(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function onDragStart(e, compId) {
+  dragComp = compId;
+  e.dataTransfer.effectAllowed = 'copy';
+}
+
+function onDragEnd() {
+  dragComp = null;
+}
+
+// =====================================================
+// BOM 选择与渲染
+// =====================================================
+function selectBOM(bomId) {
+  if (bomId === 'demo') {
+    loadDemoBOM();
+    return;
+  }
+  onBOMVersionChange(bomId);
+}
+
+function renderBOM() {
+  if (!currentBom) return;
+  if (currentView === '2d') {
+    render2DCanvas(currentBom);
+  } else if (currentView === 'tree') {
+    renderBomTree();
+  }
+}
+
+// =====================================================
+// 2D 画布 - 视口变换与平移缩放
+// =====================================================
+
+function applyTransform() {
+  const grid = document.getElementById('canvas-grid');
+  const svg = document.getElementById('canvas-svg');
+  const zoomLabel = document.getElementById('zoom-label');
+  const bg = document.getElementById('grid-bg');
+  if (!grid) return;
+  grid.style.transform = `translate(${viewport.panX}px, ${viewport.panY}px) scale(${viewport.scale})`;
+  if (svg) {
+    svg.setAttribute('width', CANVAS_GRID_W);
+    svg.setAttribute('height', CANVAS_GRID_H);
+  }
+  if (zoomLabel) zoomLabel.textContent = Math.round(viewport.scale * 100) + '%';
+  // 动态网格大小（随缩放调整网格密度）
+  if (bg) {
+    const gridSize = 20 * viewport.scale;
+    bg.style.backgroundSize = `${gridSize}px ${gridSize}px`;
+  }
+  updateMinimap();
+}
+
+// 小地图渲染
+function updateMinimap() {
+  const canvas = document.getElementById('minimap-canvas');
+  const vpEl = document.getElementById('minimap-viewport');
+  const inner = document.getElementById('canvas-2d-inner');
+  if (!canvas || !inner || !currentBom) return;
+  const ctx = canvas.getContext('2d');
+  const mw = canvas.width, mh = canvas.height;
+
+  // 计算所有节点的包围盒
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  function traverse(node) {
+    const x = node.position?.x || 0, y = node.position?.y || 0;
+    minX = Math.min(minX, x); minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x + 160); maxY = Math.max(maxY, y + 70);
+    if (node.children) node.children.forEach(traverse);
+  }
+  traverse(currentBom.root);
+  const pad = 100;
+  minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+  const bw = maxX - minX, bh = maxY - minY;
+  const scale = Math.min(mw / bw, mh / bh);
+  const ox = (mw - bw * scale) / 2 - minX * scale;
+  const oy = (mh - bh * scale) / 2 - minY * scale;
+
+  ctx.clearRect(0, 0, mw, mh);
+  ctx.fillStyle = 'rgba(10, 14, 26, 0.8)';
+  ctx.fillRect(0, 0, mw, mh);
+
+  // 绘制节点
+  function drawNode(node) {
+    const x = (node.position?.x || 0) * scale + ox;
+    const y = (node.position?.y || 0) * scale + oy;
+    const w = 160 * scale, h = 70 * scale;
+    if (node.id === currentBom.root.id) ctx.fillStyle = 'rgba(79,140,255,0.7)';
+    else if (node.category === 'subsystem') ctx.fillStyle = 'rgba(139,92,246,0.6)';
+    else if (node.id === selectedNodeId) ctx.fillStyle = 'rgba(0,212,255,0.8)';
+    else ctx.fillStyle = 'rgba(79,140,255,0.35)';
+    ctx.fillRect(x, y, Math.max(w, 2), Math.max(h, 2));
+    if (node.children) node.children.forEach(drawNode);
+  }
+  drawNode(currentBom.root);
+
+  // 绘制视口矩形
+  const innerRect = inner.getBoundingClientRect();
+  const vx = (-viewport.panX / viewport.scale) * scale + ox;
+  const vy = (-viewport.panY / viewport.scale) * scale + oy;
+  const vw = (innerRect.width / viewport.scale) * scale;
+  const vh = (innerRect.height / viewport.scale) * scale;
+  if (vpEl) {
+    vpEl.style.left = Math.max(0, Math.min(mw - vw, vx)) + 'px';
+    vpEl.style.top = Math.max(0, Math.min(mh - vh, vy)) + 'px';
+    vpEl.style.width = Math.min(mw, vw) + 'px';
+    vpEl.style.height = Math.min(mh, vh) + 'px';
+  }
+}
+
+// 居中显示指定节点
+function centerOnNode(nodeId) {
+  const node = findNode(currentBom.root, nodeId);
+  if (!node) return;
+  const inner = document.getElementById('canvas-2d-inner');
+  if (!inner) return;
+  const rect = inner.getBoundingClientRect();
+  const { w, h } = getNodeSize(node);
+  const nx = node.position?.x || 0;
+  const ny = node.position?.y || 0;
+  // 如果缩放太小，先重置到合适大小
+  if (viewport.scale < 0.4) viewport.scale = 0.8;
+  viewport.panX = rect.width / 2 - (nx + w / 2) * viewport.scale;
+  viewport.panY = rect.height / 2 - (ny + h / 2) * viewport.scale;
+  applyTransform();
+  setTimeout(() => drawConnections(), 30);
+}
+
+function screenToGrid(clientX, clientY) {
+  const inner = document.getElementById('canvas-2d-inner');
+  if (!inner) return { x: 0, y: 0 };
+  const rect = inner.getBoundingClientRect();
+  return {
+    x: (clientX - rect.left - viewport.panX) / viewport.scale,
+    y: (clientY - rect.top - viewport.panY) / viewport.scale
+  };
+}
+
+function zoomAt(clientX, clientY, newScale) {
+  newScale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, newScale));
+  const inner = document.getElementById('canvas-2d-inner');
+  if (!inner) return;
+  const rect = inner.getBoundingClientRect();
+  // 缩放中心：鼠标在grid中的位置保持不变
+  const mx = clientX - rect.left;
+  const my = clientY - rect.top;
+  const gridX = (mx - viewport.panX) / viewport.scale;
+  const gridY = (my - viewport.panY) / viewport.scale;
+  viewport.panX = mx - gridX * newScale;
+  viewport.panY = my - gridY * newScale;
+  viewport.scale = newScale;
+  applyTransform();
+  requestAnimationFrame(() => drawConnections());
+}
+
+function resetView() {
+  viewport.scale = 1;
+  viewport.panX = 0;
+  viewport.panY = 0;
+  applyTransform();
+  setTimeout(() => drawConnections(), 30);
+}
+
+// =====================================================
+// 画布搜索
+// =====================================================
+function showSearchOverlay() {
+  let overlay = document.getElementById('search-overlay');
+  if (overlay) {
+    overlay.style.display = 'flex';
+    overlay.querySelector('input').focus();
+    return;
+  }
+  overlay = document.createElement('div');
+  overlay.id = 'search-overlay';
+  overlay.style.cssText = 'position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:100;display:flex;align-items:center;gap:6px;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;box-shadow:var(--shadow);min-width:320px';
+  overlay.innerHTML = `
+    <span style="font-size:13px;color:var(--text-2)">🔍</span>
+    <input type="text" placeholder="搜索节点名称/编码..." style="flex:1;background:transparent;border:none;color:var(--text-0);font-size:12px;outline:none;min-width:0" />
+    <span id="search-count" style="font-size:10px;color:var(--text-2);white-space:nowrap"></span>
+    <button id="search-prev" style="background:var(--bg-3);border:1px solid var(--border);color:var(--text-1);border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px">↑</button>
+    <button id="search-next" style="background:var(--bg-3);border:1px solid var(--border);color:var(--text-1);border-radius:4px;padding:3px 8px;cursor:pointer;font-size:11px">↓</button>
+    <button id="search-close" style="background:none;border:none;color:var(--text-2);cursor:pointer;font-size:14px;padding:2px 4px"></button>
+  `;
+  document.getElementById('canvas-2d').appendChild(overlay);
+
+  const input = overlay.querySelector('input');
+  let searchResults = [];
+  let searchIdx = 0;
+
+  function doSearch(query) {
+    // 清除之前的高亮
+    document.querySelectorAll('.canvas-node.search-match').forEach(el => el.classList.remove('search-match'));
+    document.querySelectorAll('.canvas-node.search-current').forEach(el => el.classList.remove('search-current'));
+
+    if (!query || !currentBom) {
+      searchResults = [];
+      overlay.querySelector('#search-count').textContent = '';
+      return;
+    }
+    const q = query.toLowerCase();
+    searchResults = [];
+    function traverse(node) {
+      if ((node.name && node.name.toLowerCase().includes(q)) || (node.code && node.code.toLowerCase().includes(q))) {
+        searchResults.push(node);
+      }
+      if (node.children) node.children.forEach(traverse);
+    }
+    traverse(currentBom.root);
+    overlay.querySelector('#search-count').textContent = searchResults.length ? `${searchResults.length} 个匹配` : '无匹配';
+    searchIdx = 0;
+    if (searchResults.length > 0) highlightSearchResult(0);
+  }
+
+  function highlightSearchResult(idx) {
+    document.querySelectorAll('.canvas-node.search-current').forEach(el => el.classList.remove('search-current'));
+    if (idx < 0 || idx >= searchResults.length) return;
+    searchIdx = idx;
+    const node = searchResults[idx];
+    const el = document.getElementById('canvas-' + node.id);
+    if (el) {
+      el.classList.add('search-current');
+      centerOnNode(node.id);
+    }
+    overlay.querySelector('#search-count').textContent = `${idx + 1}/${searchResults.length}`;
+  }
+
+  input.addEventListener('input', (e) => doSearch(e.target.value));
+  overlay.querySelector('#search-next').addEventListener('click', () => {
+    if (searchResults.length === 0) return;
+    searchIdx = (searchIdx + 1) % searchResults.length;
+    highlightSearchResult(searchIdx);
+  });
+  overlay.querySelector('#search-prev').addEventListener('click', () => {
+    if (searchResults.length === 0) return;
+    searchIdx = (searchIdx - 1 + searchResults.length) % searchResults.length;
+    highlightSearchResult(searchIdx);
+  });
+  overlay.querySelector('#search-close').addEventListener('click', () => {
+    overlay.style.display = 'none';
+    document.querySelectorAll('.canvas-node.search-match, .canvas-node.search-current').forEach(el => {
+      el.classList.remove('search-match', 'search-current');
+    });
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (searchResults.length === 0) return;
+      searchIdx = e.shiftKey ? (searchIdx - 1 + searchResults.length) % searchResults.length : (searchIdx + 1) % searchResults.length;
+      highlightSearchResult(searchIdx);
+    }
+    if (e.key === 'Escape') overlay.querySelector('#search-close').click();
+  });
+
+  input.focus();
+}
+
+function fitToView() {
+  if (!currentBom || !currentBom.root) return;
+  // 计算所有节点的包围盒
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  function traverse(node) {
+    const w = 160, h = 70;
+    const x = node.position?.x || 0;
+    const y = node.position?.y || 0;
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x + w);
+    maxY = Math.max(maxY, y + h);
+    if (node.children) node.children.forEach(traverse);
+  }
+  traverse(currentBom.root);
+  const inner = document.getElementById('canvas-2d-inner');
+  if (!inner) return;
+  const rect = inner.getBoundingClientRect();
+  const padding = 80;
+  const bboxW = maxX - minX + padding * 2;
+  const bboxH = maxY - minY + padding * 2;
+  const scaleX = rect.width / bboxW;
+  const scaleY = rect.height / bboxH;
+  viewport.scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.min(scaleX, scaleY) * 0.9));
+  // 居中
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  viewport.panX = rect.width / 2 - centerX * viewport.scale;
+  viewport.panY = rect.height / 2 - centerY * viewport.scale;
+  applyTransform();
+  setTimeout(() => drawConnections(), 30);
+}
+
+function setupCanvasControls() {
+  const canvas2d = document.getElementById('canvas-2d');
+  if (!canvas2d) return;
+
+  // 滚轮缩放
+  canvas2d.addEventListener('wheel', (e) => {
+    if (currentView !== '2d') return;
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? 0.9 : 1.1;
+    zoomAt(e.clientX, e.clientY, viewport.scale * delta);
+  }, { passive: false });
+
+  // 中键按下开始平移
+  canvas2d.addEventListener('mousedown', (e) => {
+    if (currentView !== '2d') return;
+    // 中键（button=1）或 空格+左键
+    const isMiddleButton = e.button === 1;
+    const isSpaceLeft = e.button === 0 && viewport.spacePressed && !dragNode;
+    if (isMiddleButton || isSpaceLeft) {
+      e.preventDefault();
+      viewport.isPanning = true;
+      viewport.panStartX = e.clientX;
+      viewport.panStartY = e.clientY;
+      viewport.panStartPanX = viewport.panX;
+      viewport.panStartPanY = viewport.panY;
+      canvas2d.classList.add('panning');
+      document.addEventListener('mousemove', onCanvasPanMove);
+      document.addEventListener('mouseup', onCanvasPanUp);
+    }
+  });
+
+  // 右键禁用菜单（可选：右键平移）
+  canvas2d.addEventListener('contextmenu', (e) => {
+    if (currentView !== '2d') return;
+    e.preventDefault();
+  });
+
+  // 键盘事件：空格切换平移模式
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' && !e.repeat && currentView === '2d') {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      viewport.spacePressed = true;
+      canvas2d.classList.add('space-pan');
+    }
+    if (e.key === '0' && currentView === '2d' && !e.ctrlKey && !e.metaKey) {
+      const tag = e.target && e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') resetView();
+    }
+    if ((e.key === 'f' || e.key === 'F') && currentView === '2d' && !e.ctrlKey && !e.metaKey) {
+      const tag = e.target && e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') fitToView();
+    }
+    if ((e.key === 'l' || e.key === 'L') && currentView === '2d' && !e.ctrlKey && !e.metaKey) {
+      const tag = e.target && e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') autoLayout();
+    }
+    if ((e.key === 'g' || e.key === 'G') && currentView === '2d' && !e.ctrlKey && !e.metaKey) {
+      const tag = e.target && e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+        viewport.snapToGrid = !viewport.snapToGrid;
+        toast('网格吸附: ' + (viewport.snapToGrid ? '开启' : '关闭'), 'info');
+      }
+    }
+    if (e.key === 'Delete' && selectedNodeId && currentView === '2d') {
+      const tag = e.target && e.target.tagName;
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') deleteNode(selectedNodeId);
+    }
+  });
+  document.addEventListener('keyup', (e) => {
+    if (e.code === 'Space') {
+      viewport.spacePressed = false;
+      canvas2d.classList.remove('space-pan');
+    }
+  });
+
+  // Ctrl+F 搜索节点
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      e.preventDefault();
+      showSearchOverlay();
+    }
+  });
+
+  // 缩放按钮
+  document.getElementById('zoom-in')?.addEventListener('click', () => {
+    const inner = document.getElementById('canvas-2d-inner');
+    if (!inner) return;
+    const rect = inner.getBoundingClientRect();
+    zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, viewport.scale * 1.2);
+  });
+  document.getElementById('zoom-out')?.addEventListener('click', () => {
+    const inner = document.getElementById('canvas-2d-inner');
+    if (!inner) return;
+    const rect = inner.getBoundingClientRect();
+    zoomAt(rect.left + rect.width / 2, rect.top + rect.height / 2, viewport.scale * 0.8);
+  });
+  document.getElementById('zoom-reset')?.addEventListener('click', resetView);
+  document.getElementById('zoom-fit')?.addEventListener('click', fitToView);
+
+  // 双击空白重置视图
+  canvas2d.addEventListener('dblclick', (e) => {
+    if (e.target === canvas2d || e.target.classList.contains('canvas-2d-inner') || e.target === document.getElementById('grid-bg')) {
+      fitToView();
+    }
+  });
+
+  // 点击空白处取消选中
+  canvas2d.addEventListener('click', (e) => {
+    if (currentView !== '2d') return;
+    if (e.target === canvas2d || e.target.classList.contains('canvas-2d-inner') || 
+        e.target === document.getElementById('grid-bg') || e.target === document.getElementById('canvas-grid') ||
+        e.target.tagName === 'svg' || e.target.tagName === 'path') {
+      selectNode(null);
+    }
+  });
+
+  // 触摸板双指缩放支持
+  let lastTouchDist = 0;
+  canvas2d.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      lastTouchDist = Math.sqrt(dx * dx + dy * dy);
+    }
+  }, { passive: true });
+  canvas2d.addEventListener('touchmove', (e) => {
+    if (currentView !== '2d') return;
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (lastTouchDist > 0) {
+        const scale = dist / lastTouchDist;
+        const cx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+        const cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        zoomAt(cx, cy, viewport.scale * scale);
+      }
+      lastTouchDist = dist;
+    }
+  }, { passive: false });
+  canvas2d.addEventListener('touchend', () => { lastTouchDist = 0; });
+}
+
+function onCanvasPanMove(e) {
+  if (!viewport.isPanning) return;
+  const dx = e.clientX - viewport.panStartX;
+  const dy = e.clientY - viewport.panStartY;
+  viewport.panX = viewport.panStartPanX + dx;
+  viewport.panY = viewport.panStartPanY + dy;
+  applyTransform();
+  requestAnimationFrame(() => drawConnections());
+}
+
+function onCanvasPanUp() {
+  viewport.isPanning = false;
+  const canvas2d = document.getElementById('canvas-2d');
+  if (canvas2d) canvas2d.classList.remove('panning');
+  document.removeEventListener('mousemove', onCanvasPanMove);
+  document.removeEventListener('mouseup', onCanvasPanUp);
+}
+
+function render2DCanvas(bom) {
+  const grid = document.getElementById('canvas-grid');
+  const existingNodes = grid.querySelectorAll('.canvas-node');
+  existingNodes.forEach(n => n.remove());
+
+  if (bom && bom.root) renderNode(bom.root, grid);
+  applyTransform();
+  setTimeout(drawConnections, 50);
+}
+
+function renderNode(node, container) {
+  const el = document.createElement('div');
+  el.className = 'canvas-node';
+  el.id = 'canvas-' + node.id;
+  // v4.2: data 属性用于双向联动
+  el.dataset.nodeId = node.id;
+  const nodeMatId = node.materialId || node.material_id || node.backendId || node.compId || '';
+  el.dataset.materialId = String(nodeMatId).replace(/^mat-/, '');
+  if (node.id === currentBom.root.id) el.classList.add('root');
+  if (node.category === 'subsystem') el.classList.add('subsystem');
+  if (selectedNodeId === node.id) el.classList.add('selected');
+
+  const comp = node.compId ? COMPONENT_LIBRARY.find(c => c.id === node.compId) : null;
+  const { icon, color } = getNodeIconAndColor(node, comp);
+
+  el.style.left = (node.position?.x || 100) + 'px';
+  el.style.top = (node.position?.y || 100) + 'px';
+
+  const tags = [];
+  if (node.isKey) tags.push('<span class="node-tag key">关键件</span>');
+  if (node.code) tags.push(`<span class="node-tag">${node.code}</span>`);
+
+  el.innerHTML = `
+    <div class="node-qty">${node.qty}</div>
+    <div class="node-header">
+      <div class="node-icon" style="background:${color}20;color:${color}">${icon}</div>
+      <div class="node-title">
+        <div class="node-name">${node.name}</div>
+        <div class="node-code">${node.code || ''}</div>
+      </div>
+    </div>
+    <div class="node-body">${tags.join('')}</div>
+  `;
+
+  el.addEventListener('mousedown', (e) => onNodeMouseDown(e, node.id));
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectNode(node.id);
+    // v4.2: 双向联动 - 画布节点点击 → 通知父窗口 + 高亮左侧
+    highlightLeftByMaterial(el.dataset.materialId);
+    sendParent('bom-studio:node-selected', {
+      nodeId: node.id,
+      materialId: el.dataset.materialId,
+      compId: node.compId,
+    });
+    // 记录最近使用
+    if (el.dataset.materialId) {
+      sendParent('bom-studio:request-add-recent', { materialId: el.dataset.materialId });
+    }
+  });
+  el.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    selectNode(node.id);
+    showNodeContextMenu(e.clientX, e.clientY, node.id);
+  });
+
+  container.appendChild(el);
+
+  if (node.children && node.children.length > 0) {
+    node.children.forEach(child => renderNode(child, container));
+  }
+}
+
+function onNodeMouseDown(e, nodeId) {
+  if (e.button !== 0) return;
+  if (viewport.spacePressed) return; // 空格+左键是平移，不拖拽节点
+  const nodeEl = document.getElementById('canvas-' + nodeId);
+  if (!nodeEl) return;
+  e.stopPropagation();
+  dragNode = nodeId;
+  const node = findNode(currentBom.root, nodeId);
+  // 记录点击点在节点内的偏移（grid坐标系）
+  const pos = screenToGrid(e.clientX, e.clientY);
+  dragOffset.x = pos.x - (node.position?.x || 0);
+  dragOffset.y = pos.y - (node.position?.y || 0);
+  document.addEventListener('mousemove', onNodeMouseMove);
+  document.addEventListener('mouseup', onNodeMouseUp);
+}
+
+let dragRafId = null;
+function snapToGrid(val, gridSize) {
+  return Math.round(val / gridSize) * gridSize;
+}
+
+function onNodeMouseMove(e) {
+  if (!dragNode) return;
+  const node = findNode(currentBom.root, dragNode);
+  if (!node) return;
+  const pos = screenToGrid(e.clientX, e.clientY);
+  node.position = node.position || { x: 0, y: 0 };
+  let nx = pos.x - dragOffset.x;
+  let ny = pos.y - dragOffset.y;
+  // 网格吸附（20px 网格）
+  if (viewport.snapToGrid) {
+    nx = snapToGrid(nx, 20);
+    ny = snapToGrid(ny, 20);
+  }
+  node.position.x = nx;
+  node.position.y = ny;
+  const el = document.getElementById('canvas-' + dragNode);
+  if (el) {
+    el.style.left = node.position.x + 'px';
+    el.style.top = node.position.y + 'px';
+  }
+  // 使用 requestAnimationFrame 节流，避免频繁重绘
+  if (dragRafId) cancelAnimationFrame(dragRafId);
+  dragRafId = requestAnimationFrame(() => {
+    drawConnections();
+    dragRafId = null;
+  });
+}
+
+function onNodeMouseUp() {
+  if (dragNode) {
+    markDirty();
+  }
+  dragNode = null;
+  document.removeEventListener('mousemove', onNodeMouseMove);
+  document.removeEventListener('mouseup', onNodeMouseUp);
+}
+
+// =====================================================
+// 右键菜单
+// =====================================================
+function showNodeContextMenu(clientX, clientY, nodeId) {
+  hideContextMenu();
+  const menu = document.createElement('div');
+  menu.id = 'node-context-menu';
+  menu.style.cssText = 'position:fixed;z-index:200;background:var(--bg-2);border:1px solid var(--border);border-radius:8px;padding:4px;box-shadow:var(--shadow);min-width:180px';
+
+  const node = findNode(currentBom.root, nodeId);
+  const isRoot = nodeId === currentBom.root.id;
+  const nodeMatId = node ? (node.materialId || node.material_id || node.backendId || node.compId || '') : '';
+  const isFav = nodeMatId && favoriteMaterials.some(m => String(m.id) === String(nodeMatId).replace(/^mat-/, ''));
+
+  const items = [
+    { label: ' 复制节点', action: () => copyNode(nodeId) },
+    { label: '✏️ 重命名', action: () => renameNode(nodeId) },
+    { label: '🎯 居中显示', action: () => centerOnNode(nodeId) },
+  ];
+
+  if (!isRoot) {
+    items.push({ label: '➕ 添加子节点', action: () => addChildNode(nodeId) });
+    items.push({ label: ' 记录为最近使用', action: () => {
+      if (nodeMatId) sendParent('bom-studio:request-add-recent', { materialId: String(nodeMatId).replace(/^mat-/, '') });
+      toast('已记录到最近使用', 'success');
+    }});
+    if (nodeMatId) {
+      items.push({ label: isFav ? '⭐ 取消收藏' : '⭐ 收藏物料', action: () => {
+        sendParent('bom-studio:request-toggle-favorite', { materialId: String(nodeMatId).replace(/^mat-/, '') });
+      }});
+    }
+    items.push({ label: ' ️ 删除节点', action: () => deleteNode(nodeId), danger: true });
+  }
+
+  items.forEach(item => {
+    const btn = document.createElement('button');
+    btn.textContent = item.label;
+    btn.style.cssText = `display:block;width:100%;text-align:left;padding:7px 12px;background:none;border:none;color:${item.danger ? 'var(--danger)' : 'var(--text-0)'};font-size:12px;cursor:pointer;border-radius:4px;transition:background .15s`;
+    btn.addEventListener('mouseenter', () => btn.style.background = 'var(--bg-3)');
+    btn.addEventListener('mouseleave', () => btn.style.background = 'none');
+    btn.addEventListener('click', () => { hideContextMenu(); item.action(); });
+    menu.appendChild(btn);
+  });
+
+  document.body.appendChild(menu);
+
+  // 定位（防止溢出屏幕）
+  const mw = menu.offsetWidth, mh = menu.offsetHeight;
+  let x = clientX, y = clientY;
+  if (x + mw > window.innerWidth) x = window.innerWidth - mw - 8;
+  if (y + mh > window.innerHeight) y = window.innerHeight - mh - 8;
+  menu.style.left = x + 'px';
+  menu.style.top = y + 'px';
+
+  setTimeout(() => {
+    document.addEventListener('click', hideContextMenu, { once: true });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideContextMenu(); }, { once: true });
+  }, 0);
+}
+
+function hideContextMenu() {
+  const menu = document.getElementById('node-context-menu');
+  if (menu) menu.remove();
+}
+
+function deleteNode(nodeId) {
+  if (nodeId === currentBom.root.id) { toast('不能删除根节点', 'warning'); return; }
+  const parent = findParent(currentBom.root, nodeId);
+  if (!parent || !parent.children) return;
+  const idx = parent.children.findIndex(c => c.id === nodeId);
+  if (idx === -1) return;
+  parent.children.splice(idx, 1);
+  if (selectedNodeId === nodeId) selectedNodeId = null;
+  markDirty();
+  renderAll();
+  toast('节点已删除', 'success');
+}
+
+function copyNode(nodeId) {
+  const node = findNode(currentBom.root, nodeId);
+  if (!node) return;
+  const parent = findParent(currentBom.root, nodeId);
+  if (!parent) return;
+  const copy = JSON.parse(JSON.stringify(node));
+  assignNodeIds(copy);
+  copy.position = { x: (node.position?.x || 0) + 200, y: (node.position?.y || 0) + 100 };
+  if (!parent.children) parent.children = [];
+  parent.children.push(copy);
+  markDirty();
+  renderAll();
+  toast('节点已复制', 'success');
+}
+
+function renameNode(nodeId) {
+  const node = findNode(currentBom.root, nodeId);
+  if (!node) return;
+  const newName = prompt('输入新名称:', node.name);
+  if (newName && newName.trim()) {
+    node.name = newName.trim();
+    markDirty();
+    renderAll();
+    toast('节点已重命名', 'success');
+  }
+}
+
+function addChildNode(parentId) {
+  const parent = findNode(currentBom.root, parentId);
+  if (!parent) return;
+  const name = prompt('输入子节点名称:');
+  if (!name || !name.trim()) return;
+  const child = {
+    id: 'node-' + Date.now(),
+    name: name.trim(),
+    code: '',
+    qty: 1,
+    unit: '个',
+    spec: '',
+    category: null,
+    isKey: false,
+    position: { x: (parent.position?.x || 0) + 100, y: (parent.position?.y || 0) + 200 },
+    position3d: [0, -1, -1],
+    customFields: {},
+    children: []
+  };
+  if (!parent.children) parent.children = [];
+  parent.children.push(child);
+  treeExpanded.add(parentId);
+  markDirty();
+  renderAll();
+  toast('子节点已添加', 'success');
+}
+
+function findParent(root, nodeId) {
+  if (!root || !root.children) return null;
+  for (const child of root.children) {
+    if (child.id === nodeId) return root;
+    const found = findParent(child, nodeId);
+    if (found) return found;
+  }
+  return null;
+}
+
+// =====================================================
+// 自动布局
+// =====================================================
+function autoLayout() {
+  if (!currentBom || !currentBom.root) return;
+  const nodeW = 160, nodeH = 70;
+  const hGap = 60, vGap = 120;
+
+  function layoutSubtree(node, depth) {
+    if (!node.children || node.children.length === 0) {
+      node._layoutWidth = nodeW;
+      return;
+    }
+    node.children.forEach(child => layoutSubtree(child, depth + 1));
+    const totalChildWidth = node.children.reduce((s, c) => s + c._layoutWidth, 0) + (node.children.length - 1) * hGap;
+    node._layoutWidth = Math.max(nodeW, totalChildWidth);
+  }
+
+  function assignPositions(node, x, y) {
+    node.position = { x: x + node._layoutWidth / 2 - nodeW / 2, y };
+    if (!node.children || node.children.length === 0) return;
+    const totalChildWidth = node.children.reduce((s, c) => s + c._layoutWidth, 0) + (node.children.length - 1) * hGap;
+    let childX = x + (node._layoutWidth - totalChildWidth) / 2;
+    node.children.forEach(child => {
+      assignPositions(child, childX, y + nodeH + vGap);
+      childX += child._layoutWidth + hGap;
+    });
+  }
+
+  layoutSubtree(currentBom.root, 0);
+  assignPositions(currentBom.root, 100, 80);
+  markDirty();
+  renderAll();
+  setTimeout(fitToView, 100);
+  toast('自动布局完成', 'success');
+}
+
+// 获取节点尺寸（估算）
+function getNodeSize(node) {
+  const hasTags = node.isKey || node.code;
+  const lines = hasTags ? 2 : 1;
+  return { w: 160, h: 58 + lines * 16 };
+}
+
+function drawConnections() {
+  const svg = document.getElementById('canvas-svg');
+  if (!svg || !currentBom || currentView !== '2d') return;
+
+  let paths = '';
+  // 收集选中节点及其祖先/后代节点ID
+  const highlightSet = new Set();
+  if (selectedNodeId) {
+    highlightSet.add(selectedNodeId);
+    // 收集后代
+    function collectDescendants(node) {
+      if (node.children) {
+        node.children.forEach(c => {
+          highlightSet.add(c.id);
+          collectDescendants(c);
+        });
+      }
+    }
+    const selNode = findNode(currentBom.root, selectedNodeId);
+    if (selNode) collectDescendants(selNode);
+    // 收集祖先
+    function collectAncestors(node, targetId, path) {
+      if (node.id === targetId) {
+        path.forEach(id => highlightSet.add(id));
+        return true;
+      }
+      if (node.children) {
+        for (const child of node.children) {
+          if (collectAncestors(child, targetId, [...path, node.id])) return true;
+        }
+      }
+      return false;
+    }
+    collectAncestors(currentBom.root, selectedNodeId, []);
+  }
+
+  function drawRecursive(node) {
+    if (!node.children) return;
+    const { w: pw, h: ph } = getNodeSize(node);
+    const px = (node.position?.x || 0) + pw / 2;
+    const py = (node.position?.y || 0) + ph;
+
+    node.children.forEach(child => {
+      const { w: cw } = getNodeSize(child);
+      const cx = (child.position?.x || 0) + cw / 2;
+      const cy = child.position?.y || 0;
+      const midY = (py + cy) / 2;
+      const isHighlighted = highlightSet.has(node.id) && highlightSet.has(child.id);
+      const color = child.category === 'subsystem' ? '#8b5cf6' : '#4f8cff';
+      const sw = (isHighlighted ? 2.5 : 1.5) / viewport.scale;
+      const opacity = isHighlighted ? 0.8 : 0.4;
+      const dash = isHighlighted ? '' : ' stroke-dasharray="4,4"';
+      paths += `<path d="M${px},${py} C${px},${midY} ${cx},${midY} ${cx},${cy}" 
+        fill="none" stroke="${color}" stroke-width="${sw}" stroke-opacity="${opacity}"${dash}/>`;
+      drawRecursive(child);
+    });
+  }
+  drawRecursive(currentBom.root);
+  svg.innerHTML = paths;
+}
+
+// 拖放组件到画布
+function setupCanvasDrop() {
+  const canvas = document.getElementById('canvas-2d');
+  canvas.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'copy';
+  });
+  canvas.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (!dragComp || !currentBom) return;
+    const comp = COMPONENT_LIBRARY.find(c => c.id === dragComp);
+    if (!comp) return;
+    const pos = screenToGrid(e.clientX, e.clientY);
+    const x = pos.x - 80;
+    const y = pos.y - 40;
+
+    // 3D位置放在根节点附近
+    const rootPos = currentBom.root.position3d || [0, 0.5, 0];
+    const newNode = {
+      id: 'node-' + Date.now(),
+      compId: comp.id,
+      materialId: comp.material_id || comp.id,
+      name: comp.name,
+      code: comp.code,
+      qty: 1,
+      unit: comp.unit,
+      spec: comp.spec,
+      unitPrice: comp.price || 0,
+      category: comp.category,
+      isKey: !!comp.is_key_material,
+      makeOrBuy: comp.make_or_buy || 'buy',
+      materialType: comp.material_type || 'purchased_part',
+      position: { x, y },
+      position3d: [rootPos[0] + (Math.random() - 0.5) * 2, rootPos[1] - 0.5, rootPos[2] - 1 - Math.random()],
+      customFields: comp.customFields || {},
+      model3d: comp.model3d || null,
+      children: []
+    };
+
+    if (!currentBom.root.children) currentBom.root.children = [];
+    currentBom.root.children.push(newNode);
+    treeExpanded.add(currentBom.root.id);
+
+    markDirty();
+    render2DCanvas(currentBom);
+    renderBomTree();
+    renderStats();
+    updateStatusBar();
+    selectNode(newNode.id);
+  });
+}
+
+// =====================================================
+// 3D 场景
+// =====================================================
+function init3D() {
+  const canvas = document.getElementById('three-canvas');
+  const container = document.getElementById('canvas-3d');
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0e1a);
+  scene.fog = new THREE.Fog(0x0a0e1a, 10, 30);
+
+  camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+  camera.position.set(6, 4, 8);
+
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  renderer.setPixelRatio(window.devicePixelRatio);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 2;
+  controls.maxDistance = 30;
+  controls.enablePan = true;
+  controls.panSpeed = 1.2;
+  controls.rotateSpeed = 0.8;
+  controls.zoomSpeed = 1.2;
+  // 按键配置：左键旋转，中键平移，右键平移（右键菜单已禁用）
+  controls.mouseButtons = {
+    LEFT: THREE.MOUSE.ROTATE,
+    MIDDLE: THREE.MOUSE.PAN,
+    RIGHT: THREE.MOUSE.PAN
+  };
+  // 触摸：单指旋转，双指缩放+平移
+  controls.touches = {
+    ONE: THREE.TOUCH.ROTATE,
+    TWO: THREE.TOUCH.DOLLY_PAN
+  };
+  // 禁用右键菜单
+  renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+  scene.add(ambientLight);
+
+  const mainLight = new THREE.DirectionalLight(0xffffff, 0.8);
+  mainLight.position.set(5, 10, 5);
+  mainLight.castShadow = true;
+  mainLight.shadow.mapSize.width = 2048;
+  mainLight.shadow.mapSize.height = 2048;
+  mainLight.shadow.camera.near = 0.5;
+  mainLight.shadow.camera.far = 50;
+  mainLight.shadow.camera.left = -10;
+  mainLight.shadow.camera.right = 10;
+  mainLight.shadow.camera.top = 10;
+  mainLight.shadow.camera.bottom = -10;
+  scene.add(mainLight);
+
+  const fillLight = new THREE.DirectionalLight(0x4f8cff, 0.3);
+  fillLight.position.set(-5, 3, -5);
+  scene.add(fillLight);
+
+  const groundGeo = new THREE.PlaneGeometry(40, 40);
+  const groundMat = new THREE.MeshStandardMaterial({
+    color: 0x0f1524, transparent: true, opacity: 0.8, roughness: 0.8, metalness: 0.2
+  });
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -1.5;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const gridHelper = new THREE.GridHelper(20, 40, 0x2a3650, 0x161d30);
+  gridHelper.position.y = -1.49;
+  scene.add(gridHelper);
+
+  raycaster = new THREE.Raycaster();
+  mouse = new THREE.Vector2();
+
+  canvas.addEventListener('click', on3DClick);
+  window.addEventListener('resize', onWindowResize);
+}
+
+function onWindowResize() {
+  const container = document.getElementById('canvas-3d');
+  if (!container) return;
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(container.clientWidth, container.clientHeight);
+}
+
+function create3DMesh(node, comp, color) {
+  let geometry;
+  let size = comp?.model3d?.size;
+  const type = comp?.model3d?.type || 'box';
+  if (!size) {
+    if (node.category === 'subsystem') size = [0.8, 0.6, 0.8];
+    else size = [0.3, 0.3, 0.3];
+  }
+
+  switch (type) {
+    case 'cylinder':
+      geometry = new THREE.CylinderGeometry(...size, 16);
+      break;
+    case 'torus':
+      geometry = new THREE.TorusGeometry(size[0], size[1], 16, 32);
+      break;
+    case 'box':
+    default:
+      geometry = new THREE.BoxGeometry(...size);
+  }
+
+  const material = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(color),
+    metalness: 0.3, roughness: 0.5, transparent: true, opacity: 0.9
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+
+  const edges = new THREE.EdgesGeometry(geometry);
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 });
+  mesh.add(new THREE.LineSegments(edges, lineMat));
+
+  return mesh;
+}
+
+function update3DScene() {
+  Object.values(meshes).forEach(m => {
+    scene.remove(m.group);
+    if (m.annotation) removeAnnotation(m.annotation);
+  });
+  meshes = {};
+  annotations.forEach(a => { if (a.element && a.element.parentNode) a.element.remove(); });
+  annotations = [];
+
+  if (!currentBom) return;
+
+  function build3DNode(node, parentWorldPos) {
+    const comp = node.compId ? COMPONENT_LIBRARY.find(c => c.id === node.compId) : null;
+    const pos = node.position3d || [0, 0, 0];
+    const worldPos = parentWorldPos
+      ? [parentWorldPos[0] + pos[0], parentWorldPos[1] + pos[1], parentWorldPos[2] + pos[2]]
+      : pos;
+
+    const color = comp ? comp.color : (node.category === 'subsystem' ? '#8b5cf6' : '#4f8cff');
+    const mesh = create3DMesh(node, comp, color);
+    const group = new THREE.Group();
+    group.add(mesh);
+    group.position.set(...worldPos);
+    group.userData = { nodeId: node.id, compId: comp?.id, name: node.name };
+    group.userData.basePos = [...worldPos];
+    // 爆炸方向：从原点向外
+    const dist = Math.sqrt(worldPos[0] ** 2 + worldPos[2] ** 2) || 1;
+    group.userData.explodeDir = node.id === currentBom.root.id
+      ? [0, 1.5, 0]
+      : [worldPos[0] / dist * 0.8, worldPos[1] * 0.3 + 0.3, worldPos[2] / dist * 0.8];
+
+    scene.add(group);
+    meshes[node.id] = { group, mesh, comp, node, basePos: [...worldPos] };
+    addAnnotation(node, group, comp);
+
+    if (node.children) {
+      node.children.forEach(child => build3DNode(child, worldPos));
+    }
+  }
+
+  build3DNode(currentBom.root, null);
+  applyExplodeOffset();
+}
+
+function addAnnotation(node, group, comp) {
+  const annot = document.createElement('div');
+  annot.className = 'annotation';
+  const name = node.name.length > 12 ? node.name.substring(0, 12) + '...' : node.name;
+  annot.innerHTML = `
+    <div class="annotation-label">
+      <strong>${name}</strong><br>
+      <span style="color:var(--text-2);font-size:10px">${node.qty}${node.unit || ''}</span>
+    </div>
+    <div class="annotation-dot"></div>
+  `;
+  annot.style.display = 'none';
+  document.getElementById('canvas-3d').appendChild(annot);
+  annotations.push({ element: annot, group, nodeId: node.id });
+  if (meshes[node.id]) meshes[node.id].annotation = annot;
+}
+
+function removeAnnotation(annot) {
+  if (annot && annot.parentNode) annot.parentNode.removeChild(annot);
+}
+
+function updateAnnotations() {
+  const canvas = document.getElementById('three-canvas');
+  const rect = canvas.getBoundingClientRect();
+  annotations.forEach(({ element, group }) => {
+    const pos = new THREE.Vector3();
+    group.getWorldPosition(pos);
+    const meshSize = 0.5;
+    pos.y += meshSize / 2 + 0.15;
+    pos.project(camera);
+    if (pos.z < 1) {
+      const x = (pos.x * 0.5 + 0.5) * rect.width;
+      const y = (-pos.y * 0.5 + 0.5) * rect.height;
+      element.style.left = x + 'px';
+      element.style.top = y + 'px';
+      element.style.display = 'block';
+    } else {
+      element.style.display = 'none';
+    }
+  });
+}
+
+function on3DClick(event) {
+  const canvas = document.getElementById('three-canvas');
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const allMeshes = Object.values(meshes).map(m => m.mesh).filter(Boolean);
+  const intersects = raycaster.intersectObjects(allMeshes);
+  if (intersects.length > 0) {
+    let obj = intersects[0].object;
+    while (obj && !obj.userData.nodeId && obj.parent) obj = obj.parent;
+    if (obj && obj.userData.nodeId) selectNode(obj.userData.nodeId);
+  }
+}
+
+function setViewMode(mode) {
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+  const labels = { perspective: 0, front: 1, side: 2, top: 3 };
+  const btns = document.querySelectorAll('.view-btn');
+  if (btns[labels[mode]]) btns[labels[mode]].classList.add('active');
+
+  switch (mode) {
+    case 'perspective': camera.position.set(6, 4, 8); break;
+    case 'front': camera.position.set(0, 2, 10); break;
+    case 'side': camera.position.set(10, 2, 0); break;
+    case 'top': camera.position.set(0, 10, 0.1); break;
+  }
+  controls.target.set(0, 0, 0);
+  controls.update();
+}
+
+function toggleWireframe() {
+  isWireframe = !isWireframe;
+  document.getElementById('wireframe-btn').classList.toggle('active', isWireframe);
+  Object.values(meshes).forEach(({ mesh }) => { if (mesh) mesh.material.wireframe = isWireframe; });
+}
+
+function toggleExplodedView() {
+  isExploded = !isExploded;
+  document.getElementById('explode-btn').classList.toggle('active', isExploded);
+  applyExplodeOffset();
+}
+
+function applyExplodeOffset() {
+  const target = isExploded ? 1 : 0;
+  Object.values(meshes).forEach(({ group }) => {
+    const { basePos, explodeDir } = group.userData;
+    if (!basePos || !explodeDir) return;
+    group.position.set(
+      basePos[0] + explodeDir[0] * target * 1.5,
+      basePos[1] + explodeDir[1] * target * 1.5,
+      basePos[2] + explodeDir[2] * target * 1.5
+    );
+  });
+}
+
+function toggleAssemble() {
+  isAssembling = !isAssembling;
+  const btn = document.getElementById('assemble-btn');
+  if (isAssembling) {
+    btn.textContent = '暂停';
+    animationProgress = 0;
+    isExploded = true;
+    document.getElementById('explode-btn').classList.add('active');
+  } else {
+    btn.textContent = '自动组装';
+  }
+}
+
+function updateSpeed(val) { animationSpeed = parseFloat(val); }
+
+function resetView() {
+  camera.position.set(6, 4, 8);
+  controls.target.set(0, 0, 0);
+  controls.update();
+  isAssembling = false;
+  animationProgress = 1;
+  isExploded = false;
+  document.getElementById('assemble-btn').textContent = '自动组装';
+  document.getElementById('explode-btn').classList.remove('active');
+  applyExplodeOffset();
+}
+
+function animate() {
+  animationId = requestAnimationFrame(animate);
+  controls.update();
+
+  if (isAssembling && animationProgress < 1) {
+    animationProgress += 0.005 * animationSpeed;
+    if (animationProgress >= 1) {
+      animationProgress = 1;
+      isAssembling = false;
+      isExploded = false;
+      document.getElementById('assemble-btn').textContent = '自动组装';
+      document.getElementById('explode-btn').classList.remove('active');
+    }
+    const t = 1 - animationProgress;
+    Object.values(meshes).forEach(({ group }) => {
+      const { basePos, explodeDir } = group.userData;
+      if (!basePos || !explodeDir) return;
+      group.position.set(
+        basePos[0] + explodeDir[0] * t * 1.5,
+        basePos[1] + explodeDir[1] * t * 1.5,
+        basePos[2] + explodeDir[2] * t * 1.5
+      );
+    });
+  }
+
+  Object.entries(meshes).forEach(([id, { mesh }]) => {
+    if (!mesh) return;
+    const isSelected = id === selectedNodeId;
+    mesh.material.emissive = new THREE.Color(isSelected ? 0x00d4ff : 0x000000);
+    mesh.material.emissiveIntensity = isSelected ? 0.3 : 0;
+  });
+
+  renderer.render(scene, camera);
+  if (currentView === '3d') updateAnnotations();
+}
+
+// =====================================================
+// BOM 树
+// =====================================================
+function renderBomTree() {
+  const treeEl = document.getElementById('bom-tree');
+  if (!currentBom) { treeEl.innerHTML = ''; return; }
+
+  function renderTreeNode(node, level) {
+    const expanded = treeExpanded.has(node.id);
+    const hasChildren = node.children && node.children.length > 0;
+    const comp = node.compId ? COMPONENT_LIBRARY.find(c => c.id === node.compId) : null;
+    const { icon } = getNodeIconAndColor(node, comp);
+    const lvl = Math.min(level, 5);
+    // 安全：node.id / node.name / node.qty 均可能来自后端数据，
+    // 通过 escapeJsString 防止内联 onclick 字符串逃逸，通过 escapeHtml 防止 innerHTML 注入。
+    const safeId = escapeJsString(node.id);
+    const safeName = escapeHtml(node.name);
+    const safeNameAttr = escapeAttr(node.name);
+    const safeQty = escapeHtml(node.qty);
+    let html = `
+      <div class="tree-node tree-level-${lvl} ${selectedNodeId === node.id ? 'selected' : ''}" onclick="selectNode('${safeId}', {center: true})">
+        ${hasChildren ? `<span class="tree-toggle ${expanded ? 'expanded' : ''}" onclick="event.stopPropagation(); toggleTree('${safeId}')"></span>` : '<span style="width:16px"></span>'}
+        <span class="tree-icon">${icon}</span>
+        <span class="tree-name" title="${safeNameAttr}">${safeName}</span>
+        <span class="tree-qty">x${safeQty}</span>
+      </div>
+    `;
+    if (hasChildren && expanded) {
+      node.children.forEach(child => { html += renderTreeNode(child, level + 1); });
+    }
+    return html;
+  }
+
+  treeEl.innerHTML = renderTreeNode(currentBom.root, 1);
+}
+
+function toggleTree(nodeId) {
+  if (treeExpanded.has(nodeId)) treeExpanded.delete(nodeId);
+  else treeExpanded.add(nodeId);
+  renderBomTree();
+}
+
+// =====================================================
+// 节点选择与属性面板
+// =====================================================
+function selectNode(nodeId, options = {}) {
+  selectedNodeId = nodeId;
+  document.querySelectorAll('.canvas-node').forEach(el => {
+    el.classList.toggle('selected', el.id === 'canvas-' + nodeId);
+  });
+  renderBomTree();
+  updatePropertyPanel(nodeId);
+  // 2D视图中居中显示选中节点（仅当从树/外部选择时）
+  if (currentView === '2d' && nodeId && options.center) {
+    centerOnNode(nodeId);
+  }
+  // 3D 中让选中节点可见
+  if (currentView === '3d' && meshes[nodeId]) {
+    // 可以让相机聚焦到选中节点（可选）
+  }
+  updateMinimap();
+}
+
+function updatePropertyPanel(nodeId) {
+  if (!currentBom) return;
+  const node = findNode(currentBom.root, nodeId);
+  if (!node) return;
+  const comp = node.compId ? COMPONENT_LIBRARY.find(c => c.id === node.compId) : null;
+
+  document.getElementById('prop-name').value = node.name;
+  document.getElementById('prop-code').value = node.code || '-';
+  document.getElementById('prop-qty').value = node.qty;
+  document.getElementById('prop-unit').value = node.unit || '-';
+  document.getElementById('prop-spec').value = comp ? comp.spec : (node.spec || '-');
+  const catName = comp
+    ? (CATEGORIES.find(c => c.id === comp.category)?.name || comp.category)
+    : (node.category === 'subsystem' ? '子系统' : (node.category || '-'));
+  document.getElementById('prop-category').value = catName;
+
+  // BOM 深化属性联动
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = (val === undefined || val === null) ? '-' : val;
+  };
+  const setCheck = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!val;
+  };
+  setVal('prop-drawing-no', node.drawingNo || comp?.drawingNo);
+  setVal('prop-material-version', node.materialVersion || comp?.materialVersion || '1.0');
+  setVal('prop-workstation', node.workstation);
+  setVal('prop-operation-seq', node.operationSeq);
+  setVal('prop-setup-minutes', node.setupMinutes);
+  setVal('prop-run-minutes', node.runMinutes);
+  setVal('prop-lead-time-days', node.leadTimeDays);
+  setVal('prop-tooling-code', node.toolingCode);
+  setCheck('prop-is-virtual', node.isVirtual);
+  setCheck('prop-is-auxiliary', node.isAuxiliary);
+  setCheck('prop-is-critical', node.isCritical);
+  setVal('prop-installation-point', node.installationPoint);
+  setVal('prop-point-code', node.pointCode);
+  setVal('prop-cable-length', node.cableLength);
+  setVal('prop-cable-spec', node.cableSpec);
+
+  // 合并组件自定义字段和节点自定义字段
+  const cfList = document.getElementById('custom-fields-list');
+  const compFields = comp?.customFields || {};
+  const nodeFields = node.customFields || {};
+  const allFields = { ...compFields, ...nodeFields };
+  const keys = Object.keys(allFields);
+
+  if (keys.length === 0) {
+    cfList.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div>暂无自定义字段</div></div>`;
+  } else {
+    cfList.innerHTML = keys.map(k => `
+      <div class="custom-field-item">
+        <span class="custom-field-key">${escapeHtml(k)}</span>
+        <span class="custom-field-val">${escapeHtml(allFields[k])}</span>
+      </div>
+    `).join('');
+  }
+
+  // v4.2: 填充 3D 模型与扩展字段
+  fillProp3DSection(node, comp);
+}
+
+// v4.2: 填充右侧 3D/扩展属性面板
+function fillProp3DSection(node, comp) {
+  const sec = document.getElementById('prop-3d-section');
+  if (!sec) return;
+  const has3D = (comp && comp.model3d) || node.model3d;
+  // v4.2: 物料节点（叶子节点）也显示 3D section
+  const isMaterial = !node.children || node.children.length === 0;
+  if (comp || node.compId || isMaterial) {
+    sec.style.display = 'block';
+  } else {
+    sec.style.display = 'none';
+    return;
+  }
+  // 3D 模型预览
+  const preview = document.getElementById('prop-model-3d-preview');
+  if (preview) {
+    if (has3D) {
+      const m3d = comp?.model3d || node.model3d || {};
+      const type = m3d.type || 'box';
+      const size = m3d.size || { x: 1, y: 1, z: 1 };
+      const color = comp?.color || node.color || m3d.color || '#4f8cff';
+      preview.style.cssText = `width:100%;height:80px;background:linear-gradient(135deg, ${color}20, ${color}40);border:1px solid ${color};border-radius:6px;display:flex;align-items:center;justify-content:center;color:${color};font-size:11px;flex-direction:column;gap:4px`;
+      preview.innerHTML = `
+        <div style="font-size:32px">${getModelIcon(type)}</div>
+        <div>${type} | ${(size.x||1).toFixed(2)} × ${(size.y||1).toFixed(2)} × ${(size.z||1).toFixed(2)}</div>
+      `;
+    } else {
+      preview.style.cssText = 'width:100%;height:80px;background:var(--bg-1);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:11px';
+      preview.innerHTML = '无 3D 模型';
+    }
+  }
+  // 图标 + 颜色
+  const iconEl = document.getElementById('prop-icon');
+  const colorEl = document.getElementById('prop-color');
+  if (iconEl) iconEl.textContent = comp?.icon || node.icon || '📦';
+  if (colorEl) colorEl.style.background = comp?.color || node.color || '#4f8cff';
+}
+
+// v4.2: 3D 模型类型到 emoji 的映射
+function getModelIcon(type) {
+  const map = {
+    box: '📦', sphere: '⚪', cylinder: '🥫', cone: '🔺', torus: '🍩',
+    gear: '⚙️', shaft: '🪛', plate: '🟫', beam: '▭', pipe: '🧵',
+    bolt: '🔩', nut: '🪛', spring: '➰'
+  };
+  return map[type] || '🧊';
+}
+
+function clearPropertyPanel() {
+  document.getElementById('prop-name').value = '未选中';
+  document.getElementById('prop-code').value = '-';
+  document.getElementById('prop-qty').value = 1;
+  document.getElementById('prop-unit').value = '-';
+  document.getElementById('prop-spec').value = '-';
+  document.getElementById('prop-category').value = '-';
+  // 清空 BOM 深化属性
+  ['prop-drawing-no','prop-material-version','prop-workstation','prop-operation-seq',
+   'prop-setup-minutes','prop-run-minutes','prop-lead-time-days','prop-tooling-code',
+   'prop-installation-point','prop-point-code','prop-cable-length','prop-cable-spec']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.value = '-'; });
+  ['prop-is-virtual','prop-is-auxiliary','prop-is-critical']
+    .forEach(id => { const el = document.getElementById(id); if (el) el.checked = false; });
+  document.getElementById('custom-fields-list').innerHTML =
+    `<div class="empty-state"><div class="empty-icon">📝</div><div>暂无自定义字段</div></div>`;
+  // v4.2: 清空 3D 与扩展 section
+  const sec3d = document.getElementById('prop-3d-section');
+  if (sec3d) sec3d.style.display = 'none';
+  const preview3d = document.getElementById('prop-model-3d-preview');
+  if (preview3d) {
+    preview3d.style.cssText = 'width:100%;height:80px;background:var(--bg-1);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:11px';
+    preview3d.innerHTML = '无 3D 模型';
+  }
+  const iconEl = document.getElementById('prop-icon');
+  if (iconEl) iconEl.textContent = '📦';
+  const colorEl = document.getElementById('prop-color');
+  if (colorEl) colorEl.style.background = '#4f8cff';
+}
+
+function updateQuantity(val) {
+  if (!selectedNodeId || !currentBom) return;
+  const node = findNode(currentBom.root, selectedNodeId);
+  if (node) {
+    node.qty = parseInt(val) || 1;
+    markDirty();
+    renderBomTree();
+    renderStats();
+    updateStatusBar();
+    if (currentView === '2d') {
+      render2DCanvas(currentBom);
+      setTimeout(drawConnections, 50);
+    }
+    if (currentView === '3d') update3DScene();
+  }
+}
+
+// =====================================================
+// 自定义字段
+// =====================================================
+function openAddFieldModal() {
+  if (!selectedNodeId) { toast('请先选择一个组件', 'warning'); return; }
+  document.getElementById('field-modal').classList.add('show');
+  document.getElementById('new-field-key').value = '';
+  document.getElementById('new-field-value').value = '';
+}
+
+function closeFieldModal() {
+  document.getElementById('field-modal').classList.remove('show');
+}
+
+function confirmAddField() {
+  const key = document.getElementById('new-field-key').value.trim();
+  const value = document.getElementById('new-field-value').value.trim();
+  if (!key) { toast('请输入字段名称', 'warning'); return; }
+  const node = findNode(currentBom.root, selectedNodeId);
+  if (node) {
+    if (!node.customFields) node.customFields = {};
+    node.customFields[key] = value;
+  }
+  closeFieldModal();
+  updatePropertyPanel(selectedNodeId);
+}
+
+function addCustomField() { openAddFieldModal(); }
+
+// =====================================================
+// 工具函数
+// =====================================================
+function findNode(root, nodeId) {
+  if (!root) return null;
+  if (root.id === nodeId) return root;
+  if (root.children) {
+    for (const child of root.children) {
+      const found = findNode(child, nodeId);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function countItems(node) {
+  let count = 1;
+  if (node.children) node.children.forEach(c => count += countItems(c));
+  return count;
+}
+
+function getMaxLevel(node, level) {
+  level = level || 1;
+  if (!node.children || node.children.length === 0) return level;
+  return Math.max(...node.children.map(c => getMaxLevel(c, level + 1)));
+}
+
+function countKeyParts(node) {
+  let count = node.isKey ? 1 : 0;
+  if (node.children) node.children.forEach(c => count += countKeyParts(c));
+  return count;
+}
+
+function calcTotalCost(node) {
+  let total = 0;
+  const comp = node.compId ? COMPONENT_LIBRARY.find(c => c.id === node.compId) : null;
+  if (comp) total += comp.price * node.qty * planQty;
+  if (node.children) node.children.forEach(c => total += calcTotalCost(c));
+  return total;
+}
+
+function renderStats() {
+  if (!currentBom) return;
+  document.getElementById('stat-items').textContent = countItems(currentBom.root);
+  document.getElementById('stat-levels').textContent = getMaxLevel(currentBom.root);
+  document.getElementById('stat-total').textContent = formatCurrency(calcTotalCost(currentBom.root));
+  document.getElementById('stat-key').textContent = countKeyParts(currentBom.root);
+}
+
+function updateStatusBar() {
+  if (!currentBom) {
+    document.getElementById('sb-nodes').textContent = '0';
+    document.getElementById('sb-levels').textContent = '0';
+    document.getElementById('sb-key').textContent = '0';
+    document.getElementById('sb-amount').textContent = '0';
+    return;
+  }
+  document.getElementById('sb-nodes').textContent = countItems(currentBom.root);
+  document.getElementById('sb-levels').textContent = getMaxLevel(currentBom.root);
+  document.getElementById('sb-key').textContent = countKeyParts(currentBom.root);
+  document.getElementById('sb-amount').textContent = formatCurrency(calcTotalCost(currentBom.root));
+  const viewLabels = { tree: 'BOM树', '2d': '2D画布', '3d': '3D组装' };
+  document.getElementById('sb-view').textContent = viewLabels[currentView] || currentView;
+}
+
+function formatCurrency(val) {
+  if (val >= 10000) return (val / 10000).toFixed(2) + '万';
+  return val.toLocaleString('zh-CN', { maximumFractionDigits: 0 });
+}
+
+function updatePlanQty(val) {
+  planQty = parseInt(val) || 1;
+  renderStats();
+  updateStatusBar();
+}
+
+// =====================================================
+// 视图切换
+// =====================================================
+function switchView(view) {
+  currentView = view;
+  document.querySelectorAll('.tab-btn[data-view]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.view === view);
+  });
+  document.getElementById('canvas-2d').classList.toggle('active', view === '2d');
+  document.getElementById('canvas-3d').classList.toggle('active', view === '3d');
+
+  // 树视图在右侧面板中始终显示
+  if (view === 'tree') {
+    renderBomTree();
+  } else if (view === '2d') {
+    render2DCanvas(currentBom);
+    applyTransform();
+    setTimeout(() => { drawConnections(); }, 50);
+  } else if (view === '3d') {
+    // 延迟初始化3D（首次进入3D视图时才初始化，避免容器尺寸为0）
+    if (!is3DInitialized) {
+      setTimeout(() => {
+        init3D();
+        is3DInitialized = true;
+        animate();
+        update3DScene();
+        onWindowResize();
+      }, 100);
+    } else {
+      update3DScene();
+      onWindowResize();
+    }
+  }
+  updateStatusBar();
+}
+
+// =====================================================
+// 保存和导出
+// =====================================================
+async function saveBOM() {
+  if (!currentBom) { toast('没有可保存的BOM', 'warning'); return; }
+  const saveBtn = document.getElementById('save-btn');
+  saveBtn.disabled = true;
+  saveBtn.innerHTML = '<span class="spinner"></span> 保存中...';
+
+  try {
+    const { items, subsystems } = flattenBOMToItems(currentBom);
+    const payload = {
+      name: currentBom.name,
+      code: currentBom.code,
+      version: currentBom.version,
+      product_id: currentBom.productId || currentProductId,
+      items: items,
+      subsystems: subsystems,
+      remark: 'BOM Studio V4.0 导出'
+    };
+
+    if (apiState === 'online' && currentBom.backendId) {
+      await API.updateBOM(currentBom.backendId, payload);
+      toast('BOM已保存到服务器', 'success');
+      clearDirty();
+      sendParent('bom-studio:saved', { bomId: currentBom.backendId, name: currentBom.name });
+    } else if (apiState === 'online' && !currentBom.backendId) {
+      const created = await API.createBOM(payload);
+      currentBom.backendId = created.id || created;
+      currentBomId = currentBom.backendId;
+      clearDirty();
+      toast('BOM已创建到服务器', 'success');
+      sendParent('bom-studio:saved', { bomId: currentBom.backendId, name: currentBom.name });
+      // 刷新BOM下拉列表
+      if (currentProductId) {
+        await onProductChange(currentProductId);
+      }
+    } else {
+      // Demo模式保存到localStorage
+      localStorage.setItem(LS_KEY_BOM + (currentBom.backendId || currentBom.id), JSON.stringify(currentBom));
+      clearDirty();
+      toast('BOM已保存到本地 (Demo模式)', 'success');
+      sendParent('bom-studio:saved', { bomId: currentBom.backendId, name: currentBom.name });
+    }
+  } catch (err) {
+    console.error('保存失败:', err);
+    // 降级到本地存储
+    localStorage.setItem(LS_KEY_BOM + (currentBom.backendId || currentBom.id), JSON.stringify(currentBom));
+    toast('保存到服务器失败，已保存到本地: ' + err.message, 'warning');
+    setApiState('demo');
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.textContent = '保存';
+  }
+}
+
+function exportBOM() {
+  if (!currentBom) { toast('没有可导出的BOM', 'warning'); return; }
+  const { items, subsystems } = flattenBOMToItems(currentBom);
+  const exportData = {
+    bom: {
+      id: currentBom.backendId || currentBom.id,
+      code: currentBom.code,
+      name: currentBom.name,
+      version: currentBom.version,
+      status: currentBom.status
+    },
+    subsystems: subsystems,
+    items: items,
+    tree: currentBom.root,
+    exportTime: new Date().toISOString(),
+    planQty: planQty
+  };
+  const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = (currentBom.code || 'bom') + '_' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('BOM已导出', 'success');
+}
+
+// 点击模态框外部关闭
+document.getElementById('field-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeFieldModal();
+});
+
+// ESC关闭模态框
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeFieldModal();
+});
+</script>
+</body>
+</html>

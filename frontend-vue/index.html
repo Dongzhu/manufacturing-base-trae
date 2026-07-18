@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>智造全链路管控系统</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+    <script>
+      // FOUC 防护：在 Vue 启动前根据 localStorage 应用主题，避免首屏闪烁
+      (function () {
+        try {
+          var KEY = 'manufacturing.theme';
+          // 14 套有效主题 ID（必须与 src/composables/useTheme.ts 中 THEME_LIST.id 完全一致）
+          var valid = [
+            'dark', 'light',
+            'power-blue-dark', 'power-blue-light',
+            'cyber-neon', 'aurora', 'sunset-gold', 'crimson',
+            'royal-purple', 'cosmic', 'steel',
+            'jade', 'sakura', 'dusk',
+          ];
+          var stored = null;
+          try { stored = window.localStorage.getItem(KEY); } catch (e) { stored = null; }
+          var theme = valid.indexOf(stored) >= 0 ? stored : 'dark';
+          document.body && (document.body.dataset.theme = theme);
+          // 同步 meta theme-color（影响浏览器顶栏颜色）
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            var colorMap = {
+              'dark': '#0c101c',
+              'light': '#f3f4f6',
+              'power-blue-dark': '#050b18',
+              'power-blue-light': '#f0f5ff',
+              'cyber-neon': '#0a0118',
+              'aurora': '#001a1f',
+              'sunset-gold': '#1a0a1f',
+              'crimson': '#1f0a0a',
+              'royal-purple': '#1a0a2e',
+              'cosmic': '#050714',
+              'steel': '#18181b',
+              'jade': '#f0fdf4',
+              'sakura': '#fdf2f8',
+              'dusk': '#faf5ff',
+            };
+            meta.setAttribute('content', colorMap[theme] || colorMap['dark']);
+          }
+        } catch (e) {
+          /* 静默失败：若脚本异常则回退到默认深色主题 */
+        }
+      })();
+    </script>
+  </body>
+</html>

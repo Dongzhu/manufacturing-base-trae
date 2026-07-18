@@ -1,0 +1,20 @@
+{
+  "name": "manufacturing-base-docs",
+  "version": "1.6.0",
+  "description": "智造全链路管控系统文档网站 - Powered by Mintlify",
+  "scripts": {
+    "dev": "mintlify dev",
+    "build": "mintlify build",
+    "preview": "mintlify preview",
+    "broken-links": "mintlify broken-links"
+  },
+  "keywords": [
+    "manufacturing",
+    "documentation",
+    "mintlify",
+    "api-docs"
+  ],
+  "dependencies": {
+    "mintlify": "^4.0.0"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "started_at": "2026-06-15T14:07:42+08:00",
+  "finished_at": "2026-06-15T14:07:43+08:00",
+  "projects": 1,
+  "rounds_per_project": 3,
+  "total_runs": 3,
+  "passed": 0,
+  "failed": 3,
+  "issues": [
+    {
+      "project": 1,
+      "round": 1,
+      "stage": "procurement",
+      "variation": "采购变体-01",
+      "step": "outbound_confirm",
+      "error": "outbound_confirm: POST warehouse/outbound/d064f2dd-c3a8-4d48-968d-1cb17bb2dca8/confirm: 库存不足",
+      "severity": "high",
+      "suggestion": "FQC 通过后应自动创建出库单；检查 workflow.OnInspectionPassed"
+    },
+    {
+      "project": 1,
+      "round": 2,
+      "stage": "procurement",
+      "variation": "采购变体-02",
+      "step": "outbound_confirm",
+      "error": "outbound_confirm: POST warehouse/outbound/e0022b17-0765-40e0-a2c4-4a24721bd5e3/confirm: 库存不足",
+      "severity": "high",
+      "suggestion": "FQC 通过后应自动创建出库单；检查 workflow.OnInspectionPassed"
+    },
+    {
+      "project": 1,
+      "round": 3,
+      "stage": "procurement",
+      "variation": "采购变体-03",
+      "step": "iqc",
+      "error": "iqc: no pending IQC inspection",
+      "severity": "high"
+    }
+  ],
+  "optimizations": [
+    "FQC 通过后应自动创建出库单；检查 workflow.OnInspectionPassed"
+  ]
+}

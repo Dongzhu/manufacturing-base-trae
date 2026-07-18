@@ -1,0 +1,117 @@
+/* ============================================================
+ * 科技钢主题 (Steel)
+ * ------------------------------------------------------------
+ * 灵感来自工业 4.0 钢铁机械 + 蓝色科技
+ * 钢灰底 + 冷蓝主色 + 钢灰辅助，冷静专业
+ * ============================================================ */
+
+[data-theme="steel"] {
+  /* 背景层级 —— 钢灰 */
+  --color-bg-base: #18181b;
+  --color-bg-elevated: #27272a;
+  --color-bg-surface: #3f3f46;
+  --color-bg-hover: rgba(96, 165, 250, 0.08);
+  --color-bg-active: rgba(96, 165, 250, 0.14);
+  --color-bg-selected: rgba(96, 165, 250, 0.2);
+
+  /* 渐变 —— 钢质 */
+  --gradient-bg: linear-gradient(180deg, #18181b 0%, #27272a 50%, #3f3f46 100%);
+
+  /* 文字层级 */
+  --text-primary: rgba(240, 245, 255, 0.95);
+  --text-secondary: rgba(200, 210, 230, 0.80);
+  --text-tertiary: rgba(160, 170, 190, 0.62);
+  --text-disabled: rgba(120, 130, 150, 0.42);
+  --text-inverse: #18181b;
+
+  /* 边框 —— 钢蓝半透明 */
+  --border-color: rgba(96, 165, 250, 0.25);
+  --border-color-strong: rgba(59, 130, 246, 0.4);
+  --border-color-light: rgba(96, 165, 250, 0.12);
+  --glass-border: rgba(96, 165, 250, 0.2);
+
+  /* 语义色 —— 冷蓝主色 */
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-primary-pressed: #3b82f6;
+  --color-primary-light: rgba(96, 165, 250, 0.18);
+
+  /* 主题专属色：钢蓝深 */
+  --color-electric: #3b82f6;
+  --color-electric-light: rgba(59, 130, 246, 0.15);
+
+  /* 状态色 */
+  --color-success: #10b981;
+  --color-success-hover: #34d399;
+  --color-success-light: rgba(16, 185, 129, 0.14);
+
+  --color-warning: #f59e0b;
+  --color-warning-hover: #fbbf24;
+  --color-warning-light: rgba(245, 158, 11, 0.14);
+
+  --color-error: #ef4444;
+  --color-error-hover: #f87171;
+  --color-error-light: rgba(239, 68, 68, 0.14);
+
+  --color-info: #60a5fa;
+  --color-info-light: rgba(96, 165, 250, 0.14);
+
+  /* 链接/强调色 */
+  --color-link: #93c5fd;
+  --color-accent: #3b82f6;
+
+  /* 卡片 */
+  --color-card-bg: rgba(39, 39, 42, 0.72);
+  --color-card-border: rgba(96, 165, 250, 0.22);
+  --color-card-shadow: 0 4px 16px rgba(24, 24, 27, 0.65);
+
+  /* 输入框 */
+  --color-input-bg: rgba(39, 39, 42, 0.85);
+  --color-input-border: rgba(96, 165, 250, 0.3);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(96, 165, 250, 0.18);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(96, 165, 250, 0.4);
+  --scrollbar-track: rgba(39, 39, 42, 0.3);
+
+  /* 阴影 —— 钢蓝光晕 */
+  --shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.4);
+  --shadow-md: 0 4px 16px rgba(24, 24, 27, 0.6);
+  --shadow-lg: 0 8px 32px rgba(24, 24, 27, 0.7);
+  --shadow-focus: 0 0 0 2px rgba(96, 165, 250, 0.5);
+  --shadow-glow: 0 0 20px rgba(96, 165, 250, 0.3);
+
+  /* 遮罩 */
+  --color-overlay: rgba(12, 12, 15, 0.7);
+  --color-backdrop: rgba(24, 24, 27, 0.9);
+
+  /* 侧边栏 */
+  --sidebar-bg: rgba(24, 24, 27, 0.96);
+  --sidebar-item-text: rgba(200, 210, 230, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(96, 165, 250, 0.22);
+  --sidebar-item-hover-bg: rgba(96, 165, 250, 0.12);
+  --sidebar-group-text: rgba(200, 210, 230, 0.6);
+  --sidebar-arrow-color: rgba(200, 210, 230, 0.5);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(24, 24, 27, 0.88);
+  --topbar-bg-sticky: rgba(15, 15, 18, 0.98);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(24, 24, 27, 0.96);
+  --bottom-nav-border: rgba(96, 165, 250, 0.2);
+
+  /* 标签 */
+  --tag-bg: rgba(96, 165, 250, 0.18);
+  --tag-text: #93c5fd;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(96, 165, 250, 0.22), rgba(59, 130, 246, 0.18));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #60a5fa 0%, #3b82f6 100%);
+}

@@ -1,0 +1,22 @@
+{
+  "token_obtained": true,
+  "v4_loaded": true,
+  "product_count": 15,
+  "material_count_dom": 19,
+  "category_count": 14,
+  "product_select_ok": true,
+  "bom_count": 5,
+  "bom_selected": "6e01c793-e906-44d3-8fe0-c4b509879fb8",
+  "tree_node_count": 6,
+  "materials_tab_active": true,
+  "search_results": 19,
+  "material_clicked": "MAT-010",
+  "v4ComponentLib_size": 0,
+  "sync_highlights": 0,
+  "node_selected": "6e01c793-e906-44d3-8fe0-c4b509879fb8",
+  "props_inputs": 13,
+  "edit_orig": "精密齿轮组件",
+  "save_clicked": true,
+  "console_errors": [],
+  "console_error_count": 0
+}

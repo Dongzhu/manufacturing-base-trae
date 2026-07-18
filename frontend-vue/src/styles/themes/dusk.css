@@ -1,0 +1,117 @@
+/* ============================================================
+ * 暮色主题 (Dusk)
+ * ------------------------------------------------------------
+ * 灵感来自黄昏时分的薰衣草天空
+ * 浅紫底 + 薰衣草主色 + 玫瑰粉，宁静优雅
+ * ============================================================ */
+
+[data-theme="dusk"] {
+  /* 背景层级 —— 浅紫 */
+  --color-bg-base: #faf5ff;
+  --color-bg-elevated: #ffffff;
+  --color-bg-surface: #f5f0ff;
+  --color-bg-hover: rgba(167, 139, 250, 0.06);
+  --color-bg-active: rgba(167, 139, 250, 0.1);
+  --color-bg-selected: rgba(167, 139, 250, 0.14);
+
+  /* 渐变 —— 暮色 */
+  --gradient-bg: linear-gradient(180deg, #faf5ff 0%, #f3e8ff 100%);
+
+  /* 文字层级 */
+  --text-primary: #2e1065;
+  --text-secondary: #4c1d95;
+  --text-tertiary: #4b5563;
+  --text-disabled: #9ca3af;
+  --text-inverse: #ffffff;
+
+  /* 边框 —— 薰衣草半透明 */
+  --border-color: rgba(167, 139, 250, 0.22);
+  --border-color-strong: rgba(196, 181, 253, 0.45);
+  --border-color-light: rgba(167, 139, 250, 0.12);
+  --glass-border: rgba(167, 139, 250, 0.18);
+
+  /* 语义色 —— 薰衣草主色 */
+  --color-primary: #a78bfa;
+  --color-primary-hover: #c4b5fd;
+  --color-primary-pressed: #8b5cf6;
+  --color-primary-light: rgba(167, 139, 250, 0.1);
+
+  /* 主题专属色：玫瑰粉 */
+  --color-electric: #f0abfc;
+  --color-electric-light: rgba(240, 171, 252, 0.12);
+
+  /* 状态色 */
+  --color-success: #059669;
+  --color-success-hover: #10b981;
+  --color-success-light: rgba(5, 150, 105, 0.1);
+
+  --color-warning: #d97706;
+  --color-warning-hover: #f59e0b;
+  --color-warning-light: rgba(217, 119, 6, 0.1);
+
+  --color-error: #dc2626;
+  --color-error-hover: #ef4444;
+  --color-error-light: rgba(220, 38, 38, 0.1);
+
+  --color-info: #8b5cf6;
+  --color-info-light: rgba(139, 92, 246, 0.1);
+
+  /* 链接/强调色 */
+  --color-link: #7c3aed;
+  --color-accent: #f0abfc;
+
+  /* 卡片 */
+  --color-card-bg: #ffffff;
+  --color-card-border: rgba(167, 139, 250, 0.15);
+  --color-card-shadow: 0 4px 16px rgba(46, 16, 101, 0.08);
+
+  /* 输入框 */
+  --color-input-bg: #ffffff;
+  --color-input-border: rgba(167, 139, 250, 0.25);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(167, 139, 250, 0.15);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(167, 139, 250, 0.35);
+  --scrollbar-track: rgba(250, 245, 255, 0.5);
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(46, 16, 101, 0.06);
+  --shadow-md: 0 4px 16px rgba(46, 16, 101, 0.1);
+  --shadow-lg: 0 8px 32px rgba(46, 16, 101, 0.14);
+  --shadow-focus: 0 0 0 2px rgba(167, 139, 250, 0.3);
+  --shadow-glow: 0 0 16px rgba(167, 139, 250, 0.2);
+
+  /* 遮罩 */
+  --color-overlay: rgba(46, 16, 101, 0.4);
+  --color-backdrop: rgba(250, 245, 255, 0.85);
+
+  /* 侧边栏 */
+  --sidebar-bg: #2e1065;
+  --sidebar-item-text: rgba(237, 233, 254, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(167, 139, 250, 0.28);
+  --sidebar-item-hover-bg: rgba(196, 181, 253, 0.15);
+  --sidebar-group-text: rgba(237, 233, 254, 0.62);
+  --sidebar-arrow-color: rgba(237, 233, 254, 0.52);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(255, 255, 255, 0.85);
+  --topbar-bg-sticky: rgba(255, 255, 255, 0.95);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(255, 255, 255, 0.95);
+  --bottom-nav-border: rgba(167, 139, 250, 0.15);
+
+  /* 标签 */
+  --tag-bg: rgba(167, 139, 250, 0.12);
+  --tag-text: #7c3aed;
+
+  /* 品牌图标 */
+  --brand-icon-bg: rgba(167, 139, 250, 0.2);
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #a78bfa 0%, #c4b5fd 100%);
+}

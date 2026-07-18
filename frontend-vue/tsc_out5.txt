@@ -1,0 +1,1 @@
+﻿src/views/warehouse/InventoryView.vue(52,71): error TS2353: Object literal may only specify known properties, and 'page_size' does not exist in type '{ page?: number | undefined; }'.

@@ -1,0 +1,199 @@
+<h2>画布元素视觉精修方案</h2>
+<p class="subtitle">对比现有粗糙风格 vs 精致现代风格，提升画布节点、连线、交互的视觉品质</p>
+
+<div class="cards">
+  <div class="card" style="opacity:0.7;">
+    <div class="card-image">
+      <div class="mockup" style="background: #f3f4f6; padding:20px; height:240px; position:relative;">
+        <div style="position:absolute; top:8px; left:12px; color:#9ca3af; font-size:10px; font-weight:600;">❌ 现有粗糙风格</div>
+        <svg width="100%" height="100%" viewBox="0 0 540 180">
+          <rect x="20" y="60" width="100" height="40" fill="#1e40af" stroke="#2563eb" stroke-width="2" rx="4"/>
+          <text x="70" y="84" text-anchor="middle" fill="white" font-size="11" font-weight="600">项目BOM</text>
+          
+          <line x1="120" y1="80" x2="200" y2="80" stroke="#64748b" stroke-width="2"/>
+          <line x1="200" y1="80" x2="240" y2="50" stroke="#64748b" stroke-width="2"/>
+          <line x1="200" y1="80" x2="240" y2="110" stroke="#64748b" stroke-width="2"/>
+          
+          <rect x="240" y="30" width="100" height="40" fill="#065f46" stroke="#10b981" stroke-width="2" rx="4"/>
+          <text x="290" y="54" text-anchor="middle" fill="white" font-size="11" font-weight="600">批次A</text>
+          
+          <rect x="240" y="90" width="100" height="40" fill="#065f46" stroke="#10b981" stroke-width="2" rx="4"/>
+          <text x="290" y="114" text-anchor="middle" fill="white" font-size="11" font-weight="600">批次B</text>
+          
+          <line x1="340" y1="50" x2="420" y2="50" stroke="#64748b" stroke-width="2"/>
+          <line x1="420" y1="50" x2="460" y2="35" stroke="#64748b" stroke-width="2"/>
+          <line x1="420" y1="50" x2="460" y2="65" stroke="#64748b" stroke-width="2"/>
+          
+          <rect x="460" y="18" width="70" height="32" fill="#92400e" stroke="#f59e0b" stroke-width="2" rx="4"/>
+          <text x="495" y="38" text-anchor="middle" fill="white" font-size="9" font-weight="600">产品1</text>
+          
+          <rect x="460" y="50" width="70" height="32" fill="#92400e" stroke="#f59e0b" stroke-width="2" rx="4"/>
+          <text x="495" y="70" text-anchor="middle" fill="white" font-size="9" font-weight="600">产品2</text>
+          
+          <rect x="70" y="130" width="16" height="16" fill="#374151" rx="2"/>
+          <text x="95" y="143" fill="#6b7280" font-size="10">生硬方块节点</text>
+          
+          <rect x="220" y="130" width="16" height="16" fill="#374151" rx="2"/>
+          <text x="245" y="143" fill="#6b7280" font-size="10">折线直角连线</text>
+          
+          <rect x="370" y="130" width="16" height="16" fill="#374151" rx="2"/>
+          <text x="395" y="143" fill="#6b7280" font-size="10">无阴影/无层次</text>
+        </svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>现有问题</h3>
+      <p>生硬方块、直角折线、纯色填充、无阴影层次、文字堆叠、无hover/选中状态动画</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="canvas-modern" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup" style="background: radial-gradient(circle at 30% 40%, rgba(139,92,246,0.06) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(236,72,153,0.05) 0%, transparent 50%), linear-gradient(135deg, #fdf4ff 0%, #f0f9ff 100%); padding:20px; height:240px; position:relative;">
+        <div style="position:absolute; top:8px; left:12px; background:linear-gradient(135deg,#8b5cf6,#ec4899); -webkit-background-clip:text; -webkit-text-fill-color:transparent; font-size:10px; font-weight:700;">✓ 现代精致风格</div>
+        <svg width="100%" height="100%" viewBox="0 0 540 180">
+          <defs>
+            <filter id="shadow1" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#8b5cf6" flood-opacity="0.25"/>
+            </filter>
+            <filter id="shadow2" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#10b981" flood-opacity="0.22"/>
+            </filter>
+            <filter id="shadow3" x="-50%" y="-50%" width="200%" height="200%">
+              <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#f59e0b" flood-opacity="0.2"/>
+            </filter>
+            <linearGradient id="gProject" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6"/>
+              <stop offset="100%" stop-color="#a855f7"/>
+            </linearGradient>
+            <linearGradient id="gBatch" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#059669"/>
+            </linearGradient>
+            <linearGradient id="gProduct" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="gLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.6"/>
+              <stop offset="100%" stop-color="#10b981" stop-opacity="0.6"/>
+            </linearGradient>
+          </defs>
+          
+          <path d="M130 80 C160 80, 180 80, 200 70 C220 60, 220 55, 235 55" fill="none" stroke="url(#gLine)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M130 80 C160 80, 180 80, 200 90 C220 100, 220 105, 235 105" fill="none" stroke="url(#gLine)" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="130" cy="80" r="3" fill="#8b5cf6"/>
+          <circle cx="235" cy="55" r="3" fill="#10b981"/>
+          <circle cx="235" cy="105" r="3" fill="#10b981"/>
+          
+          <g filter="url(#shadow1)">
+            <rect x="20" y="60" width="110" height="44" rx="14" fill="white" stroke="rgba(139,92,246,0.3)" stroke-width="1.5"/>
+            <rect x="20" y="60" width="110" height="44" rx="14" fill="url(#gProject)" opacity="0.15"/>
+            <rect x="28" y="68" width="28" height="28" rx="8" fill="url(#gProject)"/>
+            <text x="42" y="87" text-anchor="middle" fill="white" font-size="14">📁</text>
+            <text x="66" y="80" fill="#7c3aed" font-size="12" font-weight="700">项目BOM</text>
+            <text x="66" y="95" fill="#a78bfa" font-size="9">PRJ-PG-11</text>
+          </g>
+          
+          <g filter="url(#shadow2)">
+            <rect x="235" y="33" width="100" height="40" rx="12" fill="white" stroke="rgba(16,185,129,0.3)" stroke-width="1.5"/>
+            <rect x="235" y="33" width="100" height="40" rx="12" fill="url(#gBatch)" opacity="0.12"/>
+            <rect x="242" y="40" width="24" height="24" rx="7" fill="url(#gBatch)"/>
+            <text x="254" y="56" text-anchor="middle" fill="white" font-size="12">📦</text>
+            <text x="274" y="51" fill="#059669" font-size="11" font-weight="600">批次A</text>
+            <text x="274" y="64" fill="#34d399" font-size="8">BATCH-001</text>
+          </g>
+          
+          <g filter="url(#shadow2)">
+            <rect x="235" y="85" width="100" height="40" rx="12" fill="white" stroke="rgba(16,185,129,0.3)" stroke-width="1.5"/>
+            <rect x="235" y="85" width="100" height="40" rx="12" fill="url(#gBatch)" opacity="0.12"/>
+            <rect x="242" y="92" width="24" height="24" rx="7" fill="url(#gBatch)"/>
+            <text x="254" y="108" text-anchor="middle" fill="white" font-size="12">📦</text>
+            <text x="274" y="103" fill="#059669" font-size="11" font-weight="600">批次B</text>
+            <text x="274" y="116" fill="#34d399" font-size="8">BATCH-002</text>
+          </g>
+          
+          <path d="M335 53 C370 53, 390 53, 410 43 C430 33, 430 33, 448 33" fill="none" stroke="rgba(16,185,129,0.4)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M335 53 C370 53, 390 53, 410 63 C430 73, 430 73, 448 73" fill="none" stroke="rgba(16,185,129,0.4)" stroke-width="2" stroke-linecap="round"/>
+          
+          <g filter="url(#shadow3)">
+            <rect x="448" y="17" width="80" height="34" rx="10" fill="white" stroke="rgba(245,158,11,0.3)" stroke-width="1.5"/>
+            <rect x="448" y="17" width="80" height="34" rx="10" fill="url(#gProduct)" opacity="0.1"/>
+            <rect x="454" y="23" width="20" height="20" rx="6" fill="url(#gProduct)"/>
+            <text x="464" y="37" text-anchor="middle" fill="white" font-size="10">📄</text>
+            <text x="482" y="32" fill="#d97706" font-size="10" font-weight="600">产品1</text>
+            <text x="482" y="44" fill="#fbbf24" font-size="7">摄像机</text>
+          </g>
+          
+          <g filter="url(#shadow3)">
+            <rect x="448" y="57" width="80" height="34" rx="10" fill="white" stroke="rgba(245,158,11,0.3)" stroke-width="1.5"/>
+            <rect x="448" y="57" width="80" height="34" rx="10" fill="url(#gProduct)" opacity="0.1"/>
+            <rect x="454" y="63" width="20" height="20" rx="6" fill="url(#gProduct)"/>
+            <text x="464" y="77" text-anchor="middle" fill="white" font-size="10">📄</text>
+            <text x="482" y="72" fill="#d97706" font-size="10" font-weight="600">产品2</text>
+            <text x="482" y="84" fill="#fbbf24" font-size="7">NVR</text>
+          </g>
+          
+          <g style="cursor:pointer;">
+            <rect x="25" y="138" width="10" height="10" rx="3" fill="#10b981"/>
+            <text x="42" y="147" fill="#059669" font-size="9" font-weight="600">✓ 圆角卡片+图标+文字层次</text>
+          </g>
+          <g>
+            <rect x="195" y="138" width="10" height="10" rx="3" fill="#3b82f6"/>
+            <text x="212" y="147" fill="#2563eb" font-size="9" font-weight="600;">✓ 贝塞尔曲线平滑连线</text>
+          </g>
+          <g>
+            <rect x="365" y="138" width="10" height="10" rx="3" fill="#8b5cf6"/>
+            <text x="382" y="147" fill="#7c3aed" font-size="9" font-weight="600;">✓ 渐变阴影+毛玻璃质感</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>现代精致风格 <span style="background:linear-gradient(135deg,#fdf4ff,#f0f9ff); color:#7c3aed; font-size:10px; padding:2px 8px; border-radius:10px; margin-left:8px; border:1px solid rgba(139,92,246,0.2);">推荐</span></h3>
+      <p>圆角卡片+图标徽章+分层文字、贝塞尔曲线平滑连线、渐变投影+毛玻璃、hover缩放/发光、选中态光晕动画</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3 style="color:#1f2937; font-size:14px; font-weight:700; margin-bottom:12px;">✨ 交互细节设计</h3>
+  <div class="cards" style="grid-template-columns: repeat(4, 1fr);">
+    <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(139,92,246,0.15); border-radius:14px; padding:14px; box-shadow:0 4px 12px rgba(139,92,246,0.08);">
+      <div style="font-size:24px; margin-bottom:6px;">🖱️</div>
+      <div style="color:#7c3aed; font-weight:600; font-size:11px; margin-bottom:4px;">Hover状态</div>
+      <div style="color:#64748b; font-size:9px; line-height:1.4;">节点微微上浮(scale:1.03) + 阴影加深 + 边框发光</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(16,185,129,0.15); border-radius:14px; padding:14px; box-shadow:0 4px 12px rgba(16,185,129,0.08);">
+      <div style="font-size:24px; margin-bottom:6px;">👆</div>
+      <div style="color:#059669; font-weight:600; font-size:11px; margin-bottom:4px;">选中状态</div>
+      <div style="color:#64748b; font-size:9px; line-height:1.4;">外层脉冲光晕动画 + 连接线高亮 + 右侧属性面板联动</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(59,130,246,0.15); border-radius:14px; padding:14px; box-shadow:0 4px 12px rgba(59,130,246,0.08);">
+      <div style="font-size:24px; margin-bottom:6px;">🔗</div>
+      <div style="color:#2563eb; font-weight:600; font-size:11px; margin-bottom:4px;">连接线</div>
+      <div style="color:#64748b; font-size:9px; line-height:1.4;">贝塞尔曲线+流向动画(粒子/虚线流动) + hover变粗高亮</div>
+    </div>
+    <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(245,158,11,0.15); border-radius:14px; padding:14px; box-shadow:0 4px 12px rgba(245,158,11,0.08);">
+      <div style="font-size:24px; margin-bottom:6px;">➕</div>
+      <div style="color:#d97706; font-weight:600; font-size:11px; margin-bottom:4px;">快捷操作</div>
+      <div style="color:#64748b; font-size:9px; line-height:1.4;">节点上悬浮快捷按钮(添加子项/拆解/编辑/删除)</div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <p class="label" style="margin-bottom:8px;">💡 图标系统说明</p>
+  <p style="color:#64748b; font-size:13px;">图标采用现代Emoji风格+色彩语义化：📁紫色(项目)、📦绿色(批次)、📄橙色(产品)、🔧红色(组件/物料)、⚙️蓝色(工艺)、💰绿色(成本)，确保快速识别层级。后续可替换为专业Iconify/Lucide图标库保持风格统一。</p>
+</div>
+
+<div class="section" style="margin-top:24px; background:linear-gradient(135deg,rgba(16,185,129,0.08),rgba(139,92,246,0.08)); border:1px solid rgba(16,185,129,0.2); border-radius:14px; padding:16px;">
+  <p style="color:#059669; font-weight:600; font-size:12px; margin-bottom:8px;">✅ 已确定的设计方向总结</p>
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:11px;">
+    <div style="color:#374151;">🎨 <strong>视觉风格</strong>：现代渐变风（毛玻璃+渐变色彩）</div>
+    <div style="color:#374151;">📐 <strong>布局结构</strong>：沉浸式悬浮布局（悬浮工具栏+浮动面板+大画布）</div>
+    <div style="color:#374151;">🔄 <strong>数据联动</strong>：全链路实时联动（自动级联+智能通知）</div>
+    <div style="color:#374151;">✨ <strong>画布风格</strong>：现代精致风格（圆角卡片+平滑连线+阴影动画）</div>
+  </div>
+  <p style="color:#64748b; font-size:12px; margin-top:10px;">如果确认以上选择，请在终端回复"确认"，我将开始编写完整的设计文档并进入实施规划阶段；如需调整任何一项，请直接告诉我。</p>
+</div>

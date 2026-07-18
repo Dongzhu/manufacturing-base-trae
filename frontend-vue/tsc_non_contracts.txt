@@ -1,0 +1,1 @@
+﻿src/views/warehouse/OutboundView.vue(279,10): error TS2740: Type '{ value: OutboundOrder[]; }' is missing the following properties from type 'RowData[]': length, pop, push, concat, and 29 more.

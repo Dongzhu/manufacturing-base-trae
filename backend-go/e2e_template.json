@@ -1,0 +1,6 @@
+{
+  "name": "E2E Test Template",
+  "code": "E2E-TPL-001",
+  "description": "E2E verification template",
+  "tags": "e2e,test"
+}

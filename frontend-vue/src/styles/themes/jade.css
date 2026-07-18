@@ -1,0 +1,117 @@
+/* ============================================================
+ * 墨玉主题 (Jade)
+ * ------------------------------------------------------------
+ * 灵感来自和田玉 + 翡翠宝石
+ * 浅绿底 + 翡翠绿主色 + 翠玉青，自然优雅
+ * ============================================================ */
+
+[data-theme="jade"] {
+  /* 背景层级 —— 浅绿 */
+  --color-bg-base: #f0fdf4;
+  --color-bg-elevated: #ffffff;
+  --color-bg-surface: #f7fef9;
+  --color-bg-hover: rgba(5, 150, 105, 0.06);
+  --color-bg-active: rgba(5, 150, 105, 0.1);
+  --color-bg-selected: rgba(5, 150, 105, 0.14);
+
+  /* 渐变 —— 玉质 */
+  --gradient-bg: linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%);
+
+  /* 文字层级 */
+  --text-primary: #064e3b;
+  --text-secondary: #065f46;
+  --text-tertiary: #4b5563;
+  --text-disabled: #9ca3af;
+  --text-inverse: #ffffff;
+
+  /* 边框 —— 翡翠半透明 */
+  --border-color: rgba(5, 150, 105, 0.2);
+  --border-color-strong: rgba(20, 184, 166, 0.4);
+  --border-color-light: rgba(5, 150, 105, 0.12);
+  --glass-border: rgba(5, 150, 105, 0.18);
+
+  /* 语义色 —— 翡翠主色 */
+  --color-primary: #059669;
+  --color-primary-hover: #10b981;
+  --color-primary-pressed: #047857;
+  --color-primary-light: rgba(5, 150, 105, 0.1);
+
+  /* 主题专属色：翠玉青 */
+  --color-electric: #14b8a6;
+  --color-electric-light: rgba(20, 184, 166, 0.12);
+
+  /* 状态色 */
+  --color-success: #059669;
+  --color-success-hover: #10b981;
+  --color-success-light: rgba(5, 150, 105, 0.1);
+
+  --color-warning: #d97706;
+  --color-warning-hover: #f59e0b;
+  --color-warning-light: rgba(217, 119, 6, 0.1);
+
+  --color-error: #dc2626;
+  --color-error-hover: #ef4444;
+  --color-error-light: rgba(220, 38, 38, 0.1);
+
+  --color-info: #0891b2;
+  --color-info-light: rgba(8, 145, 178, 0.1);
+
+  /* 链接/强调色 */
+  --color-link: #0891b2;
+  --color-accent: #14b8a6;
+
+  /* 卡片 */
+  --color-card-bg: #ffffff;
+  --color-card-border: rgba(5, 150, 105, 0.15);
+  --color-card-shadow: 0 4px 16px rgba(6, 78, 59, 0.08);
+
+  /* 输入框 */
+  --color-input-bg: #ffffff;
+  --color-input-border: rgba(5, 150, 105, 0.25);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(5, 150, 105, 0.15);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(5, 150, 105, 0.35);
+  --scrollbar-track: rgba(240, 253, 244, 0.5);
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(6, 78, 59, 0.06);
+  --shadow-md: 0 4px 16px rgba(6, 78, 59, 0.1);
+  --shadow-lg: 0 8px 32px rgba(6, 78, 59, 0.14);
+  --shadow-focus: 0 0 0 2px rgba(5, 150, 105, 0.3);
+  --shadow-glow: 0 0 16px rgba(5, 150, 105, 0.18);
+
+  /* 遮罩 */
+  --color-overlay: rgba(6, 78, 59, 0.4);
+  --color-backdrop: rgba(240, 253, 244, 0.85);
+
+  /* 侧边栏 */
+  --sidebar-bg: #022c22;
+  --sidebar-item-text: rgba(220, 252, 231, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(16, 185, 129, 0.28);
+  --sidebar-item-hover-bg: rgba(16, 185, 129, 0.15);
+  --sidebar-group-text: rgba(220, 252, 231, 0.62);
+  --sidebar-arrow-color: rgba(220, 252, 231, 0.52);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(255, 255, 255, 0.85);
+  --topbar-bg-sticky: rgba(255, 255, 255, 0.95);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(255, 255, 255, 0.95);
+  --bottom-nav-border: rgba(5, 150, 105, 0.15);
+
+  /* 标签 */
+  --tag-bg: rgba(5, 150, 105, 0.1);
+  --tag-text: #047857;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(5, 150, 105, 0.25), rgba(20, 184, 166, 0.18));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #059669 0%, #14b8a6 100%);
+}

@@ -1,0 +1,34 @@
+let orderSeq = 10
+let prodSeq = 10
+let inspSeq = 10
+let supSeq = 10
+let matSeq = 10
+let shipSeq = 10
+let invSeq = 10
+let tplSeq = 10
+let traceSeq = 1
+
+export const demoStore: DemoStore & { traces: Map<string, DemoTraceEvent[]>; qualityTemplates: unknown[]; payments: unknown[] } = {
+  suppliers: clone(DEMO_SUPPLIERS),
+  materials: clone(DEMO_MATERIALS),
+  purchaseOrders: clone(DEMO_PURCHASE_ORDERS),
+  products: clone(DEMO_PRODUCTS),
+  productionOrders: clone(DEMO_PRODUCTION_ORDERS),
+  inspections: clone(DEMO_INSPECTIONS),
+  warehouses: clone(DEMO_WAREHOUSES),
+  inventory: clone(DEMO_INVENTORY),
+  customers: clone(DEMO_CUSTOMERS),
+  salesOrders: clone(DEMO_SALES_ORDERS),
+  shipments: clone(DEMO_SHIPMENTS),
+  invoices: clone(DEMO_INVOICES),
+  deliveryReceipts: clone(DEMO_DELIVERY_RECEIPTS),
+  installations: clone(DEMO_INSTALLATIONS),
+  acceptances: clone(DEMO_ACCEPTANCES),
+  assets: clone(DEMO_ASSETS),
+  outboundOrders: clone(DEMO_OUTBOUND_ORDERS),
+  transactions: clone(DEMO_WAREHOUSE_TRANSACTIONS),
+  customTemplates: clone(DEMO_CUSTOM_TEMPLATES),
+  qualityTemplates: clone(DEMO_TEMPLATES),
+  payments: [],
+  traces: new Map<string, DemoTraceEvent[]>(),
+}

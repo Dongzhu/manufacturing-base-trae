@@ -1,0 +1,1 @@
+. "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -uroot -p123456 -P3306 -e "SELECT TABLE_NAME, CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA='manufacturing' AND TABLE_NAME IN ('bom_inheritances','bom_assemblies','bom_overrides') AND CONSTRAINT_TYPE='FOREIGN KEY';"

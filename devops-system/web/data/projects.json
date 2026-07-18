@@ -1,0 +1,50 @@
+{
+  "manufacturing-main": {
+    "id": "manufacturing-main",
+    "name": "智能制造主系统",
+    "root_path": "../",
+    "type": "docker-compose",
+    "description": "智能制造MES系统",
+    "services": [
+      {
+        "name": "mysql",
+        "type": "database",
+        "port": 3306,
+        "description": "MySQL数据库"
+      },
+      {
+        "name": "redis",
+        "type": "cache",
+        "port": 6379,
+        "description": "Redis缓存"
+      },
+      {
+        "name": "minio",
+        "type": "storage",
+        "port": 9000,
+        "description": "MinIO对象存储"
+      },
+      {
+        "name": "python-ocr",
+        "type": "service",
+        "port": 8083,
+        "description": "Python OCR服务"
+      },
+      {
+        "name": "backend-go",
+        "type": "application",
+        "port": 8088,
+        "description": "Go后端服务"
+      },
+      {
+        "name": "frontend-vue",
+        "type": "frontend",
+        "port": 5173,
+        "description": "Vue3前端"
+      }
+    ],
+    "env": {},
+    "created_at": "2024-01-01T00:00:00",
+    "updated_at": "2024-01-01T00:00:00"
+  }
+}

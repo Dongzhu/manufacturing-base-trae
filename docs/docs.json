@@ -1,0 +1,116 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "name": "智造全链路管控系统",
+  "description": "智能制造企业全链路追踪平台：采购 → 生产 → 质检 → 仓储 → 发货 → 物流 → 签收 → 财务 → 归档",
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "colors": {
+    "primary": "#0D9373",
+    "light": "#55D799",
+    "dark": "#0A6B56",
+    "anchors": {
+      "from": "#0D9373",
+      "to": "#07C983"
+    }
+  },
+  "topbarLinks": [
+    {
+      "name": "GitHub",
+      "url": "https://github.com/manufacturing-base"
+    }
+  ],
+  "topbarCtaButton": {
+    "name": "Get Started",
+    "url": "https://manufacturing-base.example.com"
+  },
+  "anchors": [
+    {
+      "name": "API Reference",
+      "openapi": "/contracts/openapi.yaml",
+      "url": "api-reference",
+      "icon": "rectangle-terminal"
+    },
+    {
+      "name": "Changelog",
+      "url": "https://github.com/manufacturing-base/releases",
+      "icon": "list-check"
+    }
+  ],
+  "navigation": {
+    "groups": [
+      {
+        "group": "快速开始",
+        "pages": [
+          "introduction",
+          "02-development/01-quickstart",
+          "02-development/02-coding-standards"
+        ]
+      },
+      {
+        "group": "系统架构",
+        "pages": [
+          "01-architecture/01-system-overview",
+          "01-architecture/02-data-flow-and-modules",
+          "01-architecture/03-report-template-engine",
+          "01-architecture/04-deployment-architecture",
+          "01-architecture/05-integration-architecture",
+          "01-architecture/06-security-architecture"
+        ]
+      },
+      {
+        "group": "开发指南",
+        "pages": [
+          "02-development/03-data-model",
+          "02-development/04-backend-modules",
+          "02-development/05-frontend-modules",
+          "02-development/06-extension-guide",
+          "02-development/07-database-migrations",
+          "02-development/08-testing-guide"
+        ]
+      },
+      {
+        "group": "API 文档",
+        "pages": [
+          "03-api/00-overview",
+          "03-api/01-auth-and-user"
+        ]
+      },
+      {
+        "group": "SDK 文档",
+        "pages": [
+          "04-sdk/01-overview",
+          "04-sdk/02-frontend-template-sdk"
+        ]
+      },
+      {
+        "group": "运维手册",
+        "pages": [
+          "05-operations/01-deployment",
+          "05-operations/02-monitoring",
+          "05-operations/04-troubleshooting"
+        ]
+      },
+      {
+        "group": "业务设计",
+        "pages": [
+          "06-design/01-business-flow",
+          "06-design/03-traceability-and-state-machine",
+          "06-design/05-business-template-binding"
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/manufacturing-base"
+    }
+  },
+  "integrations": {
+    "gtag": {
+      "measurementId": "G-XXXXXXXXXX"
+    }
+  }
+}

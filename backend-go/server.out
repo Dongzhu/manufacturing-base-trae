@@ -1,0 +1,63 @@
+
+2026/07/11 16:45:41 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/config/config_service.go:301 [35;1mrecord not found
+[0m[33m[0.581ms] [34;1m[rows:0][0m SELECT * FROM `state_machine_configs` WHERE entity_type = 'contract' AND is_active = true ORDER BY `state_machine_configs`.`id` LIMIT 1
+
+2026/07/11 16:52:18 [34;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/field/service.go:120
+[0m[35m[warn] [0mModel github.com/manufacturing-base/backend-go/internal/model.FieldDocument don't match BeforeSaveInterface, should be `BeforeSave(*gorm.DB) error`. Please see https://gorm.io/docs/hooks.html
+
+2026/07/11 16:52:18 [34;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/field/service.go:120
+[0m[35m[warn] [0mModel github.com/manufacturing-base/backend-go/internal/model.FieldDocument don't match AfterFindInterface, should be `AfterFind(*gorm.DB) error`. Please see https://gorm.io/docs/hooks.html
+
+2026/07/11 16:53:25 [32mD:/dev/manufacturing-base-trae/backend-go/internal/service/auth/service.go:145 [33mSLOW SQL >= 200ms
+[0m[31;1m[319.162ms] [33m[rows:1][35m SELECT * FROM `users` WHERE id = '00000000-0000-0000-0000-000000000001' AND `users`.`deleted_at` IS NULL ORDER BY `users`.`id` LIMIT 1[0m
+
+2026/07/11 16:53:32 [32mD:/dev/manufacturing-base-trae/backend-go/internal/service/production/bom_lineage_service.go:519 [33mSLOW SQL >= 200ms
+[0m[31;1m[223.276ms] [33m[rows:1][35m SELECT * FROM `boms` WHERE id = '3f32403c-e175-4c90-8785-430f6ef08f10' ORDER BY `boms`.`id` LIMIT 1[0m
+
+2026/07/11 16:53:33 [32mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:110 [33mSLOW SQL >= 200ms
+[0m[31;1m[274.997ms] [33m[rows:0][35m SELECT * FROM `project_relations` WHERE source_project_id IN ('a0000001-0000-0000-0000-000000000001','a1000001-0000-0000-0000-000000000001','a1000001-0000-0000-0000-000000000002','a1000001-0000-0000-0000-000000000003','a1000001-0000-0000-0000-000000000004','a1000001-0000-0000-0000-000000000005','a1000001-0000-0000-0000-000000000006','a1000001-0000-0000-0000-000000000007','a1000001-0000-0000-0000-000000000008','a1000001-0000-0000-0000-000000000009','a1000001-0000-0000-0000-000000000010','a1000001-0000-0000-0000-000000000011','a1000001-0000-0000-0000-000000000012','PRJ260101a1b2','PRJ260105c3d4','PRJ260108e5f6') OR target_project_id IN ('a0000001-0000-0000-0000-000000000001','a1000001-0000-0000-0000-000000000001','a1000001-0000-0000-0000-000000000002','a1000001-0000-0000-0000-000000000003','a1000001-0000-0000-0000-000000000004','a1000001-0000-0000-0000-000000000005','a1000001-0000-0000-0000-000000000006','a1000001-0000-0000-0000-000000000007','a1000001-0000-0000-0000-000000000008','a1000001-0000-0000-0000-000000000009','a1000001-0000-0000-0000-000000000010','a1000001-0000-0000-0000-000000000011','a1000001-0000-0000-0000-000000000012','PRJ260101a1b2','PRJ260105c3d4','PRJ260108e5f6')[0m
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[2.330ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000002' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.898ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000001' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[0.562ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000002' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.103ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000002' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[0.535ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000003' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.463ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000001' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.168ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000003' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.531ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000001' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.844ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000001' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.156ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000003' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.715ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000002' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:55:04 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/project/tree.go:159 [35;1mrecord not found
+[0m[33m[1.514ms] [34;1m[rows:0][0m SELECT * FROM `materials` WHERE id = '71000001-0000-0000-0000-000000000002' AND `materials`.`deleted_at` IS NULL ORDER BY `materials`.`id` LIMIT 1
+
+2026/07/11 16:59:00 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/production/bom_lineage_service.go:225 [35;1mrecord not found
+[0m[33m[1.640ms] [34;1m[rows:0][0m SELECT * FROM `projects` WHERE id = 'undefined' AND `projects`.`deleted_at` IS NULL ORDER BY `projects`.`id` LIMIT 1
+
+2026/07/11 16:59:05 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/production/bom_lineage_service.go:225 [35;1mrecord not found
+[0m[33m[1.061ms] [34;1m[rows:0][0m SELECT * FROM `projects` WHERE id = 'undefined' AND `projects`.`deleted_at` IS NULL ORDER BY `projects`.`id` LIMIT 1
+
+2026/07/11 16:59:08 [31;1mD:/dev/manufacturing-base-trae/backend-go/internal/service/production/bom_lineage_service.go:225 [35;1mrecord not found
+[0m[33m[1.048ms] [34;1m[rows:0][0m SELECT * FROM `projects` WHERE id = 'undefined' AND `projects`.`deleted_at` IS NULL ORDER BY `projects`.`id` LIMIT 1

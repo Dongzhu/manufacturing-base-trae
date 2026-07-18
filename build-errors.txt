@@ -1,0 +1,588 @@
+﻿
+> manufacturing-vue@0.1.0 build
+> vue-tsc -b && vite build
+
+src/api/demo/video-power-grid-data.ts(35,78): error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
+src/api/demo/video-power-grid-data.ts(35,82): error TS1005: ',' expected.
+src/api/demo/video-power-grid-data.ts(35,92): error TS1005: ':' expected.
+src/api/demo/video-power-grid-data.ts(35,93): error TS1005: ',' expected.
+src/api/demo/video-power-grid-data.ts(35,107): error TS1005: ':' expected.
+src/api/demo/video-power-grid-data.ts(35,110): error TS1005: ',' expected.
+src/api/demo/video-power-grid-data.ts(35,114): error TS1002: Unterminated string literal.
+src/api/demo/video-power-grid-data.ts(36,3): error TS1005: ':' expected.
+src/api/demo/video-power-grid-data.ts(39,3): error TS1136: Property assignment expected.
+src/api/demo/video-power-grid-data.ts(40,71): error TS1127: Invalid character.
+src/api/demo/video-power-grid-data.ts(40,73): error TS1351: An identifier or keyword cannot immediately follow a numeric literal.
+src/api/demo/video-power-grid-data.ts(40,74): error TS1005: ',' expected.
+src/api/demo/video-power-grid-data.ts(40,84): error TS1005: ':' expected.
+src/api/demo/video-power-grid-data.ts(40,85): error TS1005: ',' expected.
+src/api/demo/video-power-grid-data.ts(40,99): error TS1005: ':' expected.
+src/api/demo/video-power-grid-data.ts(40,103): error TS1005: ',' expected.
+src/api/demo/video-power-grid-data.ts(40,107): error TS1002: Unterminated string literal.
+src/api/demo/video-power-grid-data.ts(43,3): error TS1005: ':' expected.
+src/api/demo/video-power-grid-data.ts(44,3): error TS1136: Property assignment expected.
+src/components/HtmlCodeEditor.vue(261,26): error TS1002: Unterminated string literal.
+src/components/HtmlCodeEditor.vue(262,1): error TS1005: ',' expected.
+src/components/HtmlCodeEditor.vue(291,55): error TS1005: ')' expected.
+src/components/HtmlCodeEditor.vue(291,76): error TS1005: ',' expected.
+src/components/HtmlCodeEditor.vue(292,31): error TS1005: ')' expected.
+src/components/HtmlCodeEditor.vue(292,38): error TS1005: ';' expected.
+src/components/HtmlCodeEditor.vue(294,51): error TS1005: ')' expected.
+src/components/HtmlCodeEditor.vue(294,72): error TS1005: ',' expected.
+src/components/HtmlCodeEditor.vue(295,27): error TS1005: ')' expected.
+src/components/HtmlCodeEditor.vue(295,34): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(186,21): error TS1002: Unterminated string literal.
+src/components/LayoutDesigner.vue(187,1): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(258,60): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(258,67): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(331,37): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(331,46): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(376,26): error TS1002: Unterminated string literal.
+src/components/LayoutDesigner.vue(377,1): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(386,26): error TS1002: Unterminated string literal.
+src/components/LayoutDesigner.vue(387,1): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(420,19): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(428,26): error TS1002: Unterminated string literal.
+src/components/LayoutDesigner.vue(429,1): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(476,1): error TS1128: Declaration or statement expected.
+src/components/LayoutDesigner.vue(491,26): error TS1002: Unterminated string literal.
+src/components/LayoutDesigner.vue(492,1): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(527,31): error TS1002: Unterminated string literal.
+src/components/LayoutDesigner.vue(528,1): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(562,55): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(562,61): error TS1005: ',' expected.
+src/components/LayoutDesigner.vue(562,67): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(660,55): error TS1005: '}' expected.
+src/components/LayoutDesigner.vue(660,72): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(660,78): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/components/LayoutDesigner.vue(661,38): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(661,75): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/components/LayoutDesigner.vue(662,31): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(662,58): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(662,74): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(662,80): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/components/LayoutDesigner.vue(664,31): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(664,57): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(664,72): error TS1005: ';' expected.
+src/components/LayoutDesigner.vue(664,80): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/components/LayoutDesigner.vue(666,30): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(666,33): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(666,63): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/components/LayoutDesigner.vue(667,30): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(667,33): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(667,63): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/components/LayoutDesigner.vue(668,26): error TS1434: Unexpected keyword or identifier.
+src/components/LayoutDesigner.vue(668,44): error TS1128: Declaration or statement expected.
+src/components/LayoutDesigner.vue(947,1): error TS1005: '}' expected.
+src/components/PresetTemplateGallery.vue(101,27): error TS1005: ';' expected.
+src/components/PresetTemplateGallery.vue(110,46): error TS1005: '}' expected.
+src/components/PresetTemplateGallery.vue(110,50): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,51): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,55): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,71): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,73): error TS1005: ':' expected.
+src/components/PresetTemplateGallery.vue(110,75): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,76): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,80): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,94): error TS1005: ',' expected.
+src/components/PresetTemplateGallery.vue(110,96): error TS1005: ':' expected.
+src/components/PresetTemplateGallery.vue(136,1): error TS1160: Unterminated template literal.
+src/components/ReportTemplateGallery.vue(260,69): error TS1127: Invalid character.
+src/components/ReportTemplateGallery.vue(260,75): error TS1127: Invalid character.
+src/components/ReportTemplateGallery.vue(260,80): error TS1127: Invalid character.
+src/components/ReportTemplateSelector.vue(32,32): error TS1005: ',' expected.
+src/components/ReportTemplateSelector.vue(32,36): error TS1005: ':' expected.
+src/components/ReportTemplateSelector.vue(47,63): error TS1005: ',' expected.
+src/components/ReportTemplateSelector.vue(86,82): error TS1005: ')' expected.
+src/components/ReportTemplateSelector.vue(86,100): error TS1005: ',' expected.
+src/components/ReportTemplateSelector.vue(93,37): error TS1005: ',' expected.
+src/components/ReportTemplateSelector.vue(163,35): error TS1005: ',' expected.
+src/components/ReportTemplateSelector.vue(165,62): error TS1005: ')' expected.
+src/components/ReportTemplateSelector.vue(165,67): error TS1005: ',' expected.
+src/components/ReportTemplateSelector.vue(176,55): error TS1005: ')' expected.
+src/components/ReportTemplateSelector.vue(176,76): error TS1005: ',' expected.
+src/components/ReportTemplateSelector.vue(177,46): error TS1005: ')' expected.
+src/components/SearchFilterBar.vue(195,9): error TS1005: ')' expected.
+src/components/TemplateEditorBridge.vue(60,25): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(60,30): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(60,34): error TS1002: Unterminated string literal.
+src/components/TemplateEditorBridge.vue(61,3): error TS1005: ':' expected.
+src/components/TemplateEditorBridge.vue(61,29): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(61,37): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(61,41): error TS1002: Unterminated string literal.
+src/components/TemplateEditorBridge.vue(62,1): error TS1005: ':' expected.
+src/components/TemplateEditorBridge.vue(124,100): error TS1002: Unterminated string literal.
+src/components/TemplateEditorBridge.vue(126,3): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(126,10): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(129,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(134,34): error TS1002: Unterminated string literal.
+src/components/TemplateEditorBridge.vue(135,3): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(136,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(138,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(148,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(152,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(158,66): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(158,76): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(159,39): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(159,51): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(160,42): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(160,49): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(177,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(182,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(187,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(203,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(206,32): error TS1002: Unterminated string literal.
+src/components/TemplateEditorBridge.vue(207,3): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(212,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(213,44): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(213,49): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(213,82): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(213,89): error TS1005: ';' expected.
+src/components/TemplateEditorBridge.vue(225,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(234,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(246,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(247,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(248,1): error TS1005: ',' expected.
+src/components/TemplateEditorBridge.vue(248,1): error TS1005: '}' expected.
+src/components/WorkflowActions.vue(31,51): error TS1011: An element access expression should take an argument.
+src/components/WorkflowActions.vue(38,22): error TS1005: ';' expected.
+src/components/WorkflowActions.vue(65,67): error TS1005: ')' expected.
+src/components/WorkflowActions.vue(65,85): error TS1005: ',' expected.
+src/components/WorkflowActions.vue(151,35): error TS1005: ',' expected.
+src/components/WorkflowActions.vue(157,45): error TS1005: ')' expected.
+src/components/WorkflowActions.vue(157,85): error TS1005: ',' expected.
+src/components/WorkflowActions.vue(157,104): error TS1005: ',' expected.
+src/views/contract/ContractTemplateListView.vue(117,26): error TS1002: Unterminated string literal.
+src/views/contract/ContractTemplateListView.vue(118,5): error TS1005: ',' expected.
+src/views/contract/ContractTemplateListView.vue(119,3): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(41,29): error TS1011: An element access expression should take an argument.
+src/views/contracts/ContractArchiveView.vue(44,39): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(44,49): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(64,30): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(65,5): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(70,30): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(71,5): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(72,5): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(73,3): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(74,39): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(74,49): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(74,57): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(75,3): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(92,28): error TS1005: ';' expected.
+src/views/contracts/ContractArchiveView.vue(92,71): error TS1005: ';' expected.
+src/views/contracts/ContractArchiveView.vue(121,78): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(121,79): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(128,63): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(128,113): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(129,7): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(129,60): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(129,110): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(130,7): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(130,60): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(130,110): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(131,7): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(131,59): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(131,109): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(132,5): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(153,19): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(154,5): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(167,10): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(168,97): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(169,13): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(169,46): error TS1002: Unterminated string literal.
+src/views/contracts/ContractArchiveView.vue(171,9): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(172,5): error TS1109: Expression expected.
+src/views/contracts/ContractArchiveView.vue(172,6): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractArchiveView.vue(172,7): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractArchiveView.vue(173,3): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractArchiveView.vue(173,4): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractArchiveView.vue(174,1): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractArchiveView.vue(182,59): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(182,60): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(201,1): error TS1160: Unterminated template literal.
+src/views/contracts/ContractArchiveView.vue(284,16): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(284,24): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(284,53): error TS1005: ',' expected.
+src/views/contracts/ContractArchiveView.vue(284,55): error TS1005: ':' expected.
+src/views/contracts/ContractEditorView.vue(30,28): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(30,39): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(30,42): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(30,46): error TS1002: Unterminated string literal.
+src/views/contracts/ContractEditorView.vue(31,3): error TS1005: ':' expected.
+src/views/contracts/ContractEditorView.vue(32,3): error TS1136: Property assignment expected.
+src/views/contracts/ContractEditorView.vue(149,53): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(149,54): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(166,40): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(166,50): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(167,7): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(168,5): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractEditorView.vue(168,6): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractEditorView.vue(169,3): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractEditorView.vue(169,4): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractEditorView.vue(172,8): error TS1005: ';' expected.
+src/views/contracts/ContractEditorView.vue(173,10): error TS1005: ';' expected.
+src/views/contracts/ContractEditorView.vue(174,11): error TS1005: ';' expected.
+src/views/contracts/ContractEditorView.vue(181,3): error TS1109: Expression expected.
+src/views/contracts/ContractEditorView.vue(181,4): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractEditorView.vue(182,1): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractEditorView.vue(190,51): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(190,52): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(195,91): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(195,92): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(195,102): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(195,108): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(196,93): error TS1005: '}' expected.
+src/views/contracts/ContractEditorView.vue(196,96): error TS1005: ':' expected.
+src/views/contracts/ContractEditorView.vue(197,61): error TS1127: Invalid character.
+src/views/contracts/ContractEditorView.vue(197,63): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(197,65): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(197,85): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(197,88): error TS1005: ':' expected.
+src/views/contracts/ContractEditorView.vue(198,62): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(198,63): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(198,64): error TS1136: Property assignment expected.
+src/views/contracts/ContractEditorView.vue(198,93): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(198,94): error TS1109: Expression expected.
+src/views/contracts/ContractEditorView.vue(199,65): error TS1127: Invalid character.
+src/views/contracts/ContractEditorView.vue(199,66): error TS1434: Unexpected keyword or identifier.
+src/views/contracts/ContractEditorView.vue(199,93): error TS1005: ';' expected.
+src/views/contracts/ContractEditorView.vue(200,69): error TS1127: Invalid character.
+src/views/contracts/ContractEditorView.vue(200,70): error TS1434: Unexpected keyword or identifier.
+src/views/contracts/ContractEditorView.vue(200,99): error TS1005: ';' expected.
+src/views/contracts/ContractEditorView.vue(496,1): error TS1160: Unterminated template literal.
+src/views/contracts/ContractEditorView.vue(556,48): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(573,48): error TS1005: ',' expected.
+src/views/contracts/ContractEditorView.vue(590,53): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(30,75): error TS1011: An element access expression should take an argument.
+src/views/contracts/ContractScanView.vue(35,39): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(35,49): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(63,39): error TS1002: Unterminated string literal.
+src/views/contracts/ContractScanView.vue(64,5): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(65,5): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(69,39): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(69,49): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(79,38): error TS1002: Unterminated string literal.
+src/views/contracts/ContractScanView.vue(80,3): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(81,39): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(81,49): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(90,75): error TS1011: An element access expression should take an argument.
+src/views/contracts/ContractScanView.vue(96,39): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(96,49): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(114,64): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(114,69): error TS1005: ':' expected.
+src/views/contracts/ContractScanView.vue(126,33): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(126,34): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(126,66): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(126,71): error TS1005: ':' expected.
+src/views/contracts/ContractScanView.vue(132,36): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(132,40): error TS1005: ':' expected.
+src/views/contracts/ContractScanView.vue(132,85): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(132,90): error TS1005: ':' expected.
+src/views/contracts/ContractScanView.vue(141,10): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(142,125): error TS1002: Unterminated string literal.
+src/views/contracts/ContractScanView.vue(143,13): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(143,58): error TS1002: Unterminated string literal.
+src/views/contracts/ContractScanView.vue(145,9): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(146,5): error TS1109: Expression expected.
+src/views/contracts/ContractScanView.vue(146,6): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractScanView.vue(146,7): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractScanView.vue(147,3): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractScanView.vue(147,4): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractScanView.vue(148,1): error TS1128: Declaration or statement expected.
+src/views/contracts/ContractScanView.vue(209,72): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(210,78): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(211,80): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(212,73): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(213,126): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(214,83): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(215,76): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(216,81): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(217,78): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(224,65): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(224,83): error TS1005: ',' expected.
+src/views/contracts/ContractScanView.vue(225,44): error TS1005: ')' expected.
+src/views/contracts/ContractScanView.vue(225,49): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(133,30): error TS1011: An element access expression should take an argument.
+src/views/finance/CashReceiptList.vue(134,30): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(136,39): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(136,49): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(182,37): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(182,41): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(182,74): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(182,80): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(196,32): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(197,5): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(200,33): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(201,5): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(206,34): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(206,42): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(206,45): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(211,10): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(211,14): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(212,9): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(213,14): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(214,13): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(215,21): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(216,19): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(217,27): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(218,20): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(219,21): error TS1005: ';' expected.
+src/views/finance/CashReceiptList.vue(220,5): error TS1109: Expression expected.
+src/views/finance/CashReceiptList.vue(221,5): error TS1472: 'catch' or 'finally' expected.
+src/views/finance/CashReceiptList.vue(230,5): error TS1005: 'try' expected.
+src/views/finance/CashReceiptList.vue(231,39): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(231,49): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(233,1): error TS1128: Declaration or statement expected.
+src/views/finance/CashReceiptList.vue(240,32): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(241,9): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(248,30): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(249,9): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(253,30): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(254,9): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(258,30): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(259,9): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(262,30): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(263,9): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(267,39): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(267,49): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(275,79): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(275,81): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(275,85): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(276,5): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(276,9): error TS1109: Expression expected.
+src/views/finance/CashReceiptList.vue(276,14): error TS1136: Property assignment expected.
+src/views/finance/CashReceiptList.vue(276,23): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(276,27): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(276,42): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(276,76): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(276,78): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(276,82): error TS1002: Unterminated string literal.
+src/views/finance/CashReceiptList.vue(277,5): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(277,23): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(277,27): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(277,42): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(277,54): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(277,70): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(277,75): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(318,39): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(318,49): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(369,24): error TS1011: An element access expression should take an argument.
+src/views/finance/CashReceiptList.vue(369,26): error TS1005: ')' expected.
+src/views/finance/CashReceiptList.vue(375,5): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(377,12): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(377,16): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(378,10): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(378,18): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(379,12): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(379,15): error TS1005: ':' expected.
+src/views/finance/CashReceiptList.vue(380,13): error TS1003: Identifier expected.
+src/views/finance/CashReceiptList.vue(382,78): error TS1005: '}' expected.
+src/views/finance/CashReceiptList.vue(383,11): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(383,12): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(383,18): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(383,47): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(383,57): error TS1127: Invalid character.
+src/views/finance/CashReceiptList.vue(383,59): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(383,61): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(457,65): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(457,67): error TS1005: ',' expected.
+src/views/finance/CashReceiptList.vue(464,1): error TS1160: Unterminated template literal.
+src/views/finance/CustomsPaymentListView.vue(91,34): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(91,35): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(91,60): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(91,65): error TS1005: ':' expected.
+src/views/finance/CustomsPaymentListView.vue(100,53): error TS1005: '}' expected.
+src/views/finance/CustomsPaymentListView.vue(100,56): error TS1005: ':' expected.
+src/views/finance/CustomsPaymentListView.vue(106,21): error TS1127: Invalid character.
+src/views/finance/CustomsPaymentListView.vue(106,23): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(106,25): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(106,51): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(106,54): error TS1005: ':' expected.
+src/views/finance/CustomsPaymentListView.vue(112,21): error TS1127: Invalid character.
+src/views/finance/CustomsPaymentListView.vue(112,23): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(112,25): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(112,49): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(112,52): error TS1005: ':' expected.
+src/views/finance/CustomsPaymentListView.vue(198,14): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(198,15): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(198,19): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(198,36): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(198,47): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(198,62): error TS1005: ',' expected.
+src/views/finance/CustomsPaymentListView.vue(198,63): error TS1003: Identifier expected.
+src/views/finance/CustomsPaymentListView.vue(264,1): error TS1160: Unterminated template literal.
+src/views/finance/GoodsSettlementListView.vue(64,37): error TS1011: An element access expression should take an argument.
+src/views/finance/GoodsSettlementListView.vue(65,37): error TS1011: An element access expression should take an argument.
+src/views/finance/GoodsSettlementListView.vue(67,93): error TS1005: ')' expected.
+src/views/finance/GoodsSettlementListView.vue(67,105): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(67,107): error TS1161: Unterminated regular expression literal.
+src/views/finance/GoodsSettlementListView.vue(72,46): error TS1005: ')' expected.
+src/views/finance/GoodsSettlementListView.vue(72,58): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(72,60): error TS1161: Unterminated regular expression literal.
+src/views/finance/GoodsSettlementListView.vue(77,46): error TS1005: ')' expected.
+src/views/finance/GoodsSettlementListView.vue(77,58): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(77,60): error TS1161: Unterminated regular expression literal.
+src/views/finance/GoodsSettlementListView.vue(79,76): error TS1005: ')' expected.
+src/views/finance/GoodsSettlementListView.vue(79,88): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(79,90): error TS1161: Unterminated regular expression literal.
+src/views/finance/GoodsSettlementListView.vue(108,30): error TS1011: An element access expression should take an argument.
+src/views/finance/GoodsSettlementListView.vue(109,30): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(112,39): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(112,49): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(168,30): error TS1002: Unterminated string literal.
+src/views/finance/GoodsSettlementListView.vue(169,5): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(172,33): error TS1002: Unterminated string literal.
+src/views/finance/GoodsSettlementListView.vue(173,5): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(179,32): error TS1002: Unterminated string literal.
+src/views/finance/GoodsSettlementListView.vue(180,5): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(181,5): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(182,5): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(183,3): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(184,39): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(184,49): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(198,17): error TS1002: Unterminated string literal.
+src/views/finance/GoodsSettlementListView.vue(199,5): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(209,37): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(209,40): error TS1005: ':' expected.
+src/views/finance/GoodsSettlementListView.vue(231,39): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(239,49): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(246,34): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(246,48): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(246,59): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(246,61): error TS1136: Property assignment expected.
+src/views/finance/GoodsSettlementListView.vue(246,66): error TS1005: ':' expected.
+src/views/finance/GoodsSettlementListView.vue(252,32): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(252,37): error TS1005: ':' expected.
+src/views/finance/GoodsSettlementListView.vue(259,45): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(259,55): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(260,7): error TS1005: ',' expected.
+src/views/finance/GoodsSettlementListView.vue(261,5): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(261,6): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(262,3): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(262,4): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(265,8): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(266,10): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(267,11): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(267,34): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(267,60): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(268,3): error TS1109: Expression expected.
+src/views/finance/GoodsSettlementListView.vue(268,4): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(271,8): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(272,10): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(273,11): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(273,32): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(273,56): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(274,3): error TS1109: Expression expected.
+src/views/finance/GoodsSettlementListView.vue(274,4): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(277,8): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(278,10): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(279,11): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(279,34): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(279,78): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(280,3): error TS1109: Expression expected.
+src/views/finance/GoodsSettlementListView.vue(280,4): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(283,8): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(284,10): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(285,10): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(286,11): error TS1005: ';' expected.
+src/views/finance/GoodsSettlementListView.vue(291,3): error TS1109: Expression expected.
+src/views/finance/GoodsSettlementListView.vue(291,4): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(292,1): error TS1128: Declaration or statement expected.
+src/views/finance/GoodsSettlementListView.vue(470,101): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(64,87): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(82,49): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(82,93): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(82,98): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(88,50): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(88,95): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(88,101): error TS1005: ',' expected.
+src/views/finance/InvoiceTemplateListView.vue(198,1): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(42,100): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(42,107): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(47,44): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(48,1): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(53,44): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(54,1): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(88,41): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(88,77): error TS1005: ';' expected.
+src/views/finance/ProjectSettlementListView.vue(110,36): error TS1011: An element access expression should take an argument.
+src/views/finance/ProjectSettlementListView.vue(111,52): error TS1011: An element access expression should take an argument.
+src/views/finance/ProjectSettlementListView.vue(111,104): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(111,110): error TS1005: ';' expected.
+src/views/finance/ProjectSettlementListView.vue(115,39): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(115,49): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,26): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,28): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,32): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,34): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,38): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,40): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,44): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,48): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,52): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,56): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(148,58): error TS1002: Unterminated string literal.
+src/views/finance/ProjectSettlementListView.vue(149,3): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(151,22): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(151,36): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(152,26): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(152,27): error TS1005: ',' expected.
+src/views/finance/ProjectSettlementListView.vue(157,68): error TS1005: ';' expected.
+src/views/finance/ProjectSettlementListView.vue(157,77): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/views/finance/ProjectSettlementListView.vue(162,20): error TS1434: Unexpected keyword or identifier.
+src/views/finance/ProjectSettlementListView.vue(162,65): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(162,69): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/views/finance/ProjectSettlementListView.vue(165,20): error TS1434: Unexpected keyword or identifier.
+src/views/finance/ProjectSettlementListView.vue(165,45): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/views/finance/ProjectSettlementListView.vue(177,6): error TS1127: Invalid character.
+src/views/finance/ProjectSettlementListView.vue(177,6): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(177,7): error TS1434: Unexpected keyword or identifier.
+src/views/finance/ProjectSettlementListView.vue(177,26): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(177,27): error TS1005: ';' expected.
+src/views/finance/ProjectSettlementListView.vue(177,28): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(182,68): error TS1005: ';' expected.
+src/views/finance/ProjectSettlementListView.vue(182,77): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/views/finance/ProjectSettlementListView.vue(187,20): error TS1434: Unexpected keyword or identifier.
+src/views/finance/ProjectSettlementListView.vue(187,67): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(187,71): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/views/finance/ProjectSettlementListView.vue(190,20): error TS1434: Unexpected keyword or identifier.
+src/views/finance/ProjectSettlementListView.vue(190,55): error TS1443: Module declaration names may only use ' or " quoted strings.
+src/views/finance/ProjectSettlementListView.vue(234,67): error TS1127: Invalid character.
+src/views/finance/ProjectSettlementListView.vue(234,67): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(234,68): error TS1434: Unexpected keyword or identifier.
+src/views/finance/ProjectSettlementListView.vue(234,87): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(234,88): error TS1005: ';' expected.
+src/views/finance/ProjectSettlementListView.vue(234,89): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(235,65): error TS1127: Invalid character.
+src/views/finance/ProjectSettlementListView.vue(235,66): error TS1434: Unexpected keyword or identifier.
+src/views/finance/ProjectSettlementListView.vue(235,83): error TS1005: ')' expected.
+src/views/finance/ProjectSettlementListView.vue(235,84): error TS1005: ';' expected.
+src/views/finance/ProjectSettlementListView.vue(235,85): error TS1128: Declaration or statement expected.
+src/views/finance/ProjectSettlementListView.vue(261,1): error TS1160: Unterminated template literal.
+src/views/finance/PurchaseInvoiceListView.vue(69,17): error TS1002: Unterminated string literal.
+src/views/finance/PurchaseInvoiceListView.vue(70,5): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(79,74): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(79,90): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(79,95): error TS1005: ':' expected.
+src/views/finance/PurchaseInvoiceListView.vue(82,99): error TS1005: '}' expected.
+src/views/finance/PurchaseInvoiceListView.vue(82,102): error TS1005: ':' expected.
+src/views/finance/PurchaseInvoiceListView.vue(83,65): error TS1127: Invalid character.
+src/views/finance/PurchaseInvoiceListView.vue(83,67): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(83,69): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(83,93): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(83,96): error TS1005: ':' expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,22): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,26): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,30): error TS1127: Invalid character.
+src/views/finance/PurchaseInvoiceListView.vue(188,35): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,36): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,37): error TS1136: Property assignment expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,57): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,70): error TS1005: ',' expected.
+src/views/finance/PurchaseInvoiceListView.vue(188,71): error TS1109: Expression expected.
+src/views/finance/PurchaseInvoiceListView.vue(211,22): error TS1005: ';' expected.
+src/views/finance/PurchaseInvoiceListView.vue(211,44): error TS1005: ';' expected.
+src/views/finance/PurchaseInvoiceListView.vue(246,1): error TS1160: Unterminated template literal.
+src/views/settings/SignatureManageView.vue(75,83): error TS1005: ',' expected.
+src/views/settings/SignatureManageView.vue(75,89): error TS1005: ':' expected.
+src/views/settings/SignatureManageView.vue(406,1): error TS1005: '}' expected.

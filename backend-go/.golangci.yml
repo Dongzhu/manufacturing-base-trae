@@ -1,0 +1,98 @@
+run:
+  timeout: 5m
+  go: "1.24"
+  modules-download-mode: readonly
+
+linters:
+  disable-all: true
+  enable:
+    - errcheck      # 检查未处理的错误返回值（重点）
+    - govet         # 标准 go vet
+    - staticcheck   # 综合静态分析
+    - unused        # 未使用的代码
+    - ineffassign   # 无效赋值
+    - typecheck     # 类型检查
+    - gosec         # 安全检查
+    - gocritic      # 代码改进建议
+    - revive        # 代码风格
+    - misspell      # 拼写检查
+    - unconvert     # 多余的类型转换
+    - prealloc      # 切片预分配建议
+    - nakedret      # 裸 return 检查
+    - gocyclo       # 圈复杂度
+
+linters-settings:
+  errcheck:
+    check-type-assertions: false
+    check-blank: true
+    exclude-functions:
+      - (io.Closer).Close
+      - (net/http.ResponseWriter).Write
+  govet:
+    enable-all: true
+    disable:
+      - fieldalignment  # 字段对齐优化，过严
+  staticcheck:
+    checks: ["all"]
+  gosec:
+    excludes:
+      - G101  # 硬编码凭据（大量 false positive）
+      - G204  # 子进程调用（CLI 工具需要）
+      - G304  # 文件路径变量（业务必要）
+      - G306  # 文件权限（业务必要）
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - performance
+      - style
+    disabled-checks:
+      - hugeParam       # 大结构体参数（业务模型多）
+      - rangeValCopy    # range 拷贝（可读性优先）
+      - ifElseChain     # if-else 链（业务必要）
+  revive:
+    severity: warning
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: context-keys-type
+      - name: dot-imports
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: exported
+        arguments: ["disableStutteringCheck"]
+      - name: increment-decrement
+      - name: indent-error-flow
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: var-declaration
+      - name: var-naming
+  gocyclo:
+    min-complexity: 30  # 当前代码库平均较高，先放宽
+  nakedret:
+    max-func-lines: 30
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - gosec
+        - errcheck
+        - gocritic
+        - prealloc
+    - path: cmd/
+      linters:
+        - errcheck
+        - gosec
+    - path: internal/api/handler
+      linters:
+        - gosec
+    # 允许 main.go 中的 godotenv.Load 错误忽略（多路径尝试）
+    - path: cmd/server/main\.go
+      linters:
+        - errcheck
+      text: "godotenv"
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  exclude-use-default: false

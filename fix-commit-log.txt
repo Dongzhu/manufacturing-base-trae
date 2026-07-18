@@ -1,0 +1,160 @@
+﻿[2026-06-23 06:44:10] >>> Fix: edgeVideo_v2.1
+[2026-06-23 06:44:10]   No commits, running git add + commit...
+[2026-06-23 06:47:47]   commit: On branch main
+
+Initial commit
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.cursor/
+	.gitignore
+	EdgeVideo-Launcher.ps1
+	README.md
+	Start-System.ps1
+	TEST-REPORT.md
+	Test-System.ps1
+	archive/
+	backend-c/
+	backend-cpp/
+	backend-csharp/
+	backend-fsharp/
+	backend-go/
+	backend-multi/
+	backend-nodejs/
+	backend-python/
+	backend-ruby/
+	backend/
+	build-all.ps1
+	build-backend.ps1
+	certs/
+	config/
+	deploy.bat
+	deploy.ps1
+	deploy.sh
+	deploy/
+	docs/
+	factorysdk/
+	fix-start-system.ps1
+	frontend/
+	infrastructure/
+	logs/
+	protocol-core/
+	sandbox/
+	scripts/
+	sdk/
+	services/
+	setup-env.ps1
+	start-frontends.ps1
+	temp_frontend/
+	test-issues.md
+	test-results/
+	test/
+	thirdparty/
+	tools/
+	"\344\270\200\351\224\256\350\277\220\347\273\264\346\265\213\350\257\225\351\252\214\350\257\201\346\212\245\345\221\212.md"
+	"\345\220\257\345\212\250.bat"
+	"\351\203\250\347\275\262\350\257\264\346\230\216.md"
+	"\351\241\271\347\233\256\344\274\230\345\214\226\345\256\214\346\210\220\346\212\245\345\221\212.md"
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+[2026-06-23 06:47:48]   Gitee pushing...
+[2026-06-23 06:47:48]   Gitee FAIL: edgeVideo_v2.1
+[2026-06-23 06:47:48]   GitHub pushing...
+[2026-06-23 06:47:48]   GitHub FAIL: edgeVideo_v2.1
+[2026-06-23 06:47:48] <<< Done: edgeVideo_v2.1
+[2026-06-23 06:47:48] >>> Fix: edgeVideo_v1.2
+[2026-06-23 06:47:48]   No commits, running git add + commit...
+[2026-06-23 06:51:47]   commit: On branch main
+
+Initial commit
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.cursor/
+	.gitignore
+	EdgeVideo-Launcher.ps1
+	README.md
+	Start-System.ps1
+	TEST-REPORT.md
+	Test-System.ps1
+	archive/
+	backend-c/
+	backend-cpp/
+	backend-csharp/
+	backend-fsharp/
+	backend-go/
+	backend-multi/
+	backend-nodejs/
+	backend-python/
+	backend-ruby/
+	backend/
+	build-all.ps1
+	build-backend.ps1
+	certs/
+	config/
+	deploy.bat
+	deploy.ps1
+	deploy.sh
+	deploy/
+	docs/
+	factorysdk/
+	fix-start-system.ps1
+	frontend/
+	frontend_extracted/
+	infrastructure/
+	logs/
+	performance/
+	protocol-core/
+	sandbox/
+	scripts/
+	sdk/
+	services/
+	setup-env.ps1
+	start-frontends.ps1
+	temp_frontend/
+	test-issues.md
+	test-results/
+	test/
+	thirdparty/
+	tools/
+	"\344\270\200\351\224\256\350\277\220\347\273\264\346\265\213\350\257\225\351\252\214\350\257\201\346\212\245\345\221\212.md"
+	"\345\220\257\345\212\250.bat"
+	"\351\203\250\347\275\262\350\257\264\346\230\216.md"
+	"\351\241\271\347\233\256\344\274\230\345\214\226\345\256\214\346\210\220\346\212\245\345\221\212.md"
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+[2026-06-23 06:51:48]   Gitee pushing...
+[2026-06-23 06:51:48]   Gitee FAIL: edgeVideo_v1.2
+[2026-06-23 06:51:48]   GitHub pushing...
+[2026-06-23 06:51:48]   GitHub FAIL: edgeVideo_v1.2
+[2026-06-23 06:51:48] <<< Done: edgeVideo_v1.2
+[2026-06-23 06:51:48] >>> Fix: golangProjects
+[2026-06-23 06:51:49]   No commits, running git add + commit...
+[2026-06-23 07:13:40]   commit: On branch main
+
+Initial commit
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.gitignore
+	README.md
+	demos/
+	pkg/
+	router7/
+
+nothing added to commit but untracked files present (use "git add" to track)
+
+[2026-06-23 07:13:42]   Gitee pushing...
+[2026-06-23 07:13:42]   Gitee FAIL: golangProjects
+[2026-06-23 07:13:42]   GitHub pushing...
+[2026-06-23 07:13:43]   GitHub FAIL: golangProjects
+[2026-06-23 07:13:43] <<< Done: golangProjects
+[2026-06-23 07:13:43] >>> Fix: worldview-demo
+[2026-06-23 07:13:44]   Gitee pushing...
+[2026-06-23 07:16:26]   Gitee OK: worldview-demo
+[2026-06-23 07:16:26]   GitHub pushing...
+[2026-06-23 07:16:28]   GitHub OK: worldview-demo
+[2026-06-23 07:16:28] <<< Done: worldview-demo
+[2026-06-23 07:16:28] ========== FIX COMPLETE ==========

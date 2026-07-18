@@ -1,0 +1,740 @@
+﻿[2026-06-22 23:22:35] [INFO] ========== SYNC STARTED ==========
+[2026-06-22 23:22:35] [INFO] GitHub: Dongzhu | Gitee: dongzhu1688
+[2026-06-22 23:22:35] [INFO] --- Processing D:\dev-projects ---
+[2026-06-22 23:22:35] [INFO] Syncing: AdminPanel
+[2026-06-22 23:22:35] [INFO]   SKIP (already synced): AdminPanel
+[2026-06-22 23:22:35] [INFO] Syncing: aizijian
+[2026-06-22 23:22:35] [INFO]   SKIP (already synced): aizijian
+[2026-06-22 23:22:35] [INFO] Syncing: Linux-projects
+[2026-06-22 23:22:36] [INFO]   SKIP (already synced): Linux-projects
+[2026-06-22 23:22:36] [INFO] Syncing: PPC
+[2026-06-22 23:22:36] [INFO]   SKIP (already synced): PPC
+[2026-06-22 23:22:36] [INFO] Syncing: static
+[2026-06-22 23:22:36] [INFO]   SKIP (already synced): static
+[2026-06-22 23:22:36] [INFO] Syncing: universal-scaffold
+[2026-06-22 23:22:36] [INFO]   SKIP (already synced): universal-scaffold
+[2026-06-22 23:22:36] [INFO] --- Processing D:\dev ---
+[2026-06-22 23:22:36] [INFO] Syncing: aaa
+[2026-06-22 23:22:37] [INFO]   Copied 38 files (0.49 MB)
+[2026-06-22 23:22:41] [SUCCESS]   Committed: aaa
+[2026-06-22 23:22:43] [INFO]   GitHub repo exists: aaa
+[2026-06-22 23:22:44] [INFO]   Gitee repo exists: aaa
+[2026-06-22 23:22:48] [ERROR]   GitHub push failed: aaa
+[2026-06-22 23:22:50] [ERROR]   Gitee push failed: aaa
+[2026-06-22 23:22:50] [SUCCESS]   Done: aaa
+[2026-06-22 23:22:50] [INFO] Syncing: ai-autodev
+[2026-06-22 23:30:14] [INFO]   Copied 51629 files (679.53 MB)
+[2026-06-22 23:53:20] [INFO] ========== SYNC STARTED (Direct Mode) ==========
+[2026-06-22 23:53:20] [INFO] --- D:\dev-projects ---
+[2026-06-22 23:53:20] [INFO] Syncing: AdminPanel
+[2026-06-22 23:57:56] [INFO] ========== SYNC FAST STARTED ==========
+[2026-06-22 23:57:56] [INFO] --- D:\dev-projects ---
+[2026-06-22 23:57:56] [INFO] >>> AdminPanel
+[2026-06-23 00:20:39] [INFO] ========== SYNC FAST STARTED ==========
+[2026-06-23 00:20:39] [INFO] --- D:\dev-projects ---
+[2026-06-23 00:20:39] [INFO] SKIP (done): AdminPanel
+[2026-06-23 00:20:39] [INFO] SKIP (done): aizijian
+[2026-06-23 00:20:39] [INFO] SKIP (done): Linux-projects
+[2026-06-23 00:20:39] [INFO] SKIP (done): PPC
+[2026-06-23 00:20:39] [INFO] SKIP (done): static
+[2026-06-23 00:20:39] [INFO] SKIP (done): universal-scaffold
+[2026-06-23 00:20:39] [INFO] --- D:\dev ---
+[2026-06-23 00:20:39] [INFO] SKIP (done): aaa
+[2026-06-23 00:20:39] [INFO] >>> ai-autodev
+[2026-06-23 00:24:27] [SUCCESS]   Committed: AdminPanel
+[2026-06-23 00:24:31] [SUCCESS]   GitHub repo created: AdminPanel
+[2026-06-23 00:24:31] [INFO]   Gitee repo exists: AdminPanel
+[2026-06-23 00:27:54] [ERROR]   GitHub push FAIL: AdminPanel
+[2026-06-23 00:27:55] [ERROR]   Gitee push FAIL: AdminPanel
+[2026-06-23 00:27:55] [SUCCESS]   Done: AdminPanel
+[2026-06-23 00:27:55] [INFO] SKIP (already done): aizijian
+[2026-06-23 00:27:55] [INFO] SKIP (already done): Linux-projects
+[2026-06-23 00:27:55] [INFO] SKIP (already done): PPC
+[2026-06-23 00:27:55] [INFO] SKIP (already done): static
+[2026-06-23 00:27:55] [INFO] SKIP (already done): universal-scaffold
+[2026-06-23 00:27:55] [INFO] --- D:\dev ---
+[2026-06-23 00:27:55] [INFO] SKIP (already done): aaa
+[2026-06-23 00:27:55] [INFO] Syncing: ai-autodev
+[2026-06-23 00:28:16] [SUCCESS]   Committed: ai-autodev
+[2026-06-23 00:28:17] [INFO]   GitHub repo exists: ai-autodev
+[2026-06-23 00:28:17] [INFO]   Gitee repo exists: ai-autodev
+[2026-06-23 00:28:53] [ERROR]   GitHub push FAIL: ai-autodev
+[2026-06-23 00:28:54] [ERROR]   Gitee push FAIL: ai-autodev
+[2026-06-23 00:28:54] [SUCCESS]   Done: ai-autodev
+[2026-06-23 00:28:54] [INFO] Syncing: ai_IDE
+[2026-06-23 00:29:07] [SUCCESS]   Committed: ai_IDE
+[2026-06-23 00:29:10] [SUCCESS]   GitHub repo created: ai_IDE
+[2026-06-23 00:29:10] [INFO]   Gitee repo exists: ai_IDE
+[2026-06-23 00:29:32] [ERROR]   GitHub push FAIL: ai_IDE
+[2026-06-23 00:29:33] [ERROR]   Gitee push FAIL: ai_IDE
+[2026-06-23 00:29:33] [SUCCESS]   Done: ai_IDE
+[2026-06-23 00:29:33] [INFO] Syncing: ai_power
+[2026-06-23 00:29:34] [SUCCESS]   Committed: ai_power
+[2026-06-23 00:29:37] [SUCCESS]   GitHub repo created: ai_power
+[2026-06-23 00:29:37] [INFO]   Gitee repo exists: ai_power
+[2026-06-23 00:29:59] [ERROR]   GitHub push FAIL: ai_power
+[2026-06-23 00:30:00] [ERROR]   Gitee push FAIL: ai_power
+[2026-06-23 00:30:00] [SUCCESS]   Done: ai_power
+[2026-06-23 00:30:00] [INFO] Syncing: autogen
+[2026-06-23 00:30:13] [SUCCESS]   Committed: autogen
+[2026-06-23 00:30:15] [SUCCESS]   GitHub repo created: autogen
+[2026-06-23 00:30:15] [INFO]   Gitee repo exists: autogen
+[2026-06-23 00:30:17] [ERROR]   Robocopy error: rc=9
+[2026-06-23 00:30:37] [ERROR]   GitHub push FAIL: autogen
+[2026-06-23 00:30:38] [ERROR]   Gitee push FAIL: autogen
+[2026-06-23 00:30:38] [SUCCESS]   Done: autogen
+[2026-06-23 00:30:38] [INFO] Syncing: bbb1
+[2026-06-23 00:30:41] [SUCCESS]   Committed: bbb1
+[2026-06-23 00:30:44] [SUCCESS]   GitHub repo created: bbb1
+[2026-06-23 00:30:44] [INFO]   Gitee repo exists: bbb1
+[2026-06-23 00:31:06] [ERROR]   GitHub push FAIL: bbb1
+[2026-06-23 00:31:06] [ERROR]   Gitee push FAIL: bbb1
+[2026-06-23 00:31:06] [SUCCESS]   Done: bbb1
+[2026-06-23 00:31:06] [INFO] Syncing: cloud
+[2026-06-23 00:31:08] [SUCCESS]   Committed: cloud
+[2026-06-23 00:31:10] [SUCCESS]   GitHub repo created: cloud
+[2026-06-23 00:31:10] [INFO]   Gitee repo exists: cloud
+[2026-06-23 00:31:32] [ERROR]   GitHub push FAIL: cloud
+[2026-06-23 00:31:33] [ERROR]   Gitee push FAIL: cloud
+[2026-06-23 00:31:33] [SUCCESS]   Done: cloud
+[2026-06-23 00:31:33] [INFO] Syncing: data_projects
+[2026-06-23 00:31:34] [SUCCESS]   Committed: data_projects
+[2026-06-23 00:31:37] [SUCCESS]   GitHub repo created: data_projects
+[2026-06-23 00:31:37] [INFO]   Gitee repo exists: data_projects
+[2026-06-23 00:31:58] [ERROR]   GitHub push FAIL: data_projects
+[2026-06-23 00:31:59] [ERROR]   Gitee push FAIL: data_projects
+[2026-06-23 00:31:59] [SUCCESS]   Done: data_projects
+[2026-06-23 00:31:59] [INFO] Syncing: edge-video-dev
+[2026-06-23 00:32:11] [SUCCESS]   Committed: edge-video-dev
+[2026-06-23 00:32:14] [SUCCESS]   GitHub repo created: edge-video-dev
+[2026-06-23 00:32:14] [INFO]   Gitee repo exists: edge-video-dev
+[2026-06-23 00:32:36] [ERROR]   GitHub push FAIL: edge-video-dev
+[2026-06-23 00:32:37] [ERROR]   Gitee push FAIL: edge-video-dev
+[2026-06-23 00:32:37] [SUCCESS]   Done: edge-video-dev
+[2026-06-23 00:32:37] [INFO] Syncing: edge-video_front-dev
+[2026-06-23 00:32:41] [SUCCESS]   Committed: edge-video_front-dev
+[2026-06-23 00:32:44] [SUCCESS]   GitHub repo created: edge-video_front-dev
+[2026-06-23 00:32:44] [INFO]   Gitee repo exists: edge-video_front-dev
+[2026-06-23 00:33:05] [ERROR]   GitHub push FAIL: edge-video_front-dev
+[2026-06-23 00:33:06] [ERROR]   Gitee push FAIL: edge-video_front-dev
+[2026-06-23 00:33:06] [SUCCESS]   Done: edge-video_front-dev
+[2026-06-23 00:33:06] [INFO] Syncing: edgevideo
+[2026-06-23 00:33:15] [SUCCESS]   Committed: edgevideo
+[2026-06-23 00:33:18] [SUCCESS]   GitHub repo created: edgevideo
+[2026-06-23 00:33:18] [INFO]   Gitee repo exists: edgevideo
+[2026-06-23 00:33:40] [ERROR]   GitHub push FAIL: edgevideo
+[2026-06-23 00:33:41] [ERROR]   Gitee push FAIL: edgevideo
+[2026-06-23 00:33:41] [SUCCESS]   Done: edgevideo
+[2026-06-23 00:33:41] [INFO] Syncing: edgeVideo-v0.1
+[2026-06-23 00:33:46] [SUCCESS]   Committed: edgeVideo-v0.1
+[2026-06-23 00:33:48] [SUCCESS]   GitHub repo created: edgeVideo-v0.1
+[2026-06-23 00:33:48] [INFO]   Gitee repo exists: edgeVideo-v0.1
+[2026-06-23 00:33:52] [SUCCESS]   GitHub push OK: edgeVideo-v0.1
+[2026-06-23 00:33:53] [ERROR]   Gitee push FAIL: edgeVideo-v0.1
+[2026-06-23 00:33:53] [SUCCESS]   Done: edgeVideo-v0.1
+[2026-06-23 00:33:53] [INFO] Syncing: edgeVideo-v0.10
+[2026-06-23 00:34:10] [SUCCESS]   Committed: edgeVideo-v0.10
+[2026-06-23 00:34:13] [SUCCESS]   GitHub repo created: edgeVideo-v0.10
+[2026-06-23 00:34:13] [INFO]   Gitee repo exists: edgeVideo-v0.10
+[2026-06-23 00:34:41] [SUCCESS]   GitHub push OK: edgeVideo-v0.10
+[2026-06-23 00:34:42] [ERROR]   Gitee push FAIL: edgeVideo-v0.10
+[2026-06-23 00:34:42] [SUCCESS]   Done: edgeVideo-v0.10
+[2026-06-23 00:34:42] [INFO] Syncing: edgeVideo-v0.2
+[2026-06-23 00:34:48] [SUCCESS]   Committed: edgeVideo-v0.2
+[2026-06-23 00:34:52] [SUCCESS]   GitHub repo created: edgeVideo-v0.2
+[2026-06-23 00:34:52] [INFO]   Gitee repo exists: edgeVideo-v0.2
+[2026-06-23 00:34:57] [SUCCESS]   GitHub push OK: edgeVideo-v0.2
+[2026-06-23 00:34:58] [ERROR]   Gitee push FAIL: edgeVideo-v0.2
+[2026-06-23 00:34:58] [SUCCESS]   Done: edgeVideo-v0.2
+[2026-06-23 00:34:58] [INFO] Syncing: edgeVideo-v0.3
+[2026-06-23 00:35:06] [SUCCESS]   Committed: edgeVideo-v0.3
+[2026-06-23 00:35:09] [SUCCESS]   GitHub repo created: edgeVideo-v0.3
+[2026-06-23 00:35:09] [INFO]   Gitee repo exists: edgeVideo-v0.3
+[2026-06-23 00:35:14] [SUCCESS]   GitHub push OK: edgeVideo-v0.3
+[2026-06-23 00:35:15] [ERROR]   Gitee push FAIL: edgeVideo-v0.3
+[2026-06-23 00:35:15] [SUCCESS]   Done: edgeVideo-v0.3
+[2026-06-23 00:35:15] [INFO] Syncing: edgeVideo-v0.4
+[2026-06-23 00:35:26] [SUCCESS]   Committed: edgeVideo-v0.4
+[2026-06-23 00:35:29] [SUCCESS]   GitHub repo created: edgeVideo-v0.4
+[2026-06-23 00:35:29] [INFO]   Gitee repo exists: edgeVideo-v0.4
+[2026-06-23 00:35:35] [SUCCESS]   GitHub push OK: edgeVideo-v0.4
+[2026-06-23 00:35:36] [ERROR]   Gitee push FAIL: edgeVideo-v0.4
+[2026-06-23 00:35:36] [SUCCESS]   Done: edgeVideo-v0.4
+[2026-06-23 00:35:36] [INFO] Syncing: edgeVideo-v0.5
+[2026-06-23 00:35:50] [SUCCESS]   Committed: edgeVideo-v0.5
+[2026-06-23 00:35:53] [SUCCESS]   GitHub repo created: edgeVideo-v0.5
+[2026-06-23 00:35:53] [INFO]   Gitee repo exists: edgeVideo-v0.5
+[2026-06-23 00:36:00] [SUCCESS]   GitHub push OK: edgeVideo-v0.5
+[2026-06-23 00:36:01] [ERROR]   Gitee push FAIL: edgeVideo-v0.5
+[2026-06-23 00:36:01] [SUCCESS]   Done: edgeVideo-v0.5
+[2026-06-23 00:36:01] [INFO] Syncing: edgeVideo-v0.6
+[2026-06-23 00:36:20] [SUCCESS]   Committed: edgeVideo-v0.6
+[2026-06-23 00:36:23] [SUCCESS]   GitHub repo created: edgeVideo-v0.6
+[2026-06-23 00:36:23] [INFO]   Gitee repo exists: edgeVideo-v0.6
+[2026-06-23 00:36:30] [SUCCESS]   GitHub push OK: edgeVideo-v0.6
+[2026-06-23 00:36:31] [ERROR]   Gitee push FAIL: edgeVideo-v0.6
+[2026-06-23 00:36:31] [SUCCESS]   Done: edgeVideo-v0.6
+[2026-06-23 00:36:31] [INFO] Syncing: edgeVideo-v0.7
+[2026-06-23 00:36:49] [SUCCESS]   Committed: edgeVideo-v0.7
+[2026-06-23 00:36:51] [SUCCESS]   GitHub repo created: edgeVideo-v0.7
+[2026-06-23 00:36:51] [INFO]   Gitee repo exists: edgeVideo-v0.7
+[2026-06-23 01:25:05] [INFO]   Copied 72662 files (1718.4 MB) [rc=1]
+[2026-06-23 01:38:58] [SUCCESS]   Committed
+[2026-06-23 01:39:01] [INFO]   GitHub exists
+[2026-06-23 01:39:01] [INFO]   Gitee exists
+[2026-06-23 01:40:25] [ERROR]   GitHub FAIL
+[2026-06-23 01:40:26] [ERROR]   Gitee FAIL
+[2026-06-23 01:40:26] [SUCCESS] <<< ai-autodev DONE
+[2026-06-23 01:40:26] [INFO] SKIP (done): ai_IDE
+[2026-06-23 01:40:26] [INFO] SKIP (done): ai_power
+[2026-06-23 01:40:26] [INFO] SKIP (done): autogen
+[2026-06-23 01:40:26] [INFO] SKIP (done): bbb1
+[2026-06-23 01:40:26] [INFO] SKIP (done): cloud
+[2026-06-23 01:40:26] [INFO] SKIP (done): data_projects
+[2026-06-23 01:40:26] [INFO] SKIP (done): edge-video-dev
+[2026-06-23 01:40:26] [INFO] SKIP (done): edge-video_front-dev
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgevideo
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgeVideo-v0.1
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgeVideo-v0.10
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgeVideo-v0.2
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgeVideo-v0.3
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgeVideo-v0.4
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgeVideo-v0.5
+[2026-06-23 01:40:26] [INFO] SKIP (done): edgeVideo-v0.6
+[2026-06-23 01:40:26] [INFO] >>> edgeVideo-v0.7
+[2026-06-23 01:40:35] [INFO]   Copied 582 files (19.3 MB) [rc=1]
+[2026-06-23 01:40:45] [SUCCESS]   Committed
+[2026-06-23 01:40:46] [INFO]   GitHub exists
+[2026-06-23 01:40:47] [INFO]   Gitee exists
+[2026-06-23 01:41:08] [ERROR]   GitHub FAIL
+[2026-06-23 01:41:10] [ERROR]   Gitee FAIL
+[2026-06-23 01:41:10] [SUCCESS] <<< edgeVideo-v0.7 DONE
+[2026-06-23 01:41:10] [INFO] >>> edgeVideo-v0.8
+[2026-06-23 01:41:19] [INFO]   Copied 621 files (19.5 MB) [rc=1]
+[2026-06-23 01:41:29] [SUCCESS]   Committed
+[2026-06-23 01:41:33] [SUCCESS]   GitHub created
+[2026-06-23 01:41:34] [INFO]   Gitee exists
+[2026-06-23 01:41:55] [ERROR]   GitHub FAIL
+[2026-06-23 01:41:57] [ERROR]   Gitee FAIL
+[2026-06-23 01:41:57] [SUCCESS] <<< edgeVideo-v0.8 DONE
+[2026-06-23 01:41:57] [INFO] >>> edgeVideo-v0.9
+[2026-06-23 01:42:09] [INFO]   Copied 645 files (20.1 MB) [rc=1]
+[2026-06-23 01:42:29] [SUCCESS]   Committed
+[2026-06-23 01:42:32] [SUCCESS]   GitHub created
+[2026-06-23 01:42:32] [INFO]   Gitee exists
+[2026-06-23 01:42:54] [ERROR]   GitHub FAIL
+[2026-06-23 01:42:56] [ERROR]   Gitee FAIL
+[2026-06-23 01:42:56] [SUCCESS] <<< edgeVideo-v0.9 DONE
+[2026-06-23 01:42:56] [INFO] >>> edgeVideo-v1.1
+[2026-06-23 01:43:11] [INFO]   Copied 695 files (83.2 MB) [rc=1]
+[2026-06-23 01:43:35] [SUCCESS]   Committed
+[2026-06-23 01:43:39] [SUCCESS]   GitHub created
+[2026-06-23 01:43:39] [INFO]   Gitee exists
+[2026-06-23 01:44:02] [ERROR]   GitHub FAIL
+[2026-06-23 01:44:04] [ERROR]   Gitee FAIL
+[2026-06-23 01:44:04] [SUCCESS] <<< edgeVideo-v1.1 DONE
+[2026-06-23 01:44:04] [INFO] >>> edgevideo_dev
+[2026-06-23 01:44:10] [INFO]   Copied 398 files (38.2 MB) [rc=1]
+[2026-06-23 01:44:22] [SUCCESS]   Committed
+[2026-06-23 01:44:24] [SUCCESS]   GitHub created
+[2026-06-23 01:44:25] [INFO]   Gitee exists
+[2026-06-23 01:44:46] [ERROR]   GitHub FAIL
+[2026-06-23 01:44:47] [ERROR]   Gitee FAIL
+[2026-06-23 01:44:47] [SUCCESS] <<< edgevideo_dev DONE
+[2026-06-23 01:44:48] [INFO] >>> edgeVideo_test
+[2026-06-23 01:44:48] [INFO]   Copied 9 files (0 MB) [rc=1]
+[2026-06-23 01:44:50] [SUCCESS]   Committed
+[2026-06-23 01:44:52] [SUCCESS]   GitHub created
+[2026-06-23 01:44:52] [INFO]   Gitee exists
+[2026-06-23 01:45:03] [SUCCESS]   GitHub OK
+[2026-06-23 01:45:04] [ERROR]   Gitee FAIL
+[2026-06-23 01:45:04] [SUCCESS] <<< edgeVideo_test DONE
+[2026-06-23 01:45:04] [INFO] >>> edgeVideo_v0.13
+[2026-06-23 01:45:12] [INFO]   Copied 671 files (81.8 MB) [rc=1]
+[2026-06-23 01:45:25] [SUCCESS]   Committed
+[2026-06-23 01:45:28] [SUCCESS]   GitHub created
+[2026-06-23 01:45:28] [INFO]   Gitee exists
+[2026-06-23 01:45:52] [SUCCESS]   GitHub OK
+[2026-06-23 01:45:54] [ERROR]   Gitee FAIL
+[2026-06-23 01:45:54] [SUCCESS] <<< edgeVideo_v0.13 DONE
+[2026-06-23 01:45:54] [INFO] >>> edgeVideo_v1.2
+[2026-06-23 01:51:27] [ERROR]   Robocopy error: rc=9
+[2026-06-23 01:54:22] [SUCCESS]   Committed
+[2026-06-23 01:54:26] [SUCCESS]   GitHub created
+[2026-06-23 01:54:26] [INFO]   Gitee exists
+[2026-06-23 01:54:27] [ERROR]   GitHub FAIL
+[2026-06-23 01:54:28] [ERROR]   Gitee FAIL
+[2026-06-23 01:54:28] [SUCCESS] <<< edgeVideo_v1.2 DONE
+[2026-06-23 01:54:28] [INFO] >>> edgeVideo_v2.1
+[2026-06-23 01:59:48] [INFO]   Copied 41787 files (2933.8 MB) [rc=1]
+[2026-06-23 02:02:47] [SUCCESS]   Committed
+[2026-06-23 02:02:50] [SUCCESS]   GitHub created
+[2026-06-23 02:02:50] [INFO]   Gitee exists
+[2026-06-23 02:02:51] [ERROR]   GitHub FAIL
+[2026-06-23 02:02:52] [ERROR]   Gitee FAIL
+[2026-06-23 02:02:52] [SUCCESS] <<< edgeVideo_v2.1 DONE
+[2026-06-23 02:02:52] [INFO] >>> egdeVideo_dev_1.1.2beta
+[2026-06-23 02:03:03] [INFO]   Copied 1168 files (81.3 MB) [rc=1]
+[2026-06-23 02:03:19] [SUCCESS]   Committed
+[2026-06-23 02:03:22] [SUCCESS]   GitHub created
+[2026-06-23 02:03:22] [INFO]   Gitee exists
+[2026-06-23 02:27:47] [SUCCESS]   Committed
+[2026-06-23 02:27:49] [INFO]   GitHub exists
+[2026-06-23 02:27:50] [INFO]   Gitee exists
+[2026-06-23 02:28:10] [ERROR]   GitHub FAIL
+[2026-06-23 02:28:11] [ERROR]   Gitee FAIL
+[2026-06-23 02:28:11] [SUCCESS] <<< AdminPanel DONE
+[2026-06-23 02:28:11] [INFO] SKIP (done): aizijian
+[2026-06-23 02:28:11] [INFO] SKIP (done): Linux-projects
+[2026-06-23 02:28:11] [INFO] SKIP (done): PPC
+[2026-06-23 02:28:11] [INFO] SKIP (done): static
+[2026-06-23 02:28:11] [INFO] SKIP (done): universal-scaffold
+[2026-06-23 02:28:11] [INFO] --- D:\dev ---
+[2026-06-23 02:28:11] [INFO] SKIP (done): aaa
+[2026-06-23 02:28:11] [INFO] SKIP (done): ai-autodev
+[2026-06-23 02:28:11] [INFO] SKIP (done): ai_IDE
+[2026-06-23 02:28:11] [INFO] SKIP (done): ai_power
+[2026-06-23 02:28:11] [INFO] SKIP (done): autogen
+[2026-06-23 02:28:11] [INFO] SKIP (done): bbb1
+[2026-06-23 02:28:11] [INFO] SKIP (done): cloud
+[2026-06-23 02:28:11] [INFO] SKIP (done): data_projects
+[2026-06-23 02:28:11] [INFO] SKIP (done): edge-video-dev
+[2026-06-23 02:28:11] [INFO] SKIP (done): edge-video_front-dev
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgevideo
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.1
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.10
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.2
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.3
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.4
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.5
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.6
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.7
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.8
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v0.9
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo-v1.1
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgevideo_dev
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo_test
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo_v0.13
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo_v1.2
+[2026-06-23 02:28:11] [INFO] SKIP (done): edgeVideo_v2.1
+[2026-06-23 02:28:11] [INFO] >>> egdeVideo_dev_1.1.2beta
+[2026-06-23 02:30:20] [INFO]   Copied 1168 files (81.3 MB) [rc=1]
+[2026-06-23 02:30:33] [SUCCESS]   Committed
+[2026-06-23 02:30:34] [INFO]   GitHub exists
+[2026-06-23 02:30:35] [INFO]   Gitee exists
+[2026-06-23 02:30:43] [ERROR]   GitHub FAIL
+[2026-06-23 02:30:48] [ERROR]   Gitee FAIL
+[2026-06-23 02:30:48] [SUCCESS] <<< egdeVideo_dev_1.1.2beta DONE
+[2026-06-23 02:30:48] [INFO] >>> ev
+[2026-06-23 02:30:56] [INFO]   Copied 311 files (17.9 MB) [rc=1]
+[2026-06-23 02:31:01] [SUCCESS]   Committed
+[2026-06-23 02:31:04] [SUCCESS]   GitHub created
+[2026-06-23 02:31:04] [INFO]   Gitee exists
+[2026-06-23 02:31:26] [SUCCESS]   GitHub OK
+[2026-06-23 02:31:27] [ERROR]   Gitee FAIL
+[2026-06-23 02:31:27] [SUCCESS] <<< ev DONE
+[2026-06-23 02:31:27] [INFO] >>> ev-0.1
+[2026-06-23 02:31:34] [INFO]   Copied 204 files (16.6 MB) [rc=1]
+[2026-06-23 02:31:38] [SUCCESS]   Committed
+[2026-06-23 02:31:41] [SUCCESS]   GitHub created
+[2026-06-23 02:31:41] [INFO]   Gitee exists
+[2026-06-23 02:32:02] [SUCCESS]   GitHub OK
+[2026-06-23 02:32:03] [ERROR]   Gitee FAIL
+[2026-06-23 02:32:03] [SUCCESS] <<< ev-0.1 DONE
+[2026-06-23 02:32:03] [INFO] >>> ev-0.2
+[2026-06-23 02:32:12] [INFO]   Copied 385 files (18.2 MB) [rc=1]
+[2026-06-23 02:32:20] [SUCCESS]   Committed
+[2026-06-23 02:32:23] [SUCCESS]   GitHub created
+[2026-06-23 02:32:23] [INFO]   Gitee exists
+[2026-06-23 02:32:44] [ERROR]   GitHub FAIL
+[2026-06-23 02:32:45] [ERROR]   Gitee FAIL
+[2026-06-23 02:32:45] [SUCCESS] <<< ev-0.2 DONE
+[2026-06-23 02:32:45] [INFO] >>> frontend_ICU
+[2026-06-23 02:32:46] [INFO]   Copied 152 files (1.7 MB) [rc=1]
+[2026-06-23 02:32:49] [SUCCESS]   Committed
+[2026-06-23 02:32:52] [SUCCESS]   GitHub created
+[2026-06-23 02:32:52] [INFO]   Gitee exists
+[2026-06-23 02:33:11] [SUCCESS]   GitHub OK
+[2026-06-23 02:33:12] [ERROR]   Gitee FAIL
+[2026-06-23 02:33:12] [SUCCESS] <<< frontend_ICU DONE
+[2026-06-23 02:33:12] [INFO] >>> gaea-gb28181-pro
+[2026-06-23 02:34:15] [INFO]   Copied 7353 files (356.2 MB) [rc=1]
+[2026-06-23 02:35:13] [SUCCESS]   Committed
+[2026-06-23 02:35:16] [SUCCESS]   GitHub created
+[2026-06-23 02:35:16] [INFO]   Gitee exists
+[2026-06-23 02:35:58] [SUCCESS]   GitHub OK
+[2026-06-23 02:35:59] [ERROR]   Gitee FAIL
+[2026-06-23 02:35:59] [SUCCESS] <<< gaea-gb28181-pro DONE
+[2026-06-23 02:35:59] [INFO] >>> gaea-gb28181-pro_v0.1
+[2026-06-23 02:36:44] [INFO]   Copied 6164 files (336 MB) [rc=1]
+[2026-06-23 02:37:28] [SUCCESS]   Committed
+[2026-06-23 02:37:30] [SUCCESS]   GitHub created
+[2026-06-23 02:37:31] [INFO]   Gitee exists
+[2026-06-23 02:38:08] [SUCCESS]   GitHub OK
+[2026-06-23 02:38:10] [ERROR]   Gitee FAIL
+[2026-06-23 02:38:10] [SUCCESS] <<< gaea-gb28181-pro_v0.1 DONE
+[2026-06-23 02:38:10] [INFO] >>> gaea-gb28181-pro_v0.2
+[2026-06-23 02:38:55] [INFO]   Copied 6250 files (336.9 MB) [rc=1]
+[2026-06-23 02:39:39] [SUCCESS]   Committed
+[2026-06-23 02:39:43] [SUCCESS]   GitHub created
+[2026-06-23 02:39:43] [INFO]   Gitee exists
+[2026-06-23 02:40:21] [SUCCESS]   GitHub OK
+[2026-06-23 02:40:23] [ERROR]   Gitee FAIL
+[2026-06-23 02:40:23] [SUCCESS] <<< gaea-gb28181-pro_v0.2 DONE
+[2026-06-23 02:40:23] [INFO] >>> gemma
+[2026-06-23 02:40:24] [INFO]   Copied 185 files (1.5 MB) [rc=1]
+[2026-06-23 02:40:27] [SUCCESS]   Committed
+[2026-06-23 02:40:28] [INFO]   GitHub exists
+[2026-06-23 02:40:28] [INFO]   Gitee exists
+[2026-06-23 02:40:32] [SUCCESS]   GitHub OK
+[2026-06-23 02:40:33] [ERROR]   Gitee FAIL
+[2026-06-23 02:40:33] [SUCCESS] <<< gemma DONE
+[2026-06-23 02:40:33] [INFO] >>> gemma-linux
+[2026-06-23 02:40:35] [INFO]   Copied 139 files (93.3 MB) [rc=1]
+[2026-06-23 02:40:41] [SUCCESS]   Committed
+[2026-06-23 02:40:44] [SUCCESS]   GitHub created
+[2026-06-23 02:40:44] [INFO]   Gitee exists
+[2026-06-23 02:41:04] [SUCCESS]   GitHub OK
+[2026-06-23 02:41:05] [ERROR]   Gitee FAIL
+[2026-06-23 02:41:05] [SUCCESS] <<< gemma-linux DONE
+[2026-06-23 02:41:05] [INFO] >>> gemma.cpp
+[2026-06-23 02:41:06] [INFO]   Copied 171 files (2.6 MB) [rc=1]
+[2026-06-23 02:41:08] [SUCCESS]   Committed
+[2026-06-23 02:41:09] [INFO]   GitHub exists
+[2026-06-23 02:41:09] [INFO]   Gitee exists
+[2026-06-23 02:41:14] [SUCCESS]   GitHub OK
+[2026-06-23 02:41:15] [ERROR]   Gitee FAIL
+[2026-06-23 02:41:15] [SUCCESS] <<< gemma.cpp DONE
+[2026-06-23 02:41:15] [INFO] >>> gemma_pytorch
+[2026-06-23 02:41:16] [INFO]   Copied 32 files (9.9 MB) [rc=1]
+[2026-06-23 02:41:18] [SUCCESS]   Committed
+[2026-06-23 02:41:20] [SUCCESS]   GitHub created
+[2026-06-23 02:41:21] [INFO]   Gitee exists
+[2026-06-23 02:41:26] [SUCCESS]   GitHub OK
+[2026-06-23 02:41:27] [ERROR]   Gitee FAIL
+[2026-06-23 02:41:27] [SUCCESS] <<< gemma_pytorch DONE
+[2026-06-23 02:41:27] [INFO] >>> git-platform
+[2026-06-23 02:41:31] [INFO]   Copied 559 files (3.7 MB) [rc=1]
+[2026-06-23 02:41:39] [SUCCESS]   Committed
+[2026-06-23 02:41:42] [SUCCESS]   GitHub created
+[2026-06-23 02:41:43] [INFO]   Gitee exists
+[2026-06-23 02:41:48] [SUCCESS]   GitHub OK
+[2026-06-23 02:41:49] [ERROR]   Gitee FAIL
+[2026-06-23 02:41:49] [SUCCESS] <<< git-platform DONE
+[2026-06-23 02:41:49] [INFO] >>> go-demo
+[2026-06-23 02:41:49] [INFO]   Copied 4 files (0 MB) [rc=1]
+[2026-06-23 02:41:53] [SUCCESS]   Committed
+[2026-06-23 02:41:55] [SUCCESS]   GitHub created
+[2026-06-23 02:41:56] [INFO]   Gitee exists
+[2026-06-23 02:41:59] [SUCCESS]   GitHub OK
+[2026-06-23 02:41:59] [ERROR]   Gitee FAIL
+[2026-06-23 02:41:59] [SUCCESS] <<< go-demo DONE
+[2026-06-23 02:41:59] [INFO] >>> go-projects
+[2026-06-23 02:42:00] [INFO]   Copied 2 files (0 MB) [rc=1]
+[2026-06-23 02:42:01] [SUCCESS]   Committed
+[2026-06-23 02:42:04] [SUCCESS]   GitHub created
+[2026-06-23 02:42:04] [INFO]   Gitee exists
+[2026-06-23 02:42:07] [SUCCESS]   GitHub OK
+[2026-06-23 02:42:08] [ERROR]   Gitee FAIL
+[2026-06-23 02:42:08] [SUCCESS] <<< go-projects DONE
+[2026-06-23 02:42:08] [INFO] >>> go2rtc
+[2026-06-23 02:42:12] [INFO]   Copied 540 files (2.5 MB) [rc=1]
+[2026-06-23 02:42:20] [SUCCESS]   Committed
+[2026-06-23 02:42:23] [SUCCESS]   GitHub created
+[2026-06-23 02:42:23] [INFO]   Gitee exists
+[2026-06-23 02:42:29] [SUCCESS]   GitHub OK
+[2026-06-23 02:42:30] [ERROR]   Gitee FAIL
+[2026-06-23 02:42:30] [SUCCESS] <<< go2rtc DONE
+[2026-06-23 02:42:30] [INFO] >>> golangProjects
+[2026-06-23 03:50:20] [INFO]   Copied 415258 files (8336.6 MB) [rc=1]
+[2026-06-23 04:04:17] [SUCCESS]   Committed
+[2026-06-23 04:04:20] [SUCCESS]   GitHub created
+[2026-06-23 04:04:20] [INFO]   Gitee exists
+[2026-06-23 04:04:21] [ERROR]   GitHub FAIL
+[2026-06-23 04:04:22] [ERROR]   Gitee FAIL
+[2026-06-23 04:04:22] [SUCCESS] <<< golangProjects DONE
+[2026-06-23 04:04:22] [INFO] >>> happy-world-game-platform
+[2026-06-23 04:06:15] [INFO]   Copied 14001 files (107.4 MB) [rc=1]
+[2026-06-23 04:24:05] [SUCCESS]   Committed
+[2026-06-23 04:24:08] [SUCCESS]   GitHub created
+[2026-06-23 04:24:08] [INFO]   Gitee exists
+[2026-06-23 04:24:19] [SUCCESS]   GitHub OK
+[2026-06-23 04:24:21] [ERROR]   Gitee FAIL
+[2026-06-23 04:24:21] [SUCCESS] <<< happy-world-game-platform DONE
+[2026-06-23 04:24:21] [INFO] >>> intelligent_AI_Development_tools
+[2026-06-23 04:27:07] [INFO]   Copied 19370 files (242.8 MB) [rc=1]
+[2026-06-23 04:27:18] [SUCCESS]   Committed
+[2026-06-23 04:27:21] [SUCCESS]   GitHub created
+[2026-06-23 04:27:22] [INFO]   Gitee exists
+[2026-06-23 04:28:40] [ERROR]   GitHub FAIL
+[2026-06-23 04:28:41] [ERROR]   Gitee FAIL
+[2026-06-23 04:28:41] [SUCCESS] <<< intelligent_AI_Development_tools DONE
+[2026-06-23 04:28:41] [INFO] >>> iot-wsn-all
+[2026-06-23 04:28:50] [INFO]   Copied 805 files (5.8 MB) [rc=1]
+[2026-06-23 04:28:59] [SUCCESS]   Committed
+[2026-06-23 04:29:02] [SUCCESS]   GitHub created
+[2026-06-23 04:29:02] [INFO]   Gitee exists
+[2026-06-23 04:29:24] [ERROR]   GitHub FAIL
+[2026-06-23 04:29:25] [ERROR]   Gitee FAIL
+[2026-06-23 04:29:25] [SUCCESS] <<< iot-wsn-all DONE
+[2026-06-23 04:29:25] [INFO] >>> langchainProjects
+[2026-06-23 04:29:25] [INFO]   Copied 2 files (0 MB) [rc=1]
+[2026-06-23 04:29:27] [SUCCESS]   Committed
+[2026-06-23 04:29:30] [SUCCESS]   GitHub created
+[2026-06-23 04:29:30] [INFO]   Gitee exists
+[2026-06-23 04:29:52] [ERROR]   GitHub FAIL
+[2026-06-23 04:29:53] [ERROR]   Gitee FAIL
+[2026-06-23 04:29:53] [SUCCESS] <<< langchainProjects DONE
+[2026-06-23 04:29:53] [INFO] >>> manufacturing-base
+[2026-06-23 04:29:58] [INFO]   Copied 552 files (5 MB) [rc=1]
+[2026-06-23 04:30:05] [SUCCESS]   Committed
+[2026-06-23 04:30:08] [SUCCESS]   GitHub created
+[2026-06-23 04:30:08] [INFO]   Gitee exists
+[2026-06-23 04:30:30] [ERROR]   GitHub FAIL
+[2026-06-23 04:30:31] [ERROR]   Gitee FAIL
+[2026-06-23 04:30:31] [SUCCESS] <<< manufacturing-base DONE
+[2026-06-23 04:30:31] [INFO] >>> money-maker
+[2026-06-23 04:30:32] [INFO]   Copied 52 files (0.2 MB) [rc=1]
+[2026-06-23 04:30:35] [SUCCESS]   Committed
+[2026-06-23 04:30:38] [SUCCESS]   GitHub created
+[2026-06-23 04:30:38] [INFO]   Gitee exists
+[2026-06-23 04:31:00] [ERROR]   GitHub FAIL
+[2026-06-23 04:31:00] [ERROR]   Gitee FAIL
+[2026-06-23 04:31:00] [SUCCESS] <<< money-maker DONE
+[2026-06-23 04:31:00] [INFO] >>> mvp_tools
+[2026-06-23 04:31:01] [INFO]   Copied 18 files (0.1 MB) [rc=1]
+[2026-06-23 04:31:03] [SUCCESS]   Committed
+[2026-06-23 04:31:06] [SUCCESS]   GitHub created
+[2026-06-23 04:31:06] [INFO]   Gitee exists
+[2026-06-23 04:31:27] [ERROR]   GitHub FAIL
+[2026-06-23 04:31:28] [ERROR]   Gitee FAIL
+[2026-06-23 04:31:28] [SUCCESS] <<< mvp_tools DONE
+[2026-06-23 04:31:28] [INFO] >>> openclaw
+[2026-06-23 04:32:32] [INFO]   Copied 8307 files (78.3 MB) [rc=1]
+[2026-06-23 04:43:12] [SUCCESS]   Committed
+[2026-06-23 04:43:15] [SUCCESS]   GitHub created
+[2026-06-23 04:43:16] [INFO]   Gitee exists
+[2026-06-23 04:43:30] [SUCCESS]   GitHub OK
+[2026-06-23 04:43:31] [ERROR]   Gitee FAIL
+[2026-06-23 04:43:31] [SUCCESS] <<< openclaw DONE
+[2026-06-23 04:43:32] [INFO] >>> power_ai
+[2026-06-23 04:44:34] [INFO]   Copied 1861 files (15.9 MB) [rc=1]
+[2026-06-23 04:45:08] [SUCCESS]   Committed
+[2026-06-23 04:45:15] [SUCCESS]   GitHub created
+[2026-06-23 04:45:16] [INFO]   Gitee exists
+[2026-06-23 04:45:23] [SUCCESS]   GitHub OK
+[2026-06-23 04:45:24] [ERROR]   Gitee FAIL
+[2026-06-23 04:45:25] [SUCCESS] <<< power_ai DONE
+[2026-06-23 04:45:25] [INFO] >>> power_ai-rearch
+[2026-06-23 04:46:01] [INFO]   Copied 1808 files (15.2 MB) [rc=1]
+[2026-06-23 04:46:12] [SUCCESS]   Committed
+[2026-06-23 04:46:14] [SUCCESS]   GitHub created
+[2026-06-23 04:46:14] [INFO]   Gitee exists
+[2026-06-23 04:46:22] [SUCCESS]   GitHub OK
+[2026-06-23 04:46:23] [ERROR]   Gitee FAIL
+[2026-06-23 04:46:23] [SUCCESS] <<< power_ai-rearch DONE
+[2026-06-23 04:46:23] [INFO] >>> power_ai_migration
+[2026-06-23 04:46:46] [INFO]   Copied 1314 files (10.4 MB) [rc=1]
+[2026-06-23 04:46:55] [SUCCESS]   Committed
+[2026-06-23 04:46:58] [SUCCESS]   GitHub created
+[2026-06-23 04:46:58] [INFO]   Gitee exists
+[2026-06-23 04:47:04] [SUCCESS]   GitHub OK
+[2026-06-23 04:47:05] [ERROR]   Gitee FAIL
+[2026-06-23 04:47:05] [SUCCESS] <<< power_ai_migration DONE
+[2026-06-23 04:47:05] [INFO] >>> RealWorld
+[2026-06-23 04:47:06] [INFO]   Copied 118 files (0.5 MB) [rc=1]
+[2026-06-23 04:47:09] [SUCCESS]   Committed
+[2026-06-23 04:47:11] [SUCCESS]   GitHub created
+[2026-06-23 04:47:11] [INFO]   Gitee exists
+[2026-06-23 04:47:15] [SUCCESS]   GitHub OK
+[2026-06-23 04:47:16] [ERROR]   Gitee FAIL
+[2026-06-23 04:47:16] [SUCCESS] <<< RealWorld DONE
+[2026-06-23 04:47:16] [INFO] >>> SDK
+[2026-06-23 04:47:49] [INFO]   Copied 4459 files (266.1 MB) [rc=1]
+[2026-06-23 04:48:40] [SUCCESS]   Committed
+[2026-06-23 04:48:43] [SUCCESS]   GitHub created
+[2026-06-23 04:48:43] [INFO]   Gitee exists
+[2026-06-23 04:49:12] [SUCCESS]   GitHub OK
+[2026-06-23 04:49:13] [ERROR]   Gitee FAIL
+[2026-06-23 04:49:13] [SUCCESS] <<< SDK DONE
+[2026-06-23 04:49:13] [INFO] >>> test-project
+[2026-06-23 04:49:13] [INFO]   Copied 17 files (0.1 MB) [rc=1]
+[2026-06-23 04:49:15] [SUCCESS]   Committed
+[2026-06-23 04:49:18] [SUCCESS]   GitHub created
+[2026-06-23 04:49:18] [INFO]   Gitee exists
+[2026-06-23 04:49:21] [SUCCESS]   GitHub OK
+[2026-06-23 04:49:22] [ERROR]   Gitee FAIL
+[2026-06-23 04:49:22] [SUCCESS] <<< test-project DONE
+[2026-06-23 04:49:22] [INFO] >>> ui
+[2026-06-23 04:49:22] [INFO]   Copied 2 files (0 MB) [rc=1]
+[2026-06-23 04:49:24] [SUCCESS]   Committed
+[2026-06-23 04:49:26] [SUCCESS]   GitHub created
+[2026-06-23 04:49:26] [INFO]   Gitee exists
+[2026-06-23 04:49:29] [SUCCESS]   GitHub OK
+[2026-06-23 04:49:30] [ERROR]   Gitee FAIL
+[2026-06-23 04:49:30] [SUCCESS] <<< ui DONE
+[2026-06-23 04:49:30] [INFO] >>> UI-edgeVideo
+[2026-06-23 04:49:31] [INFO]   Copied 86 files (21.6 MB) [rc=1]
+[2026-06-23 04:49:34] [SUCCESS]   Committed
+[2026-06-23 04:49:36] [SUCCESS]   GitHub created
+[2026-06-23 04:49:37] [INFO]   Gitee exists
+[2026-06-23 04:49:44] [SUCCESS]   GitHub OK
+[2026-06-23 04:49:45] [ERROR]   Gitee FAIL
+[2026-06-23 04:49:45] [SUCCESS] <<< UI-edgeVideo DONE
+[2026-06-23 04:49:45] [INFO] >>> video-sdk-allinone
+[2026-06-23 04:49:53] [INFO]   Copied 556 files (2.8 MB) [rc=1]
+[2026-06-23 04:49:59] [SUCCESS]   Committed
+[2026-06-23 04:50:00] [INFO]   GitHub exists
+[2026-06-23 04:50:00] [INFO]   Gitee exists
+[2026-06-23 04:50:05] [SUCCESS]   GitHub OK
+[2026-06-23 04:50:07] [ERROR]   Gitee FAIL
+[2026-06-23 04:50:07] [SUCCESS] <<< video-sdk-allinone DONE
+[2026-06-23 04:50:07] [INFO] >>> videoai
+[2026-06-23 04:50:12] [INFO]   Copied 533 files (3.9 MB) [rc=1]
+[2026-06-23 04:50:18] [SUCCESS]   Committed
+[2026-06-23 04:50:21] [SUCCESS]   GitHub created
+[2026-06-23 04:50:21] [INFO]   Gitee exists
+[2026-06-23 04:50:27] [SUCCESS]   GitHub OK
+[2026-06-23 04:50:28] [ERROR]   Gitee FAIL
+[2026-06-23 04:50:28] [SUCCESS] <<< videoai DONE
+[2026-06-23 04:50:28] [INFO] >>> worldview-demo
+[2026-06-23 04:52:21] [SUCCESS]   GitHub OK
+[2026-06-23 04:52:25] [ERROR]   Gitee FAIL
+[2026-06-23 04:52:25] [SUCCESS] <<< egdeVideo_dev_1.1.2beta DONE
+[2026-06-23 04:52:25] [INFO] SKIP (done): ev
+[2026-06-23 04:52:25] [INFO] SKIP (done): ev-0.1
+[2026-06-23 04:52:25] [INFO] SKIP (done): ev-0.2
+[2026-06-23 04:52:25] [INFO] SKIP (done): frontend_ICU
+[2026-06-23 04:52:25] [INFO] SKIP (done): gaea-gb28181-pro
+[2026-06-23 04:52:25] [INFO] SKIP (done): gaea-gb28181-pro_v0.1
+[2026-06-23 04:52:25] [INFO] SKIP (done): gaea-gb28181-pro_v0.2
+[2026-06-23 04:52:25] [INFO] SKIP (done): gemma
+[2026-06-23 04:52:25] [INFO] SKIP (done): gemma-linux
+[2026-06-23 04:52:25] [INFO] SKIP (done): gemma.cpp
+[2026-06-23 04:52:25] [INFO] SKIP (done): gemma_pytorch
+[2026-06-23 04:52:25] [INFO] SKIP (done): git-platform
+[2026-06-23 04:52:25] [INFO] SKIP (done): go-demo
+[2026-06-23 04:52:25] [INFO] SKIP (done): go-projects
+[2026-06-23 04:52:25] [INFO] SKIP (done): go2rtc
+[2026-06-23 04:52:25] [INFO] SKIP (done): golangProjects
+[2026-06-23 04:52:25] [INFO] SKIP (done): happy-world-game-platform
+[2026-06-23 04:52:25] [INFO] SKIP (done): intelligent_AI_Development_tools
+[2026-06-23 04:52:25] [INFO] SKIP (done): iot-wsn-all
+[2026-06-23 04:52:25] [INFO] SKIP (done): langchainProjects
+[2026-06-23 04:52:25] [INFO] SKIP (done): manufacturing-base
+[2026-06-23 04:52:25] [INFO] SKIP (done): money-maker
+[2026-06-23 04:52:25] [INFO] SKIP (done): mvp_tools
+[2026-06-23 04:52:25] [INFO] SKIP (done): openclaw
+[2026-06-23 04:52:25] [INFO] SKIP (done): power_ai
+[2026-06-23 04:52:25] [INFO] SKIP (done): power_ai-rearch
+[2026-06-23 04:52:25] [INFO] SKIP (done): power_ai_migration
+[2026-06-23 04:52:25] [INFO] SKIP (done): RealWorld
+[2026-06-23 04:52:25] [INFO] SKIP (done): SDK
+[2026-06-23 04:52:25] [INFO] SKIP (done): test-project
+[2026-06-23 04:52:25] [INFO] SKIP (done): ui
+[2026-06-23 04:52:25] [INFO] SKIP (done): UI-edgeVideo
+[2026-06-23 04:52:25] [INFO] SKIP (done): video-sdk-allinone
+[2026-06-23 04:52:25] [INFO] SKIP (done): videoai
+[2026-06-23 04:52:25] [INFO] >>> worldview-demo
+[2026-06-23 04:55:30] [ERROR]   GitHub push FAIL: edgeVideo-v0.7
+[2026-06-23 04:55:32] [ERROR]   Gitee push FAIL: edgeVideo-v0.7
+[2026-06-23 04:55:32] [SUCCESS]   Done: edgeVideo-v0.7
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgeVideo-v0.8
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgeVideo-v0.9
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgeVideo-v1.1
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgevideo_dev
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgeVideo_test
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgeVideo_v0.13
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgeVideo_v1.2
+[2026-06-23 04:55:32] [INFO] SKIP (already done): edgeVideo_v2.1
+[2026-06-23 04:55:32] [INFO] SKIP (already done): egdeVideo_dev_1.1.2beta
+[2026-06-23 04:55:32] [INFO] SKIP (already done): ev
+[2026-06-23 04:55:32] [INFO] SKIP (already done): ev-0.1
+[2026-06-23 04:55:32] [INFO] SKIP (already done): ev-0.2
+[2026-06-23 04:55:32] [INFO] SKIP (already done): frontend_ICU
+[2026-06-23 04:55:32] [INFO] SKIP (already done): gaea-gb28181-pro
+[2026-06-23 04:55:32] [INFO] SKIP (already done): gaea-gb28181-pro_v0.1
+[2026-06-23 04:55:32] [INFO] SKIP (already done): gaea-gb28181-pro_v0.2
+[2026-06-23 04:55:32] [INFO] SKIP (already done): gemma
+[2026-06-23 04:55:32] [INFO] SKIP (already done): gemma-linux
+[2026-06-23 04:55:32] [INFO] SKIP (already done): gemma.cpp
+[2026-06-23 04:55:32] [INFO] SKIP (already done): gemma_pytorch
+[2026-06-23 04:55:32] [INFO] SKIP (already done): git-platform
+[2026-06-23 04:55:32] [INFO] SKIP (already done): go-demo
+[2026-06-23 04:55:32] [INFO] SKIP (already done): go-projects
+[2026-06-23 04:55:32] [INFO] SKIP (already done): go2rtc
+[2026-06-23 04:55:32] [INFO] SKIP (already done): golangProjects
+[2026-06-23 04:55:32] [INFO] SKIP (already done): happy-world-game-platform
+[2026-06-23 04:55:32] [INFO] SKIP (already done): intelligent_AI_Development_tools
+[2026-06-23 04:55:32] [INFO] SKIP (already done): iot-wsn-all
+[2026-06-23 04:55:32] [INFO] SKIP (already done): langchainProjects
+[2026-06-23 04:55:32] [INFO] SKIP (already done): manufacturing-base
+[2026-06-23 04:55:32] [INFO] SKIP (already done): money-maker
+[2026-06-23 04:55:32] [INFO] SKIP (already done): mvp_tools
+[2026-06-23 04:55:32] [INFO] SKIP (already done): openclaw
+[2026-06-23 04:55:32] [INFO] SKIP (already done): power_ai
+[2026-06-23 04:55:32] [INFO] SKIP (already done): power_ai-rearch
+[2026-06-23 04:55:32] [INFO] SKIP (already done): power_ai_migration
+[2026-06-23 04:55:32] [INFO] SKIP (already done): RealWorld
+[2026-06-23 04:55:32] [INFO] SKIP (already done): SDK
+[2026-06-23 04:55:32] [INFO] SKIP (already done): test-project
+[2026-06-23 04:55:32] [INFO] SKIP (already done): ui
+[2026-06-23 04:55:32] [INFO] SKIP (already done): UI-edgeVideo
+[2026-06-23 04:55:32] [INFO] SKIP (already done): video-sdk-allinone
+[2026-06-23 04:55:32] [INFO] SKIP (already done): videoai
+[2026-06-23 04:55:33] [INFO] Syncing: worldview-demo
+[2026-06-23 04:56:35] [INFO]   Copied 51140 files (1076 MB) [rc=1]
+[2026-06-23 04:56:41] [SUCCESS]   Committed
+[2026-06-23 04:56:44] [SUCCESS]   GitHub created
+[2026-06-23 04:56:44] [INFO]   Gitee exists
+[2026-06-23 04:56:45] [ERROR]   GitHub FAIL
+[2026-06-23 04:56:46] [ERROR]   Gitee FAIL
+[2026-06-23 04:56:46] [SUCCESS] <<< worldview-demo DONE
+[2026-06-23 04:56:46] [INFO] >>> worldview-demo2
+[2026-06-23 04:57:47] [INFO]   Copied 2151 files (116 MB) [rc=1]
+[2026-06-23 04:58:08] [SUCCESS]   Committed
+[2026-06-23 04:58:10] [SUCCESS]   GitHub created
+[2026-06-23 04:58:11] [INFO]   Gitee exists
+[2026-06-23 04:59:44] [ERROR]   GitHub FAIL
+[2026-06-23 04:59:47] [ERROR]   Gitee FAIL
+[2026-06-23 04:59:47] [SUCCESS] <<< worldview-demo2 DONE
+[2026-06-23 04:59:47] [INFO] >>> 临时文稿
+[2026-06-23 04:59:47] [INFO]   Copied 12 files (0 MB) [rc=1]
+[2026-06-23 04:59:52] [SUCCESS]   Committed
+[2026-06-23 04:59:55] [SUCCESS]   GitHub created
+[2026-06-23 04:59:55] [INFO]   Gitee exists
+[2026-06-23 05:00:17] [ERROR]   GitHub FAIL
+[2026-06-23 05:00:19] [ERROR]   Gitee FAIL
+[2026-06-23 05:00:19] [SUCCESS] <<< 临时文稿 DONE
+[2026-06-23 05:00:19] [INFO] >>> 开发优化提示词
+[2026-06-23 05:00:19] [INFO]   Copied 4 files (0 MB) [rc=1]
+[2026-06-23 05:00:22] [SUCCESS]   Committed
+[2026-06-23 05:00:23] [INFO]   GitHub exists
+[2026-06-23 05:00:23] [INFO]   Gitee exists
+[2026-06-23 05:00:45] [ERROR]   GitHub FAIL
+[2026-06-23 05:00:46] [ERROR]   Gitee FAIL
+[2026-06-23 05:00:46] [SUCCESS] <<< 开发优化提示词 DONE
+[2026-06-23 05:00:46] [INFO] >>> 新建文件夹
+[2026-06-23 05:00:46] [INFO]   Copied 2 files (0 MB) [rc=1]
+[2026-06-23 05:00:48] [SUCCESS]   Committed
+[2026-06-23 05:00:49] [INFO]   GitHub exists
+[2026-06-23 05:00:50] [INFO]   Gitee exists
+[2026-06-23 05:01:12] [ERROR]   GitHub FAIL
+[2026-06-23 05:01:14] [ERROR]   Gitee FAIL
+[2026-06-23 05:01:14] [SUCCESS] <<< 新建文件夹 DONE
+[2026-06-23 05:01:14] [INFO] ========== SYNC COMPLETE ==========
+[2026-06-23 05:04:42] [SUCCESS]   Committed: worldview-demo
+[2026-06-23 05:04:43] [INFO]   GitHub repo exists: worldview-demo
+[2026-06-23 05:04:43] [INFO]   Gitee repo exists: worldview-demo
+[2026-06-23 05:43:17] [INFO]   Copied 54728 files (1085.1 MB) [rc=1]
+[2026-06-23 06:51:35] [SUCCESS]   Committed
+[2026-06-23 06:51:37] [INFO]   GitHub exists
+[2026-06-23 06:51:37] [INFO]   Gitee exists
+[2026-06-23 06:54:11] [SUCCESS]   GitHub OK
+[2026-06-23 06:54:12] [ERROR]   Gitee FAIL
+[2026-06-23 06:54:12] [SUCCESS] <<< worldview-demo DONE
+[2026-06-23 06:54:12] [INFO] SKIP (done): worldview-demo2
+[2026-06-23 06:54:12] [INFO] SKIP (done): 临时文稿
+[2026-06-23 06:54:12] [INFO] SKIP (done): 开发优化提示词
+[2026-06-23 06:54:12] [INFO] SKIP (done): 新建文件夹
+[2026-06-23 06:54:12] [INFO] ========== SYNC COMPLETE ==========

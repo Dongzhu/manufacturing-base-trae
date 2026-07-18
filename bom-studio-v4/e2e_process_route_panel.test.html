@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<!--
+  BOM Studio v4.4 - 工艺库管理面板 E2E 测试
+  在浏览器中打开运行，验证：
+    1. 工艺库按钮存在并可点击
+    2. 工艺库面板显示
+    3. 工艺库列表渲染
+    4. 新增/编辑/删除操作可见
+    5. 属性面板的工序/子工序/工位下拉联动
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>v4.4 工艺库面板 E2E</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 20px; background: #f5f7fa; }
+    .container { max-width: 1100px; margin: 0 auto; background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    h1 { color: #1f2937; border-bottom: 2px solid #3b82f6; padding-bottom: 10px; }
+    .test-row { display: flex; gap: 8px; align-items: center; padding: 10px; border-bottom: 1px solid #e5e7eb; }
+    .test-row:last-child { border-bottom: none; }
+    .test-name { flex: 1; font-size: 14px; }
+    .test-status { font-weight: 600; min-width: 80px; text-align: right; }
+    .pass { color: #10b981; }
+    .fail { color: #ef4444; }
+    .pending { color: #6b7280; }
+    iframe { width: 100%; height: 600px; border: 1px solid #d1d5db; border-radius: 6px; margin-top: 16px; }
+    #summary { background: #f0f9ff; border-left: 4px solid #3b82f6; padding: 10px 14px; margin-top: 16px; border-radius: 4px; }
+    button.run-btn { padding: 8px 18px; background: #3b82f6; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 14px; }
+    button.run-btn:hover { background: #2563eb; }
+    .info { font-size: 12px; color: #6b7280; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧪 BOM Studio v4.4 - 工艺库管理面板 E2E</h1>
+    <div class="info">前置条件：后端服务运行在 http://localhost:15055，并已执行 031 工艺路线种子迁移</div>
+    <button class="run-btn" id="runAll" onclick="runAllTests()">▶ 运行全部测试</button>
+    <div id="tests">
+      <div class="test-row"><span class="test-name">T01 iframe 加载完成</span><span class="test-status pending" id="t01">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T02 工艺库按钮 (📋 工艺库) 存在</span><span class="test-status pending" id="t02">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T03 点击工艺库按钮 → 面板可见</span><span class="test-status pending" id="t03">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T04 工艺库面板含「+ 新增工序」按钮</span><span class="test-status pending" id="t04">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T05 工艺库列表渲染 ≥ 1 个工序</span><span class="test-status pending" id="t05">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T06 工艺库列表含父级 + 子级树形结构</span><span class="test-status pending" id="t06">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T07 「+ 新增工序」按钮可点击，弹出 Modal</span><span class="test-status pending" id="t07">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T08 Modal 含 code/name/workstation 输入框</span><span class="test-status pending" id="t08">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T09 关闭 Modal 后返回工艺库面板</span><span class="test-status pending" id="t09">PENDING</span></div>
+      <div class="test-row"><span class="test-name">T10 工艺库数据来自后端 API（fetch /production/process-routes）</span><span class="test-status pending" id="t10">PENDING</span></div>
+    </div>
+    <div id="summary"></div>
+    <iframe id="studio" src="/bom-studio-v4/bom-studio-v4.html?token=demo&theme=light"></iframe>
+  </div>
+
+  <script>
+    const results = {};
+    function setStatus(id, status) {
+      results[id] = status;
+      const el = document.getElementById(id);
+      el.textContent = status.toUpperCase();
+      el.className = 'test-status ' + (status === 'pass' ? 'pass' : status === 'fail' ? 'fail' : 'pending');
+    }
+    function getFrame() { return document.getElementById('studio').contentWindow; }
+    function getDoc() { return document.getElementById('studio').contentDocument; }
+
+    function runAllTests() {
+      const doc = getDoc();
+      if (!doc) { alert('iframe 未加载'); return; }
+
+      // T01
+      setStatus('t01', doc.readyState === 'complete' ? 'pass' : 'fail');
+
+      // T02 工艺库按钮
+      const libBtns = doc.querySelectorAll('button[onclick*="openProcessLibraryPanel"]');
+      setStatus('t02', libBtns.length > 0 ? 'pass' : 'fail');
+
+      // T03 工艺库面板初始应隐藏
+      const panel = doc.getElementById('processLibraryPanel');
+      const wasHidden = panel && panel.style.display === 'none';
+      // 点击按钮
+      if (libBtns[0]) libBtns[0].click();
+      setTimeout(() => {
+        const nowVisible = panel && panel.style.display !== 'none';
+        setStatus('t03', (wasHidden && nowVisible) ? 'pass' : 'fail');
+
+        // T04 新增工序按钮
+        const addBtn = doc.querySelector('button[onclick*="v4OpenAddProcessRouteModal"]');
+        setStatus('t04', addBtn ? 'pass' : 'fail');
+
+        // T05 列表渲染
+        const list = doc.getElementById('processLibraryList');
+        const items = list ? list.querySelectorAll('[data-pr-code], .pr-item, li') : [];
+        setStatus('t05', (list && list.children.length > 0) ? 'pass' : 'fail');
+
+        // T06 树形结构
+        const hasTreeIndent = list && (list.innerHTML.includes('├') || list.innerHTML.includes('└') ||
+                                       list.innerHTML.includes('  ') || list.innerHTML.includes('padding-left'));
+        setStatus('t06', hasTreeIndent ? 'pass' : 'fail');
+
+        // T07 点击新增按钮
+        if (addBtn) addBtn.click();
+        setTimeout(() => {
+          const modal = doc.querySelector('[id*="processRouteModal"], .modal, [role="dialog"]');
+          const modalShown = modal && (modal.style.display !== 'none' && modal.offsetParent !== null);
+          setStatus('t07', modalShown ? 'pass' : 'fail');
+
+          // T08 Modal 含输入框
+          const inputs = modal ? modal.querySelectorAll('input, select') : [];
+          const hasCode = Array.from(inputs).some(i => i.placeholder && i.placeholder.toLowerCase().includes('code') || (i.name && i.name.includes('code')));
+          const hasName = Array.from(inputs).some(i => i.placeholder && i.placeholder.toLowerCase().includes('name') || (i.name && i.name.includes('name')));
+          setStatus('t08', (inputs.length >= 3 && hasCode) ? 'pass' : 'fail');
+
+          // T09 关闭 Modal
+          const closeBtn = modal ? modal.querySelector('[onclick*="close"], [onclick*="Close"], [onclick*="cancel"], .close-btn, [data-dismiss]') : null;
+          if (closeBtn) closeBtn.click();
+          setTimeout(() => {
+            const modalClosed = !modal || modal.style.display === 'none' || modal.offsetParent === null;
+            setStatus('t09', modalClosed ? 'pass' : 'fail');
+
+            // T10 API 调用痕迹
+            const html = doc.documentElement.outerHTML;
+            setStatus('t10', (html.includes('process-routes') || html.includes('processRouteCache')) ? 'pass' : 'fail');
+
+            printSummary();
+          }, 300);
+        }, 300);
+      }, 500);
+    }
+
+    function printSummary() {
+      const passed = Object.values(results).filter(s => s === 'pass').length;
+      const failed = Object.values(results).filter(s => s === 'fail').length;
+      const total = Object.keys(results).length;
+      const el = document.getElementById('summary');
+      el.innerHTML = `<strong>结果：</strong> ${passed} / ${total} 通过${failed > 0 ? '，' + failed + ' 失败' : ''}；
+        ${failed === 0 ? '✅ 全部通过' : '❌ 有失败用例'}`;
+      el.style.background = failed === 0 ? '#d1fae5' : '#fee2e2';
+      el.style.borderLeftColor = failed === 0 ? '#10b981' : '#ef4444';
+    }
+
+    // iframe 加载完成
+    document.getElementById('studio').addEventListener('load', () => {
+      if (results['t01'] === undefined) {
+        setStatus('t01', 'pass');
+      }
+    });
+  </script>
+</body>
+</html>

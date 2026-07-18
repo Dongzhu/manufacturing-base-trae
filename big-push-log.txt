@@ -1,0 +1,97 @@
+﻿[2026-06-23 06:03:38] ========== BIG PROJECTS PUSH STARTED ==========
+[2026-06-23 06:03:38] >>> Processing: ai-autodev (679.1 MB)
+[2026-06-23 06:03:39]   Gitee pushing...
+[2026-06-23 06:16:23]   Gitee OK: ai-autodev
+[2026-06-23 06:16:23]   GitHub pushing...
+[2026-06-23 06:17:18]   GitHub OK: ai-autodev
+[2026-06-23 06:17:18] <<< Done: ai-autodev
+[2026-06-23 06:17:18] >>> Processing: worldview-demo (577.8 MB)
+[2026-06-23 06:17:20]   Gitee pushing...
+[2026-06-23 06:18:19]   Gitee OK: worldview-demo
+[2026-06-23 06:18:19]   GitHub pushing...
+[2026-06-23 06:18:20]   GitHub FAIL: worldview-demo - git : fatal: 'origin' does not appear to be a git repository
+At line:53 char:17
++     $ghResult = git push origin main --force 2>&1 | Out-String
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fatal: 'origin'... git repository:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+
+[2026-06-23 06:18:20] <<< Done: worldview-demo
+[2026-06-23 06:18:20] >>> Processing: AdminPanel (1718.4 MB)
+[2026-06-23 06:18:21]   Gitee pushing...
+[2026-06-23 06:19:12]   Gitee OK: AdminPanel
+[2026-06-23 06:19:12]   GitHub pushing...
+[2026-06-23 06:23:19]   GitHub OK: AdminPanel
+[2026-06-23 06:23:19] <<< Done: AdminPanel
+[2026-06-23 06:23:19] >>> Processing: edgeVideo_v2.1 (2933.8 MB)
+[2026-06-23 06:23:21]   Gitee pushing...
+[2026-06-23 06:23:21]   Gitee FAIL: edgeVideo_v2.1 - git : error: src refspec main does not match any
+At line:47 char:17
++     $gtResult = git push gitee main --force 2>&1 | Out-String
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: src refs...s not match any:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error: failed to push some refs to 'https://gitee.com/dongzhulab_admin/edgeVideo_v2.1.git'
+
+[2026-06-23 06:23:21]   GitHub pushing...
+[2026-06-23 06:23:21]   GitHub FAIL: edgeVideo_v2.1 - git : error: src refspec main does not match any
+At line:53 char:17
++     $ghResult = git push origin main --force 2>&1 | Out-String
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: src refs...s not match any:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error: failed to push some refs to 'https://github.com/Dongzhu/edgeVideo_v2.1.git'
+
+[2026-06-23 06:23:21] <<< Done: edgeVideo_v2.1
+[2026-06-23 06:23:21] >>> Processing: edgeVideo_v1.2 (3108.7 MB)
+[2026-06-23 06:23:22]   Gitee pushing...
+[2026-06-23 06:23:23]   Gitee FAIL: edgeVideo_v1.2 - git : error: src refspec main does not match any
+At line:47 char:17
++     $gtResult = git push gitee main --force 2>&1 | Out-String
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: src refs...s not match any:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error: failed to push some refs to 'https://gitee.com/dongzhulab_admin/edgeVideo_v1.2.git'
+
+[2026-06-23 06:23:23]   GitHub pushing...
+[2026-06-23 06:23:23]   GitHub FAIL: edgeVideo_v1.2 - git : error: src refspec main does not match any
+At line:53 char:17
++     $ghResult = git push origin main --force 2>&1 | Out-String
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: src refs...s not match any:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error: failed to push some refs to 'https://github.com/Dongzhu/edgeVideo_v1.2.git'
+
+[2026-06-23 06:23:23] <<< Done: edgeVideo_v1.2
+[2026-06-23 06:23:23] >>> Processing: golangProjects (8336.6 MB)
+[2026-06-23 06:23:24]   Gitee pushing...
+[2026-06-23 06:23:24]   Gitee FAIL: golangProjects - git : error: src refspec main does not match any
+At line:47 char:17
++     $gtResult = git push gitee main --force 2>&1 | Out-String
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: src refs...s not match any:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error: failed to push some refs to 'https://gitee.com/dongzhulab_admin/golangProjects.git'
+
+[2026-06-23 06:23:24]   GitHub pushing...
+[2026-06-23 06:23:25]   GitHub FAIL: golangProjects - git : error: src refspec main does not match any
+At line:53 char:17
++     $ghResult = git push origin main --force 2>&1 | Out-String
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (error: src refs...s not match any:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+error: failed to push some refs to 'https://github.com/Dongzhu/golangProjects.git'
+
+[2026-06-23 06:23:25] <<< Done: golangProjects
+[2026-06-23 06:23:25] ========== BIG PROJECTS PUSH COMPLETE ==========

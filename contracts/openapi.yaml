@@ -1,0 +1,3707 @@
+openapi: 3.1.0
+info:
+  title: 智造全链路管控系统 API
+  version: 0.7.3
+  description: |
+    智能制造企业全链路追踪系统统一 API 契约。
+    v0.5 新增：项目/批次容器、拆分合并、工序推进与血缘追溯。
+    v0.6 新增：现场交付模块（签收/安装/验收/资产）、出库备运单、工作上下文 scope 查询参数。
+    v0.7 新增：全链路 CRUD（DELETE/PUT）、修正 revise、发票手动创建、质检模板删除。
+    v0.7.1 补全：报告 generate/preview 路径、createOrder requestBody 修复。
+    v0.7.2 补全：/traceability/links、TraceGraph/LinkGraph/DashboardSummary schemas。
+    v0.7.3 补全：导入导出实体枚举与 dataio registry 对齐。
+
+servers:
+  - url: http://localhost:8088/api/v1
+    description: 本地开发（Go 后端默认端口）
+
+paths:
+  /health:
+    get:
+      tags: [System]
+      summary: 健康检查
+      operationId: getHealth
+      security: []
+      responses:
+        "200":
+          description: 服务正常
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: 用户登录
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+        "401":
+          description: 认证失败
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      summary: 当前用户信息
+      operationId: getCurrentUser
+      responses:
+        "200":
+          description: 用户信息
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiResponse"
+        "401":
+          description: 未认证
+
+  /purchase/suppliers:
+    get:
+      tags: [Purchase]
+      summary: 供应商列表
+      operationId: listSuppliers
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, default: 20 }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Purchase]
+      summary: 创建供应商
+      operationId: createSupplier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 创建成功
+
+  /purchase/suppliers/{id}:
+    get:
+      tags: [Purchase]
+      summary: 供应商详情
+      operationId: getSupplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Purchase]
+      summary: 更新供应商
+      operationId: updateSupplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Purchase]
+      summary: 删除供应商
+      operationId: deleteSupplier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 删除成功
+
+  /purchase/materials:
+    get:
+      tags: [Purchase]
+      summary: 物料列表
+      operationId: listMaterials
+      responses:
+        "200":
+          description: 列表
+
+  /purchase/orders:
+    get:
+      tags: [Purchase]
+      summary: 采购订单列表
+      operationId: listOrders
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Purchase]
+      summary: 创建采购订单
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [supplier_id, items]
+              properties:
+                supplier_id: { type: string, format: uuid }
+                project_id: { type: string, format: uuid }
+                batch_id: { type: string, format: uuid }
+                correlation_id: { type: string, format: uuid }
+                remark: { type: string }
+                items:
+                  type: array
+                  items:
+                    type: object
+                    required: [material_id, quantity, unit_price]
+                    properties:
+                      material_id: { type: string, format: uuid }
+                      quantity: { type: number }
+                      unit_price: { type: number }
+                      lot_no: { type: string }
+      responses:
+        "200":
+          description: 创建成功
+
+  /purchase/orders/{id}:
+    get:
+      tags: [Purchase]
+      summary: 采购订单详情
+      operationId: getOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Purchase]
+      summary: 更新采购订单
+      operationId: updateOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Purchase]
+      summary: 删除采购订单
+      operationId: deleteOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 删除成功
+
+  /purchase/orders/{id}/trace:
+    get:
+      tags: [Purchase]
+      summary: 订单追溯时间轴
+      operationId: getOrderTrace
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 事件列表
+
+  /purchase/orders/{id}/{action}:
+    post:
+      tags: [Purchase]
+      summary: 订单状态操作
+      operationId: orderAction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [submit, approve, reject, ship, receive, close, cancel]
+      responses:
+        "200":
+          description: 操作成功
+
+  /purchase/orders/{id}/revise:
+    post:
+      tags: [Purchase]
+      summary: 退回修正采购订单
+      operationId: reviseOrder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: 退回成功
+
+  /purchase/orders/{id}/generate-report:
+    post:
+      tags: [Purchase]
+      summary: 生成采购报告
+      operationId: generatePurchaseReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 报告已生成
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ReportResult"
+
+  /purchase/orders/{id}/preview-report:
+    get:
+      tags: [Purchase]
+      summary: 预览采购报告 HTML
+      operationId: previewPurchaseReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: HTML 报告
+          content:
+            text/html:
+              schema:
+                type: string
+
+  # ── 项目 / 批次 ──────────────────────────────────────────
+  /projects:
+    get:
+      tags: [Projects]
+      summary: 项目列表
+      operationId: listProjects
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, default: 20 } }
+        - { name: status, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Projects]
+      summary: 创建项目
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectRequest"
+      responses:
+        "200":
+          description: 创建成功
+
+  /projects/{id}:
+    get:
+      tags: [Projects]
+      summary: 项目详情（含批次）
+      operationId: getProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Projects]
+      summary: 更新项目
+      operationId: updateProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Projects]
+      summary: 删除项目
+      operationId: deleteProject
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /projects/batches:
+    get:
+      tags: [Projects]
+      summary: 批次列表
+      operationId: listBatches
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: project_id, in: query, schema: { type: string, format: uuid } }
+        - { name: lifecycle, in: query, schema: { type: string, enum: [active, split, merged, closed] } }
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Projects]
+      summary: 创建批次
+      operationId: createBatch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBatchRequest"
+      responses:
+        "200":
+          description: 创建成功
+
+  /projects/batches/merge:
+    post:
+      tags: [Projects]
+      summary: 合并批次
+      operationId: mergeBatches
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MergeBatchesRequest"
+      responses:
+        "200":
+          description: 合并成功
+
+  /projects/batches/{id}:
+    get:
+      tags: [Projects]
+      summary: 批次详情（含子批次与血缘）
+      operationId: getBatch
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Projects]
+      summary: 更新批次
+      operationId: updateBatch
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Projects]
+      summary: 删除批次
+      operationId: deleteBatch
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /projects/batches/{id}/split:
+    post:
+      tags: [Projects]
+      summary: 拆分批次
+      operationId: splitBatch
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [splits]
+              properties:
+                splits:
+                  type: array
+                  minItems: 2
+                  items:
+                    type: object
+                    required: [quantity]
+                    properties:
+                      quantity: { type: number }
+                      lot_no: { type: string }
+                      flow_line_id: { type: string }
+                      current_stage: { type: string }
+      responses:
+        "200":
+          description: 拆分成功
+
+  /projects/batches/{id}/advance:
+    post:
+      tags: [Projects]
+      summary: 推进批次工序
+      operationId: advanceBatchStage
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [stage]
+              properties:
+                stage: { type: string }
+      responses:
+        "200":
+          description: 推进成功
+
+  /dashboard/summary:
+    get:
+      tags: [Dashboard]
+      summary: 智能驾驶舱 KPI 汇总
+      operationId: getDashboardSummary
+      parameters:
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: KPI 与管道数据
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/DashboardSummary"
+
+  # ── 现场交付 ──────────────────────────────────────────
+  /field/{module}:
+    get:
+      tags: [Field]
+      summary: 现场单据列表
+      operationId: listFieldDocuments
+      parameters:
+        - name: module
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [delivery-receipts, installations, acceptances, assets]
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, default: 20 } }
+        - { name: status, in: query, schema: { type: string } }
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Field]
+      summary: 创建现场单据
+      operationId: createFieldDocument
+      parameters:
+        - name: module
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [delivery-receipts, installations, acceptances, assets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FieldDocumentInput"
+      responses:
+        "200":
+          description: 创建成功
+
+  /field/{module}/{id}:
+    get:
+      tags: [Field]
+      summary: 现场单据详情
+      operationId: getFieldDocument
+      parameters:
+        - { name: module, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Field]
+      summary: 更新现场单据
+      operationId: updateFieldDocument
+      parameters:
+        - { name: module, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FieldDocumentInput"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Field]
+      summary: 删除现场单据
+      operationId: deleteFieldDocument
+      parameters:
+        - { name: module, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /field/{module}/{id}/confirm:
+    post:
+      tags: [Field]
+      summary: 确认现场单据
+      operationId: confirmFieldDocument
+      parameters:
+        - { name: module, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 确认成功
+
+  /field/{module}/{id}/revise:
+    post:
+      tags: [Field]
+      summary: 退回修正现场单据
+      operationId: reviseFieldDocument
+      parameters:
+        - { name: module, in: path, required: true, schema: { type: string } }
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: 退回成功
+
+  /field/acceptances/{id}/generate-report:
+    post:
+      tags: [Field]
+      summary: 生成验收报告
+      operationId: generateAcceptanceReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 报告已生成
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ReportResult"
+
+  /field/acceptances/{id}/preview-report:
+    get:
+      tags: [Field]
+      summary: 预览验收报告 HTML
+      operationId: previewAcceptanceReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: HTML 报告
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /traceability/graph:
+    get:
+      tags: [Traceability]
+      summary: 全链路追溯图谱
+      operationId: getTraceGraph
+      parameters:
+        - name: correlation_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 节点与边列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/TraceGraph"
+
+  /traceability/links:
+    get:
+      tags: [Traceability]
+      summary: 全链路关联单据视图
+      operationId: getTraceLinks
+      parameters:
+        - name: correlation_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 容器上下文与关联单据列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/LinkGraph"
+
+  /traceability/timeline:
+    get:
+      tags: [Traceability]
+      summary: 全链路追溯时间轴
+      operationId: getTraceTimeline
+      parameters:
+        - name: correlation_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 按发生时间排序的追溯事件列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/TraceTimelineEvent"
+
+  /logistics/customers:
+    get:
+      tags: [Logistics]
+      summary: 客户列表
+      operationId: listCustomers
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: 分页列表
+
+  /logistics/sales-orders:
+    get:
+      tags: [Logistics]
+      summary: 销售订单列表
+      operationId: listSalesOrders
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: 分页列表
+
+  /logistics/shipments:
+    get:
+      tags: [Logistics]
+      summary: 发货单列表
+      operationId: listShipments
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: status
+          in: query
+          schema: { type: string }
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Logistics]
+      summary: 创建发货单
+      operationId: createShipment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sales_order_id, carrier, items]
+      responses:
+        "200":
+          description: 创建成功
+
+  /logistics/shipments/{id}:
+    get:
+      tags: [Logistics]
+      summary: 发货单详情
+      operationId: getShipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Logistics]
+      summary: 更新发货单
+      operationId: updateShipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                carrier: { type: string }
+                tracking_no: { type: string }
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Logistics]
+      summary: 删除发货单
+      operationId: deleteShipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 删除成功
+
+  /logistics/shipments/{id}/{action}:
+    post:
+      tags: [Logistics]
+      summary: 发货状态操作
+      operationId: shipmentAction
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [pick, pack, ship, deliver]
+      responses:
+        "200":
+          description: 操作成功
+
+  /logistics/shipments/{id}/confirm:
+    post:
+      tags: [Logistics]
+      summary: 确认签收
+      operationId: confirmDelivery
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                signed_by: { type: string }
+                remark: { type: string }
+      responses:
+        "200":
+          description: 签收成功
+
+  /logistics/shipments/{id}/revise:
+    post:
+      tags: [Logistics]
+      summary: 退回修正发货单
+      operationId: reviseShipment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: 退回成功
+
+  /logistics/shipments/{id}/generate-report:
+    post:
+      tags: [Logistics]
+      summary: 生成发货报告
+      operationId: generateShipmentReport
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 报告已生成
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ReportResult"
+
+  /logistics/shipments/{id}/preview-report:
+    get:
+      tags: [Logistics]
+      summary: 预览发货报告 HTML
+      operationId: previewShipmentReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: HTML 报告
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /finance/invoices:
+    get:
+      tags: [Finance]
+      summary: 发票列表
+      operationId: listInvoices
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: status
+          in: query
+          schema: { type: string }
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Finance]
+      summary: 创建发票
+      operationId: createInvoice
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                customer_id: { type: string, format: uuid }
+                total_amount: { type: number }
+                project_id: { type: string, format: uuid }
+                batch_id: { type: string, format: uuid }
+                correlation_id: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 创建成功
+
+  /finance/invoices/{id}:
+    get:
+      tags: [Finance]
+      summary: 发票详情
+      operationId: getInvoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Finance]
+      summary: 更新发票
+      operationId: updateInvoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                total_amount: { type: number }
+                remark: { type: string }
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Finance]
+      summary: 删除发票
+      operationId: deleteInvoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 删除成功
+
+  /finance/invoices/{id}/send:
+    post:
+      tags: [Finance]
+      summary: 发送发票
+      operationId: sendInvoice
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: 发送成功
+
+  /finance/invoices/{id}/pay:
+    post:
+      tags: [Finance]
+      summary: 登记付款
+      operationId: recordPayment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount]
+              properties:
+                amount: { type: number }
+                method: { type: string }
+                reference: { type: string }
+      responses:
+        "200":
+          description: 付款登记成功
+
+  /finance/payments:
+    get:
+      tags: [Finance]
+      summary: 付款记录列表
+      operationId: listPayments
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+      responses:
+        "200":
+          description: 分页列表
+
+  # ── 生产 / BOM ──────────────────────────────────────────
+  /production/products:
+    get:
+      tags: [Production]
+      summary: 产品列表
+      operationId: listProducts
+      responses:
+        "200":
+          description: 分页列表
+
+  /production/products/{id}:
+    get:
+      tags: [Production]
+      summary: 产品详情
+      operationId: getProduct
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+
+  /production/products/{id}/boms:
+    get:
+      tags: [Production]
+      summary: 产品 BOM 列表
+      operationId: listProductBOMs
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: BOM 列表
+
+  /production/boms:
+    get:
+      tags: [Production]
+      summary: BOM 列表（按产品）
+      operationId: listBOMs
+      parameters:
+        - name: product_id
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+          description: 产品ID
+      responses:
+        "200":
+          description: BOM 版本列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BOM"
+    post:
+      tags: [Production]
+      summary: 创建 BOM
+      operationId: createBOM
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBOMRequest"
+      responses:
+        "200":
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BOM"
+
+  /production/boms/{id}:
+    get:
+      tags: [Production]
+      summary: BOM 详情
+      operationId: getBOM
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BOM"
+        "404":
+          description: BOM 不存在
+    put:
+      tags: [Production]
+      summary: 更新 BOM
+      operationId: updateBOM
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBOMRequest"
+      responses:
+        "200":
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BOM"
+        "404":
+          description: BOM 不存在
+        "400":
+          description: 激活中的 BOM 不可修改
+    delete:
+      tags: [Production]
+      summary: 删除 BOM
+      operationId: deleteBOM
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+        "404":
+          description: BOM 不存在
+        "400":
+          description: 激活中的 BOM 不可删除
+
+  /production/boms/{id}/activate:
+    post:
+      tags: [Production]
+      summary: 激活 BOM 版本
+      operationId: activateBOM
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 激活成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BOM"
+
+  /production/boms/{id}/tree:
+    get:
+      tags: [Production]
+      summary: 获取 BOM 树结构
+      operationId: getBOMTree
+      description: 获取BOM的四级树形结构（成品→子系统→设备→物料/配件）
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: BOM树节点列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BomTreeNode"
+        "404":
+          description: BOM 不存在
+
+  /production/boms/{id}/diff:
+    get:
+      tags: [Production]
+      summary: BOM 版本对比
+      operationId: diffBOM
+      description: 对比当前BOM与指定版本的差异
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: to, in: query, required: true, schema: { type: string, format: uuid }, description: 目标BOM版本ID }
+      responses:
+        "200":
+          description: 差异结果
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BomDiffResult"
+        "404":
+          description: BOM 不存在
+
+  /production/boms/{id}/copy:
+    post:
+      tags: [Production]
+      summary: 复制 BOM
+      operationId: copyBOM
+      description: 复制现有BOM创建新版本
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version]
+              properties:
+                version: { type: string, description: 新版本号 }
+                user_id: { type: string, format: uuid, description: 操作用户ID }
+      responses:
+        "200":
+          description: 复制成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BOM"
+
+  /production/boms/{id}/snapshot:
+    post:
+      tags: [Production]
+      summary: 创建 BOM 快照
+      operationId: snapshotBOM
+      description: 为当前BOM版本创建快照存档
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, description: 快照备注 }
+                user_id: { type: string, format: uuid, description: 操作用户ID }
+      responses:
+        "200":
+          description: 快照创建成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+
+  /production/boms/{id}/total-qty:
+    get:
+      tags: [Production]
+      summary: 物料需求汇总
+      operationId: getBOMTotalQty
+      description: 计算BOM的物料总需求量，支持考虑损耗率
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: planned_qty, in: query, schema: { type: number, default: 1 }, description: 计划生产数量 }
+      responses:
+        "200":
+          description: 物料需求列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MaterialDemand"
+        "404":
+          description: BOM 不存在
+
+  /production/orders:
+    get:
+      tags: [Production]
+      summary: 生产工单列表
+      operationId: listProductionOrders
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: status, in: query, schema: { type: string } }
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Production]
+      summary: 创建生产工单
+      operationId: createProductionOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [product_id, planned_qty]
+              properties:
+                project_id: { type: string, format: uuid }
+                batch_id: { type: string, format: uuid }
+                correlation_id: { type: string, format: uuid }
+        "200":
+          description: 创建成功
+
+  /production/orders/{id}:
+    get:
+      tags: [Production]
+      summary: 生产工单详情
+      operationId: getProductionOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Production]
+      summary: 更新生产工单
+      operationId: updateProductionOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Production]
+      summary: 删除生产工单
+      operationId: deleteProductionOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /production/orders/{id}/report:
+    post:
+      tags: [Production]
+      summary: 报工
+      operationId: reportWork
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                quantity: { type: number }
+      responses:
+        "200":
+          description: 报工成功
+
+  /production/orders/{id}/revise:
+    post:
+      tags: [Production]
+      summary: 退回修正生产工单
+      operationId: reviseProductionOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: 退回成功
+
+  /production/orders/{id}/{action}:
+    post:
+      tags: [Production]
+      summary: 工单状态操作
+      operationId: productionOrderAction
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - name: action
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [release, start, complete, cancel]
+      responses:
+        "200":
+          description: 操作成功
+
+  # ── 质量检验 ──────────────────────────────────────────
+  /quality/templates:
+    get:
+      tags: [Quality]
+      summary: 质检模板列表
+      operationId: listQualityTemplates
+      parameters:
+        - { name: type, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: 模板列表
+    post:
+      tags: [Quality]
+      summary: 创建质检模板
+      operationId: createQualityTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QualityTemplateInput"
+      responses:
+        "200":
+          description: 创建成功
+
+  /quality/templates/{id}:
+    get:
+      tags: [Quality]
+      summary: 质检模板详情
+      operationId: getQualityTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Quality]
+      summary: 更新质检模板
+      operationId: updateQualityTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QualityTemplateInput"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Quality]
+      summary: 删除质检模板
+      operationId: deleteQualityTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /quality/inspections:
+    get:
+      tags: [Quality]
+      summary: 检验记录列表
+      operationId: listInspections
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: inspection_type, in: query, schema: { type: string } }
+        - { name: result, in: query, schema: { type: string, enum: [pending, pass, fail] } }
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Quality]
+      summary: 创建检验单
+      operationId: createInspection
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInspectionRequest"
+      responses:
+        "200":
+          description: 创建成功
+
+  /quality/inspections/{id}:
+    get:
+      tags: [Quality]
+      summary: 检验详情
+      operationId: getInspection
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Quality]
+      summary: 更新检验单
+      operationId: updateInspection
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Quality]
+      summary: 删除检验单
+      operationId: deleteInspection
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /quality/inspections/{id}/submit:
+    post:
+      tags: [Quality]
+      summary: 提交检验结果
+      operationId: submitInspection
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [measurements]
+              properties:
+                measurements: { type: object, additionalProperties: true }
+                remark: { type: string }
+      responses:
+        "200":
+          description: 提交成功
+
+  /quality/inspections/{id}/revise:
+    post:
+      tags: [Quality]
+      summary: 退回修正检验单
+      operationId: reviseInspection
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: 退回成功
+
+  /quality/inspections/{id}/generate-report:
+    post:
+      tags: [Quality]
+      summary: 生成检验报告（HTML + PDF）
+      operationId: generateInspectionReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 报告已生成并备份
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ReportResult"
+
+  /quality/inspections/{id}/preview-report:
+    get:
+      tags: [Quality]
+      summary: 预览检验报告 HTML
+      operationId: previewInspectionReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: HTML 报告
+          content:
+            text/html:
+              schema:
+                type: string
+
+  /quality/reports/{id}/render:
+    post:
+      tags: [Quality]
+      summary: 高级渲染检验报告（HTML / PDF / Word / Excel，支持样式与脚本覆盖）
+      operationId: renderQualityReport
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid }, description: 检验单 UUID }
+        - { name: format, in: query, required: false, schema: { type: string, enum: [html, pdf, docx, xlsx], default: html }, description: 输出格式 }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                css_override:
+                  type: string
+                  description: 全局 CSS 样式覆盖（替换/追加报告默认主题）
+                js_override:
+                  type: string
+                  description: 服务端脚本注入（仅在 HTML 预览模式下触发，占位执行）
+                layout_override:
+                  type: object
+                  additionalProperties: true
+                  description: 覆盖模板的布局组件树（LayoutConfig），未提供则使用模板自身
+      responses:
+        "200":
+          description: |
+            根据 format 返回对应文件：
+            * html  → text/html
+            * pdf   → application/pdf
+            * docx  → application/vnd.openxmlformats-officedocument.wordprocessingml.document
+            * xlsx  → application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+          content:
+            text/html:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
+  /templates/render-advanced:
+    post:
+      tags: [Template]
+      summary: 通用报告模板高级渲染（HTML / PDF / Word / Excel）
+      operationId: renderTemplateAdvanced
+      parameters:
+        - { name: format, in: query, required: false, schema: { type: string, enum: [html, pdf, docx, xlsx], default: html } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity_type, data]
+              properties:
+                entity_type:
+                  type: string
+                  enum: [quality_report, shipment, purchase_order, acceptance_report]
+                data:
+                  type: object
+                  additionalProperties: true
+                  description: 模板渲染上下文
+                css_override:
+                  type: string
+                js_override:
+                  type: string
+      responses:
+        "200":
+          description: 已渲染的报告
+          content:
+            text/html:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+
+  # ── 仓储 ──────────────────────────────────────────
+  /warehouse/warehouses:
+    get:
+      tags: [Warehouse]
+      summary: 仓库列表
+      operationId: listWarehouses
+      responses:
+        "200":
+          description: 列表
+
+  /warehouse/inventory:
+    get:
+      tags: [Warehouse]
+      summary: 库存列表
+      operationId: listInventory
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200":
+          description: 分页列表
+
+  /warehouse/transactions:
+    get:
+      tags: [Warehouse]
+      summary: 出入库流水
+      operationId: listInventoryTransactions
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+      responses:
+        "200":
+          description: 分页列表
+
+  /warehouse/receipt:
+    post:
+      tags: [Warehouse]
+      summary: 入库
+      operationId: warehouseReceipt
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryMoveRequest"
+      responses:
+        "200":
+          description: 入库成功
+
+  /warehouse/issue:
+    post:
+      tags: [Warehouse]
+      summary: 出库
+      operationId: warehouseIssue
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/InventoryMoveRequest"
+      responses:
+        "200":
+          description: 出库成功
+
+  /warehouse/outbound:
+    get:
+      tags: [Warehouse]
+      summary: 出库备运单列表
+      operationId: listOutboundOrders
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: page_size, in: query, schema: { type: integer, default: 20 } }
+        - $ref: "#/components/parameters/ScopeProjectId"
+        - $ref: "#/components/parameters/ScopeBatchId"
+        - $ref: "#/components/parameters/ScopeCorrelationId"
+      responses:
+        "200":
+          description: 分页列表
+    post:
+      tags: [Warehouse]
+      summary: 创建出库备运单
+      operationId: createOutboundOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutboundOrderInput"
+      responses:
+        "200":
+          description: 创建成功
+
+  /warehouse/outbound/{id}/confirm:
+    post:
+      tags: [Warehouse]
+      summary: 确认出库备运单
+      operationId: confirmOutboundOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 确认成功
+
+  /warehouse/outbound/{id}:
+    get:
+      tags: [Warehouse]
+      summary: 出库备运单详情
+      operationId: getOutboundOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Warehouse]
+      summary: 更新出库备运单
+      operationId: updateOutboundOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OutboundOrderInput"
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [Warehouse]
+      summary: 删除出库备运单
+      operationId: deleteOutboundOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /warehouse/outbound/{id}/revise:
+    post:
+      tags: [Warehouse]
+      summary: 退回修正出库备运单
+      operationId: reviseOutboundOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: 退回成功
+
+  # ── 导入导出 ──────────────────────────────────────────
+  /data/entities:
+    get:
+      tags: [DataIO]
+      summary: 可导入导出实体注册表
+      operationId: listDataEntities
+      responses:
+        "200":
+          description: 实体定义列表
+
+  /data/export/{entity}:
+    get:
+      tags: [DataIO]
+      summary: 导出 CSV
+      operationId: exportEntity
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - suppliers
+              - materials
+              - purchase_orders
+              - production_orders
+              - quality_inspections
+              - inventory
+              - boms
+              - shipments
+              - outbound_orders
+              - projects
+              - field_delivery_receipts
+              - field_installations
+              - field_acceptances
+              - field_assets
+              - invoices
+              - payments
+      responses:
+        "200":
+          description: CSV 文件
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+
+  /data/export/{entity}/template:
+    get:
+      tags: [DataIO]
+      summary: 下载导入模板
+      operationId: downloadTemplate
+      description: 下载指定实体的导入模板Excel文件，文件名为实体标签+_导入模板.xlsx
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - suppliers
+              - materials
+              - quality_inspections
+              - boms
+              - field_delivery_receipts
+              - field_installations
+              - field_acceptances
+              - field_assets
+      responses:
+        "200":
+          description: Excel 模板文件
+          headers:
+            Content-Disposition:
+              description: 文件名，格式为 "{实体标签}_导入模板.xlsx"
+              schema:
+                type: string
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        "400":
+          description: 不支持的实体类型
+
+  /data/import/{entity}:
+    post:
+      tags: [DataIO]
+      summary: 导入 CSV
+      operationId: importEntity
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - suppliers
+              - materials
+              - quality_inspections
+              - boms
+              - field_delivery_receipts
+              - field_installations
+              - field_acceptances
+              - field_assets
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        "200":
+          description: 导入结果
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/ImportResult"
+
+  # ── 文件 / OCR ──────────────────────────────────────────
+  /files/upload:
+    post:
+      tags: [Files]
+      summary: 上传文件并关联业务实体
+      operationId: uploadFile
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, entity_type, entity_id]
+              properties:
+                file: { type: string, format: binary }
+                entity_type: { type: string }
+                entity_id: { type: string, format: uuid }
+                category: { type: string, default: attachment }
+      responses:
+        "200":
+          description: 上传成功
+
+  /files:
+    get:
+      tags: [Files]
+      summary: 按实体查询附件列表
+      operationId: listFiles
+      parameters:
+        - { name: entity_type, in: query, required: true, schema: { type: string } }
+        - { name: entity_id, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 文件列表
+
+  /files/{id}/download:
+    get:
+      tags: [Files]
+      summary: 下载文件
+      operationId: downloadFile
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 文件流
+
+  /ocr/extract:
+    post:
+      tags: [Files]
+      summary: OCR / 报告识别录入
+      operationId: ocrExtract
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "200":
+          description: 识别结果
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ApiResponse"
+                  - type: object
+                    properties:
+                      data:
+                        $ref: "#/components/schemas/OCRResult"
+
+  # ── HTML 报告模板 ──────────────────────────────────────────
+  /templates:
+    get:
+      tags: [Templates]
+      summary: 自定义 HTML 模板列表
+      operationId: listCustomTemplates
+      parameters:
+        - { name: entity_type, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: 模板列表
+    post:
+      tags: [Templates]
+      summary: 创建 HTML 模板
+      operationId: createCustomTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomTemplateInput"
+      responses:
+        "200":
+          description: 创建成功
+
+  /templates/{id}:
+    get:
+      tags: [Templates]
+      summary: 模板详情
+      operationId: getCustomTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+    put:
+      tags: [Templates]
+      summary: 更新 HTML 模板
+      operationId: updateCustomTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomTemplateInput"
+      responses:
+        "200":
+          description: 更新成功
+
+  /templates/render:
+    post:
+      tags: [Templates]
+      summary: 渲染模板预览
+      operationId: renderCustomTemplate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity_type, data]
+              properties:
+                entity_type: { type: string }
+                data: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: 渲染 HTML
+
+  # ── 模板生命周期(深化) ───────────────────────────────
+  /templates/{id}/clone:
+    post:
+      tags: [Templates]
+      summary: 克隆模板
+      operationId: cloneCustomTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                new_code: { type: string, description: 新模板编码,默认自动生成 }
+      responses:
+        "200": { description: 克隆成功,返回新模板 }
+
+  /templates/{id}/publish:
+    post:
+      tags: [Templates]
+      summary: 发布模板为正式版
+      operationId: publishCustomTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: 发布成功 }
+
+  /templates/{id}/deprecate:
+    post:
+      tags: [Templates]
+      summary: 弃用模板(仍可查询,不可作为默认)
+      operationId: deprecateCustomTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: 弃用成功 }
+
+  /templates/{id}/archive:
+    post:
+      tags: [Templates]
+      summary: 归档模板
+      operationId: archiveCustomTemplate
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: 归档成功 }
+
+  /templates/{id}/versions:
+    get:
+      tags: [Templates]
+      summary: 列出模板全部历史版本(倒序)
+      operationId: listTemplateVersions
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 版本列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TemplateVersion" }
+
+  /templates/{id}/versions/{version}:
+    get:
+      tags: [Templates]
+      summary: 获取指定版本号快照
+      operationId: getTemplateVersion
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: version, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: 版本快照
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateVersion" }
+
+  /templates/{id}/versions/{version}/rollback:
+    post:
+      tags: [Templates]
+      summary: 回滚到指定版本
+      operationId: rollbackTemplateVersion
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: version, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: 回滚成功,返回更新后的模板 }
+
+  # ── 质检模板批量启停(深化) ─────────────────────────────
+  /quality/templates/batch-active:
+    post:
+      tags: [Quality]
+      summary: 批量启停质检模板
+      operationId: batchUpdateQualityTemplateActive
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, is_active]
+              properties:
+                ids: { type: array, items: { type: string, format: uuid } }
+                is_active: { type: boolean }
+      responses:
+        "200":
+          description: 批量操作结果
+
+  # ── 业务-模板绑定(深化) ─────────────────────────────
+  /entity-types:
+    get:
+      tags: [TemplateBinding]
+      summary: 列出实体类型字典
+      operationId: listEntityTypes
+      parameters:
+        - { name: category, in: query, schema: { type: string } }
+        - { name: active, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: 实体类型列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/EntityType" }
+    post:
+      tags: [TemplateBinding]
+      summary: 创建实体类型
+      operationId: createEntityType
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EntityTypeInput" }
+      responses:
+        "200":
+          description: 创建成功
+
+  /entity-types/{key}:
+    get:
+      tags: [TemplateBinding]
+      summary: 实体类型详情
+      operationId: getEntityType
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: 实体类型详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/EntityType" }
+    put:
+      tags: [TemplateBinding]
+      summary: 更新实体类型
+      operationId: updateEntityType
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/EntityTypeInput" }
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [TemplateBinding]
+      summary: 删除实体类型
+      operationId: deleteEntityType
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /template-bindings:
+    get:
+      tags: [TemplateBinding]
+      summary: 列出模板绑定规则
+      operationId: listTemplateBindings
+      parameters:
+        - { name: entity_type, in: query, schema: { type: string } }
+        - { name: active, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: 绑定规则列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TemplateBinding" }
+    post:
+      tags: [TemplateBinding]
+      summary: 创建模板绑定
+      operationId: createTemplateBinding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateBindingInput" }
+      responses:
+        "200":
+          description: 创建成功
+
+  /template-bindings/{id}:
+    get:
+      tags: [TemplateBinding]
+      summary: 绑定规则详情
+      operationId: getTemplateBinding
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 详情
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateBinding" }
+    put:
+      tags: [TemplateBinding]
+      summary: 更新绑定规则
+      operationId: updateTemplateBinding
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateBindingInput" }
+      responses:
+        "200":
+          description: 更新成功
+    delete:
+      tags: [TemplateBinding]
+      summary: 删除绑定规则
+      operationId: deleteTemplateBinding
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: 删除成功
+
+  /template-bindings/resolve:
+    post:
+      tags: [TemplateBinding]
+      summary: 解析最佳模板
+      operationId: resolveTemplateBinding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity_type]
+              properties:
+                entity_type: { type: string, example: production.order }
+                context: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: 命中 binding
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ResolveResult" }
+
+  /template-bindings/preview:
+    post:
+      tags: [TemplateBinding]
+      summary: 走 binding 旁路预览报告
+      operationId: previewByBinding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity_type, entity_id]
+              properties:
+                entity_type: { type: string }
+                entity_id: { type: string, format: uuid }
+                context: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: HTML 报告
+          content:
+            text/html: {}
+
+  /template-bindings/generate:
+    post:
+      tags: [TemplateBinding]
+      summary: 走 binding 旁路生成报告
+      operationId: generateByBinding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity_type, entity_id]
+              properties:
+                entity_type: { type: string }
+                entity_id: { type: string, format: uuid }
+                context: { type: object, additionalProperties: true }
+      responses:
+        "200":
+          description: 生成结果
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/RenderResult" }
+
+  /template-bindings/reports/list:
+    get:
+      tags: [TemplateBinding]
+      summary: 列出业务对象报告历史
+      operationId: listBusinessObjectReports
+      parameters:
+        - { name: entity_type, in: query, required: true, schema: { type: string } }
+        - { name: entity_id, in: query, required: true, schema: { type: string, format: uuid } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200":
+          description: 报告历史列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/BusinessObjectReport" }
+
+  # ────────── 模板样例工作台 ──────────
+  /template-samples:
+    get:
+      tags: [TemplateSample]
+      summary: 列出样例
+      operationId: listTemplateSamples
+      parameters:
+        - { name: template_id, in: query, schema: { type: string } }
+        - { name: binding_id,  in: query, schema: { type: string, format: uuid } }
+        - { name: status,      in: query, schema: { type: string, enum: [draft, active, archived] } }
+        - { name: source,      in: query, schema: { type: string, enum: [preset, custom, imported] } }
+        - { name: search,      in: query, schema: { type: string } }
+        - { name: page,        in: query, schema: { type: integer, default: 1 } }
+        - { name: page_size,   in: query, schema: { type: integer, default: 20 } }
+      responses:
+        "200":
+          description: 列表 + 总数
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data: { type: array, items: { $ref: "#/components/schemas/TemplateSample" } }
+                  total: { type: integer }
+    post:
+      tags: [TemplateSample]
+      summary: 新建样例
+      operationId: createTemplateSample
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateSampleInput" }
+      responses:
+        "200":
+          description: 创建成功
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateSample" }
+  /template-samples/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [TemplateSample]
+      summary: 样例详情
+      operationId: getTemplateSample
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateSample" }
+    put:
+      tags: [TemplateSample]
+      summary: 全量更新样例
+      operationId: updateTemplateSample
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateSampleInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateSample" }
+    delete:
+      tags: [TemplateSample]
+      summary: 软删除样例
+      operationId: deleteTemplateSample
+      responses:
+        "200": { description: OK }
+  /template-samples/{id}/micro-adjust:
+    post:
+      tags: [TemplateSample]
+      summary: 局部微调(快速覆盖)
+      operationId: microAdjustTemplateSample
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateSampleMicroAdjust" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateSample" }
+  /template-samples/{id}/clone:
+    post:
+      tags: [TemplateSample]
+      summary: 克隆样例
+      operationId: cloneTemplateSample
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sample_code, sample_name]
+              properties:
+                sample_code: { type: string }
+                sample_name: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateSample" }
+  /template-samples/{id}/publish:
+    post:
+      tags: [TemplateSample]
+      summary: 发布样例(draft→active)
+      operationId: publishTemplateSample
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: OK }
+  /template-samples/{id}/archive:
+    post:
+      tags: [TemplateSample]
+      summary: 归档样例
+      operationId: archiveTemplateSample
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: OK }
+  /template-samples/{id}/fields:
+    get:
+      tags: [TemplateSample]
+      summary: 列出样例字段
+      operationId: listSampleFields
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TemplateField" }
+    post:
+      tags: [TemplateSample]
+      summary: 新增样例字段
+      operationId: addSampleField
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateFieldInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateField" }
+  /template-samples/{id}/fields/{field_id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: field_id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [TemplateSample]
+      summary: 更新字段
+      operationId: updateSampleField
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateFieldInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateField" }
+    delete:
+      tags: [TemplateSample]
+      summary: 删除字段
+      operationId: deleteSampleField
+      responses:
+        "200": { description: OK }
+  /template-samples/{id}/bindings:
+    get:
+      tags: [TemplateSample]
+      summary: 列出样例字段绑定
+      operationId: listSampleBindings
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TemplateFieldBinding" }
+  /template-samples/{id}/resolve:
+    post:
+      tags: [TemplateSample]
+      summary: 解析字段绑定(返回 map<field_key, value>)
+      operationId: resolveSampleBindings
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+  /template-samples/{id}/preview:
+    post:
+      tags: [TemplateSample]
+      summary: 渲染 HTML 预览
+      operationId: previewSample
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: 渲染后的 HTML
+          content:
+            text/html:
+              schema: { type: string }
+  /template-samples/{id}/revisions:
+    get:
+      tags: [TemplateSample]
+      summary: 列出修订历史
+      operationId: listSampleRevisions
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SampleRevision" }
+  /template-samples/{id}/revisions/{revision}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      - { name: revision, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [TemplateSample]
+      summary: 修订详情
+      operationId: getSampleRevision
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SampleRevision" }
+  /template-samples/{id}/revisions/{revision}/rollback:
+    post:
+      tags: [TemplateSample]
+      summary: 回滚到指定版本
+      operationId: rollbackSample
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: revision, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateSample" }
+
+  # ────────── 字段数据源 ──────────
+  /template-data-sources:
+    get:
+      tags: [TemplateDataSource]
+      summary: 列出数据源
+      operationId: listTemplateDataSources
+      parameters:
+        - { name: source_type, in: query, schema: { type: string, enum: [constant, db_table, db_query, aggregate, api] } }
+        - { name: enabled,     in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/TemplateDataSource" }
+    post:
+      tags: [TemplateDataSource]
+      summary: 创建数据源
+      operationId: createTemplateDataSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateDataSourceInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateDataSource" }
+  /template-data-sources/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [TemplateDataSource]
+      summary: 更新数据源
+      operationId: updateTemplateDataSource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TemplateDataSourceInput" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TemplateDataSource" }
+    delete:
+      tags: [TemplateDataSource]
+      summary: 删除数据源(内置不可删)
+      operationId: deleteTemplateDataSource
+      responses:
+        "200": { description: OK }
+  /template-data-sources/{id}/preview:
+    post:
+      tags: [TemplateDataSource]
+      summary: 预览数据源
+      operationId: previewTemplateDataSource
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DataSourcePreviewResult" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    ScopeProjectId:
+      name: project_id
+      in: query
+      description: 按项目过滤（工作上下文 scope）
+      schema: { type: string, format: uuid }
+    ScopeBatchId:
+      name: batch_id
+      in: query
+      description: 按批次过滤（工作上下文 scope）
+      schema: { type: string, format: uuid }
+    ScopeCorrelationId:
+      name: correlation_id
+      in: query
+      description: 按追溯 ID 过滤
+      schema: { type: string, format: uuid }
+
+  schemas:
+    ApiResponse:
+      type: object
+      required: [code, message, trace_id, timestamp]
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: success
+        data:
+          nullable: true
+        trace_id:
+          type: string
+          format: uuid
+        timestamp:
+          type: string
+          format: date-time
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        version:
+          type: string
+          example: 0.1.0
+
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          format: password
+
+    UserInfo:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        display_name:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+
+    PageResult:
+      type: object
+      properties:
+        items: { type: array, items: { type: object } }
+        total: { type: integer }
+        page: { type: integer }
+        page_size: { type: integer }
+
+    FieldDocumentInput:
+      type: object
+      properties:
+        project_id: { type: string, format: uuid }
+        batch_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+        status: { type: string }
+        remark: { type: string }
+      additionalProperties: true
+
+    OutboundOrderInput:
+      type: object
+      required: [material_id, warehouse_id, quantity]
+      properties:
+        project_id: { type: string, format: uuid }
+        batch_id: { type: string, format: uuid }
+        material_id: { type: string, format: uuid }
+        warehouse_id: { type: string, format: uuid }
+        quantity: { type: number }
+        lot_no: { type: string }
+        shipment_id: { type: string, format: uuid }
+        remark: { type: string }
+
+    BOM:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        product_id: { type: string, format: uuid }
+        product:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            code: { type: string }
+            name: { type: string }
+        version: { type: string }
+        is_active: { type: boolean }
+        remark: { type: string }
+        item_count: { type: integer }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              bom_id: { type: string, format: uuid }
+              material_id: { type: string, format: uuid }
+              material:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  code: { type: string }
+                  name: { type: string }
+              quantity: { type: number }
+              unit: { type: string }
+              is_key_part: { type: boolean }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    CreateBOMRequest:
+      type: object
+      required: [product_id, version, items]
+      properties:
+        product_id: { type: string, format: uuid }
+        version: { type: string }
+        remark: { type: string }
+        is_active: { type: boolean }
+        items:
+          type: array
+          items:
+            type: object
+            required: [material_id, quantity]
+            properties:
+              material_id: { type: string, format: uuid }
+              quantity: { type: number }
+              unit: { type: string }
+              is_key_part: { type: boolean }
+
+    UpdateBOMRequest:
+      allOf:
+        - $ref: "#/components/schemas/CreateBOMRequest"
+
+    BomTreeNode:
+      type: object
+      description: BOM树节点（四级结构：成品→子系统→设备→物料/配件）
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string, description: 物料/设备编码 }
+        name: { type: string, description: 名称 }
+        level: { type: integer, description: 层级（1-4） }
+        level_label: { type: string, description: 层级标签（L1-L4） }
+        quantity: { type: number, description: 数量 }
+        unit: { type: string, description: 单位 }
+        spec: { type: string, description: 规格型号 }
+        position_no: { type: string, description: 安装位号 }
+        is_key_part: { type: boolean, description: 是否关键件 }
+        process_stage: { type: string, description: 工序阶段 }
+        sub_process: { type: string, description: 子工序 }
+        subsystem: { type: string, description: 子系统名称 }
+        children: { type: array, items: { $ref: "#/components/schemas/BomTreeNode" }, description: 子节点 }
+
+    BomDiffResult:
+      type: object
+      description: BOM版本对比结果
+      properties:
+        added: { type: array, items: { $ref: "#/components/schemas/BomTreeNode" }, description: 新增物料 }
+        removed: { type: array, items: { $ref: "#/components/schemas/BomTreeNode" }, description: 删除物料 }
+        changed: { type: array, items: { $ref: "#/components/schemas/BomChange" }, description: 修改项 }
+        unchanged: { type: integer, description: 未变化项数量 }
+
+    BomChange:
+      type: object
+      description: BOM变更详情
+      properties:
+        material_id: { type: string, format: uuid, description: 物料ID }
+        material_name: { type: string, description: 物料名称 }
+        qty_from: { type: number, description: 变更前数量 }
+        qty_to: { type: number, description: 变更后数量 }
+        unit_from: { type: string, description: 变更前单位 }
+        unit_to: { type: string, description: 变更后单位 }
+
+    MaterialDemand:
+      type: object
+      description: 物料需求汇总
+      properties:
+        material_id: { type: string, format: uuid, description: 物料ID }
+        material_code: { type: string, description: 物料编码 }
+        material_name: { type: string, description: 物料名称 }
+        spec: { type: string, description: 规格型号 }
+        qty: { type: number, description: 需求数量 }
+        unit: { type: string, description: 单位 }
+        is_key_part: { type: boolean, description: 是否关键件 }
+        has_substitute: { type: boolean, description: 是否有替代品 }
+
+    QualityTemplateInput:
+      type: object
+      required: [template_code, template_name, template_type, schema_definition]
+      properties:
+        template_code: { type: string }
+        template_name: { type: string }
+        template_type: { type: string, enum: [IQC, IPQC, FQC, OQC] }
+        schema_definition: { type: object, additionalProperties: true }
+        is_default: { type: boolean }
+
+    CreateInspectionRequest:
+      type: object
+      required: [inspection_type, source_type, source_id]
+      properties:
+        template_id: { type: string, format: uuid }
+        inspection_type: { type: string }
+        source_type: { type: string }
+        source_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+        measurements: { type: object, additionalProperties: true }
+        remark: { type: string }
+
+    ReportResult:
+      type: object
+      properties:
+        html: { type: string }
+        file_id: { type: string, format: uuid }
+        file_no: { type: string }
+        report_url: { type: string }
+        pdf_file_id: { type: string, format: uuid }
+        pdf_report_url: { type: string }
+
+    InventoryMoveRequest:
+      type: object
+      required: [material_id, warehouse_id, quantity]
+      properties:
+        material_id: { type: string, format: uuid }
+        warehouse_id: { type: string, format: uuid }
+        quantity: { type: number }
+        lot_no: { type: string }
+
+    ImportResult:
+      type: object
+      properties:
+        operation_id: { type: string, format: uuid }
+        total_rows: { type: integer }
+        success_rows: { type: integer }
+        failed_rows: { type: integer }
+        errors:
+          type: array
+          items: { type: string }
+
+    OCRResult:
+      type: object
+      properties:
+        confidence: { type: number }
+        raw_text: { type: string }
+        measurements: { type: object, additionalProperties: true }
+        layout_hints:
+          type: array
+          items: { type: object }
+        source_format: { type: string }
+
+    CreateProjectRequest:
+      type: object
+      required: [code, name, customer]
+      properties:
+        code: { type: string }
+        name: { type: string }
+        customer: { type: string }
+        flow_line_id: { type: string, enum: [standard, direct-ship, service-only] }
+        remark: { type: string }
+
+    CreateBatchRequest:
+      type: object
+      required: [project_id, lot_no, material_name, quantity]
+      properties:
+        project_id: { type: string, format: uuid }
+        lot_no: { type: string }
+        material_name: { type: string }
+        material_id: { type: string, format: uuid }
+        quantity: { type: number }
+        unit: { type: string }
+        flow_line_id: { type: string }
+        current_stage: { type: string }
+        remark: { type: string }
+
+    MergeBatchesRequest:
+      type: object
+      required: [source_batch_ids, target_project_id, lot_no]
+      properties:
+        source_batch_ids:
+          type: array
+          items: { type: string, format: uuid }
+        target_project_id: { type: string, format: uuid }
+        lot_no: { type: string }
+        material_name: { type: string }
+        flow_line_id: { type: string }
+        current_stage: { type: string }
+        remark: { type: string }
+
+    DashboardSummary:
+      type: object
+      properties:
+        scope:
+          type: object
+          properties:
+            project_id: { type: string, format: uuid }
+            batch_id: { type: string, format: uuid }
+            correlation_id: { type: string, format: uuid }
+        context_label: { type: string }
+        flow_progress: { type: integer, minimum: 0, maximum: 100 }
+        purchase_orders: { type: integer }
+        production_orders: { type: integer }
+        pending_inspections: { type: integer }
+        inventory_items: { type: integer }
+        low_stock_items: { type: integer }
+        shipments_in_transit: { type: integer }
+        unpaid_invoices: { type: integer }
+        inspection_pass_rate: { type: number }
+        recent_orders:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: string, format: uuid }
+              order_no: { type: string }
+              type: { type: string }
+              status: { type: string }
+              amount: { type: number }
+              correlation_id: { type: string, format: uuid }
+              created_at: { type: string, format: date-time }
+        pipeline:
+          type: array
+          items:
+            type: object
+            properties:
+              key: { type: string }
+              label: { type: string }
+              count: { type: integer }
+              status: { type: string }
+
+    TraceNode:
+      type: object
+      properties:
+        id: { type: string }
+        label: { type: string }
+        type: { type: string }
+        timestamp: { type: string, format: date-time }
+
+    TraceEdge:
+      type: object
+      properties:
+        source: { type: string }
+        target: { type: string }
+        label: { type: string }
+
+    TraceGraph:
+      type: object
+      properties:
+        correlation_id: { type: string, format: uuid }
+        nodes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TraceNode"
+        edges:
+          type: array
+          items:
+            $ref: "#/components/schemas/TraceEdge"
+
+    TraceTimelineEvent:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        event_type: { type: string }
+        aggregate_type: { type: string }
+        aggregate_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+        event_data: { type: object }
+        occurred_at: { type: string, format: date-time }
+
+    LinkContainer:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+
+    EntityLink:
+      type: object
+      properties:
+        entity_type: { type: string }
+        entity_id: { type: string, format: uuid }
+        doc_no: { type: string }
+        stage: { type: string }
+        status: { type: string }
+        project_id: { type: string, format: uuid }
+        batch_id: { type: string, format: uuid }
+        correlation_id: { type: string, format: uuid }
+        source_type: { type: string }
+        source_id: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        route_hint: { type: string }
+
+    LinkGraph:
+      type: object
+      properties:
+        correlation_id: { type: string, format: uuid }
+        project:
+          $ref: "#/components/schemas/LinkContainer"
+        batch:
+          $ref: "#/components/schemas/LinkContainer"
+        flow_line_id: { type: string }
+        current_stage: { type: string }
+        links:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntityLink"
+
+    # ── 报告模板 深化 Schema ─────────────────────────────
+    CustomTemplate:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        template_code: { type: string }
+        template_name: { type: string }
+        description: { type: string }
+        entity_type: { type: string }
+        category: { type: string, description: 分类(preset/custom/report/label等) }
+        tags: { type: string, description: 标签(逗号分隔) }
+        template_type: { type: string }
+        content: { type: string }
+        data_mapping: { type: object, additionalProperties: true }
+        version: { type: integer }
+        is_default: { type: boolean }
+        status: { type: string, enum: [draft, active, deprecated, archived] }
+        last_published_at: { type: string, format: date-time }
+        last_published_by: { type: string, format: uuid }
+        created_by: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    CustomTemplateInput:
+      type: object
+      required: [template_code, template_name, entity_type, template_type, content]
+      properties:
+        template_code: { type: string }
+        template_name: { type: string }
+        description: { type: string }
+        entity_type: { type: string }
+        category: { type: string }
+        tags: { type: string }
+        template_type: { type: string }
+        content: { type: string }
+        data_mapping: { type: object, additionalProperties: true }
+        is_default: { type: boolean }
+        status: { type: string, enum: [draft, active, deprecated, archived] }
+
+    TemplateVersion:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        template_source: { type: string, description: 模板来源(custom/quality) }
+        template_id: { type: string, format: uuid }
+        version_number: { type: integer }
+        snapshot: { type: string, description: 模板快照(JSON序列化) }
+        change_summary: { type: string }
+        change_type: { type: string, enum: [create, update, publish, deprecate, archive, rollback] }
+        changed_by: { type: string, format: uuid }
+        changed_at: { type: string, format: date-time }
+        is_current: { type: boolean }
+
+    # ── 业务-模板绑定 深化 Schema ─────────────────────────────
+    EntityType:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        entity_key: { type: string, example: "production.order", description: 唯一键,前后端共用 }
+        legacy_keys:
+          type: array
+          items: { type: string }
+          description: 历史别名,兼容老调用
+        label: { type: string, example: 生产工单 }
+        category: { type: string, example: production }
+        table_name: { type: string, example: production_orders }
+        pk_column: { type: string, example: id }
+        has_report: { type: boolean }
+        has_template: { type: boolean }
+        has_process: { type: boolean }
+        icon: { type: string }
+        description: { type: string }
+        sort_order: { type: integer }
+        is_active: { type: boolean }
+
+    EntityTypeInput:
+      type: object
+      required: [entity_key, label, category]
+      properties:
+        entity_key: { type: string }
+        legacy_keys: { type: string, description: JSON数组字符串 }
+        label: { type: string }
+        category: { type: string }
+        table_name: { type: string }
+        pk_column: { type: string }
+        has_report: { type: boolean }
+        has_template: { type: boolean }
+        has_process: { type: boolean }
+        icon: { type: string }
+        description: { type: string }
+        sort_order: { type: integer }
+        is_active: { type: boolean }
+
+    TemplateBinding:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        entity_type: { type: string, example: "production.order" }
+        binding_scope:
+          type: string
+          enum: [default, status, category, project, custom]
+          description: 绑定范围
+        scope_value:
+          type: string
+          nullable: true
+          description: 范围值,JSON 或 k=v 格式
+        template_id: { type: string, format: uuid }
+        template_source: { type: string, enum: [custom, quality] }
+        priority: { type: integer, default: 100, description: 数值越大越优先 }
+        is_active: { type: boolean }
+        remark: { type: string }
+        created_by: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    TemplateBindingInput:
+      type: object
+      required: [entity_type, template_id]
+      properties:
+        entity_type: { type: string }
+        binding_scope: { type: string, enum: [default, status, category, project, custom] }
+        scope_value: { type: string }
+        template_id: { type: string, format: uuid }
+        template_source: { type: string, enum: [custom, quality] }
+        priority: { type: integer, default: 100 }
+        is_active: { type: boolean }
+        remark: { type: string }
+
+    ResolveResult:
+      type: object
+      properties:
+        template_id: { type: string, format: uuid }
+        template_source: { type: string, enum: [custom, quality] }
+        binding_id: { type: string, format: uuid, nullable: true }
+        binding_scope: { type: string }
+        scope_value: { type: string, nullable: true }
+        rule_snapshot: { type: string, description: 匹配规则描述 }
+        from_fallback: { type: boolean, description: 是否从 is_default 兜底 }
+
+    RenderResult:
+      type: object
+      properties:
+        html: { type: string, description: 渲染后的 HTML }
+        entity_type: { type: string }
+        entity_id: { type: string }
+        template_id: { type: string }
+        template_name: { type: string }
+        template_source: { type: string }
+        binding_id: { type: string, nullable: true }
+        rule_snapshot: { type: string }
+        from_fallback: { type: boolean }
+        generated_at: { type: string, format: date-time }
+
+    BusinessObjectReport:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        entity_type: { type: string }
+        entity_id: { type: string }
+        template_id: { type: string, nullable: true }
+        template_source: { type: string, nullable: true }
+        binding_id: { type: string, nullable: true }
+        binding_rule: { type: string, nullable: true }
+        format: { type: string, enum: [html, pdf, docx, xlsx] }
+        report_url: { type: string, nullable: true }
+        pdf_report_url: { type: string, nullable: true }
+        file_size: { type: integer, nullable: true }
+        generated_by: { type: string, nullable: true }
+        generated_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, nullable: true }
+
+    TemplateRequiredField:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        template_id: { type: string, format: uuid }
+        template_source: { type: string, enum: [custom, quality] }
+        field_key: { type: string }
+        field_label: { type: string, nullable: true }
+        data_source: { type: string, nullable: true }
+        is_required: { type: boolean }
+        fallback_value: { type: string, nullable: true }
+        sort_order: { type: integer }
+
+    # ── 模板样例 深化 Schema ─────────────────────────────
+    TemplateSample:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        template_id: { type: string }
+        binding_id: { type: string, format: uuid, nullable: true }
+        sample_code: { type: string }
+        sample_name: { type: string }
+        description: { type: string, nullable: true }
+        content_override: { type: string, nullable: true }
+        css_override: { type: string, nullable: true }
+        style_override: { type: object, additionalProperties: true, nullable: true }
+        variable_override: { type: object, additionalProperties: true, nullable: true }
+        status: { type: string, enum: [draft, active, archived] }
+        source: { type: string, enum: [preset, custom, imported] }
+        source_ref: { type: string, nullable: true }
+        version: { type: integer }
+        from_preset_id: { type: string, format: uuid, nullable: true }
+        created_by: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        published_at: { type: string, format: date-time, nullable: true }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateField" }
+        bindings:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateFieldBinding" }
+
+    TemplateSampleInput:
+      type: object
+      required: [template_id, sample_code, sample_name]
+      properties:
+        template_id: { type: string }
+        binding_id: { type: string, format: uuid, nullable: true }
+        sample_code: { type: string }
+        sample_name: { type: string }
+        description: { type: string }
+        content_override: { type: string }
+        css_override: { type: string }
+        style_override: { type: object, additionalProperties: true }
+        variable_override: { type: object, additionalProperties: true }
+        status: { type: string, enum: [draft, active, archived] }
+        source: { type: string, enum: [preset, custom, imported] }
+        source_ref: { type: string, nullable: true }
+        from_preset_id: { type: string, format: uuid, nullable: true }
+        fields:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateFieldInput" }
+        bindings:
+          type: array
+          items: { $ref: "#/components/schemas/TemplateFieldBindingInput" }
+
+    TemplateSampleMicroAdjust:
+      type: object
+      properties:
+        content_override: { type: string }
+        css_override: { type: string }
+        style_override: { type: object, additionalProperties: true }
+        variable_override: { type: object, additionalProperties: true }
+        reason: { type: string, description: 变更原因(写入修订) }
+
+    TemplateField:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        sample_id: { type: string, format: uuid }
+        field_key: { type: string }
+        field_label: { type: string }
+        field_type:
+          type: string
+          enum: [string, number, date, datetime, bool, enum, formula, aggregate]
+        field_group: { type: string, nullable: true }
+        required: { type: boolean }
+        default_value: {}
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              value: {}
+        formula: { type: string, nullable: true }
+        aggregate_source: { type: string, nullable: true }
+        sort_order: { type: integer }
+        description: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    TemplateFieldInput:
+      type: object
+      required: [field_key, field_label]
+      properties:
+        field_key: { type: string }
+        field_label: { type: string }
+        field_type:
+          type: string
+          enum: [string, number, date, datetime, bool, enum, formula, aggregate]
+        field_group: { type: string }
+        required: { type: boolean }
+        default_value: {}
+        options:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              value: {}
+        formula: { type: string }
+        aggregate_source: { type: string }
+        sort_order: { type: integer }
+        description: { type: string }
+
+    TemplateFieldBinding:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        sample_id: { type: string, format: uuid }
+        field_key: { type: string }
+        data_source_id: { type: string, format: uuid }
+        data_source_code: { type: string }
+        source_path: { type: string, nullable: true, description: '点号路径, 例: rows.0.name' }
+        parameters: { type: object, additionalProperties: true, nullable: true }
+        transform: { type: string, nullable: true, description: '转换函数 toUpper/toLower/toString/toNumber/toFixed(n)' }
+        fallback_value: {}
+        sort_order: { type: integer }
+
+    TemplateFieldBindingInput:
+      type: object
+      required: [field_key, data_source_id]
+      properties:
+        field_key: { type: string }
+        data_source_id: { type: string, format: uuid }
+        source_path: { type: string }
+        parameters: { type: object, additionalProperties: true }
+        transform: { type: string }
+        fallback_value: {}
+        sort_order: { type: integer }
+
+    SampleRevision:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        sample_id: { type: string, format: uuid }
+        revision: { type: integer }
+        change_type:
+          type: string
+          enum: [create, update, micro_adjust, publish, archive, rollback, clone]
+        change_summary: { type: string }
+        diff:
+          type: array
+          items: { type: object, additionalProperties: true }
+        snapshot: { type: object, additionalProperties: true }
+        operator: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+
+    TemplateDataSource:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        source_code: { type: string }
+        source_name: { type: string }
+        source_type:
+          type: string
+          enum: [constant, db_table, db_query, aggregate, api]
+        description: { type: string, nullable: true }
+        config: { type: object, additionalProperties: true }
+        output_schema:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              type: { type: string }
+              description: { type: string }
+        enabled: { type: boolean }
+        is_builtin: { type: boolean }
+        created_by: { type: string, format: uuid }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    TemplateDataSourceInput:
+      type: object
+      required: [source_code, source_name, source_type, config]
+      properties:
+        source_code: { type: string }
+        source_name: { type: string }
+        source_type:
+          type: string
+          enum: [constant, db_table, db_query, aggregate, api]
+        description: { type: string }
+        config: { type: object, additionalProperties: true }
+        output_schema:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              type: { type: string }
+              description: { type: string }
+        enabled: { type: boolean }
+
+    DataSourcePreviewResult:
+      type: object
+      properties:
+        data: {}
+        rows_count: { type: integer }
+        duration_ms: { type: integer }
+
+security:
+  - bearerAuth: []

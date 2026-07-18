@@ -1,0 +1,1 @@
+﻿src/utils/visualEditor/core/contractFormatting.ts(159,1): error TS1128: Declaration or statement expected.

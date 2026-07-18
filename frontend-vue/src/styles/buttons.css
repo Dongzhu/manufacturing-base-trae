@@ -1,0 +1,204 @@
+/**
+ * 全局按钮样式规范
+ * 统一所有页面按钮的视觉风格、尺寸与交互反馈
+ * 通过全局类名约定实现风格协调，避免各视图散落自定义样式
+ */
+
+/* ============ 1. 通用按钮基线 ============ */
+/* 桌面端默认使用 small 尺寸，保证信息密度与一致性 */
+.page .n-button,
+.dashboard .n-button {
+  transition: all 0.2s ease;
+}
+
+/* 按钮悬停效果增强 */
+.page .n-button:hover,
+.dashboard .n-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+/* Primary按钮悬停增强 */
+.page .n-button.n-button--primary-type:hover,
+.dashboard .n-button.n-button--primary-type:hover {
+  box-shadow: 0 2px 12px rgba(22, 93, 255, 0.35);
+}
+
+/* Error按钮悬停增强 */
+.page .n-button.n-button--error-type:hover,
+.dashboard .n-button.n-button--error-type:hover {
+  box-shadow: 0 2px 12px rgba(245, 63, 63, 0.35);
+}
+
+/* Success按钮悬停增强 */
+.page .n-button.n-button--success-type:hover,
+.dashboard .n-button.n-button--success-type:hover {
+  box-shadow: 0 2px 12px rgba(0, 180, 42, 0.35);
+}
+
+/* Warning按钮悬停增强 */
+.page .n-button.n-button--warning-type:hover,
+.dashboard .n-button.n-button--warning-type:hover {
+  box-shadow: 0 2px 12px rgba(255, 125, 0, 0.35);
+}
+
+/* 按钮按下效果 */
+.page .n-button:active,
+.dashboard .n-button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+/* 禁用态统一弱化 */
+.page .n-button:disabled,
+.page .n-button.n-button--disabled,
+.dashboard .n-button:disabled,
+.dashboard .n-button.n-button--disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ============ 2. 页面头部操作区 (page-actions) ============ */
+/* 头部操作按钮统一为 small 尺寸，主操作 primary、次操作 quaternary */
+.page-actions .n-button {
+  min-height: 36px;
+}
+
+@media (max-width: 767px) {
+  .page-actions .n-button {
+    min-height: var(--touch-target-min, 44px);
+    flex: 1 1 auto;
+  }
+}
+
+/* ============ 3. 返回按钮 (page-back) ============ */
+.page-back {
+  padding-left: 0 !important;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary) !important;
+}
+
+.page-back:hover {
+  color: var(--color-primary) !important;
+}
+
+/* ============ 4. 表格行操作列 (action-cell) ============ */
+/* 行操作按钮统一 quaternary + small，避免实心/次要混用 */
+.action-cell .n-button,
+.table-wrap .n-data-table-td .n-button {
+  min-height: 30px;
+  font-size: var(--font-size-sm);
+}
+
+/* 行操作中主操作(详情/查看)统一 primary quaternary */
+.action-cell .n-button.n-button--primary-type {
+  font-weight: 500;
+}
+
+/* 行操作中危险操作(删除)统一 error quaternary */
+.action-cell .n-button.n-button--error-type {
+  font-weight: 500;
+}
+
+/* ============ 5. 批量操作栏 (batch-bar) ============ */
+.batch-bar .n-button {
+  min-height: 32px;
+}
+
+.batch-bar .batch-info {
+  color: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+/* ============ 6. 弹窗底部操作区 (modal-footer-actions) ============ */
+.modal-footer-actions .n-button {
+  min-width: 88px;
+}
+
+/* NModal preset footer 默认右对齐，统一间距 */
+.n-modal .n-card__action {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* 弹窗内主操作(保存/确认)统一 primary + loading 反馈 */
+.n-modal .n-button.n-button--primary-type {
+  min-width: 88px;
+}
+
+/* ============ 7. 表单提交区 (form-actions) ============ */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--glass-border);
+}
+
+.form-actions .n-button {
+  min-width: 96px;
+  min-height: 38px;
+}
+
+@media (max-width: 767px) {
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions .n-button {
+    width: 100%;
+    min-height: var(--touch-target-min, 44px);
+  }
+}
+
+/* ============ 8. 筛选栏按钮 (filter-bar) ============ */
+.filter-bar .n-button {
+  min-height: 34px;
+}
+
+/* ============ 9. 空状态操作按钮 ============ */
+.empty-hint .n-button {
+  min-width: 120px;
+}
+
+/* ============ 10. 次级/幽灵按钮统一 ============ */
+/* quaternary 按钮悬停反馈统一 */
+.n-button.n-button--quaternary-type:hover {
+  opacity: 0.85;
+}
+
+/* ghost 按钮统一边框透明度 */
+.n-button.n-button--ghost {
+  border-color: var(--glass-border);
+}
+
+/* ============ 11. 移动端触摸目标统一 ============ */
+@media (max-width: 767px) {
+  /* 移动端所有可点击按钮满足触摸目标最小高度 */
+  .page .n-button:not(.n-button--tiny):not(.n-button--small) {
+    min-height: var(--touch-target-min, 44px);
+  }
+
+  /* 行操作按钮在移动端可适当增大 */
+  .action-cell .n-button {
+    min-height: 36px;
+  }
+}
+
+/* ============ 12. 加载/提交防抖视觉 ============ */
+.n-button.n-button--loading {
+  pointer-events: none;
+}
+
+/* ============ 13. 链接式按钮(跨模块导航) ============ */
+/* 跨模块导航按钮统一使用 quaternary 次要样式，避免与主操作混淆 */
+.nav-link-button {
+  font-size: var(--font-size-sm);
+}

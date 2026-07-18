@@ -1,0 +1,75 @@
+# Dependencies
+node_modules/
+vendor/
+.gradle/
+
+# Build outputs
+dist/
+build/
+target/
+bin/
+obj/
+out/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Python
+__pycache__/
+*.pyc
+
+# Java
+*.jar
+*.war
+*.ear
+*.class
+
+# Compiled files
+*.o
+*.so
+*.dll
+*.exe
+
+# Logs and temp
+*.log
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Lock files
+yarn.lock
+pnpm-lock.yaml
+Cargo.lock
+Gemfile.lock
+composer.lock
+
+# Local env files
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Compressed files
+*.zip
+*.tar.gz
+*.tar
+*.rar
+*.7z
+
+# Vite timestamp config files
+*.timestamp-*
+
+# TypeScript build info
+*.tsbuildinfo
+
+.fake

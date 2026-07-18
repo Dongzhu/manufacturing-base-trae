@@ -1,0 +1,117 @@
+/* ============================================================
+ * 赛博霓虹主题 (Cyber Neon)
+ * ------------------------------------------------------------
+ * 灵感来自 Cyberpunk 2077 / 赛博朋克科幻电影
+ * 紫黑底 + 霓虹粉 + 霓虹青，营造赛博未来都市氛围
+ * ============================================================ */
+
+[data-theme="cyber-neon"] {
+  /* 背景层级 —— 深紫黑渐变 */
+  --color-bg-base: #0a0118;
+  --color-bg-elevated: #14042a;
+  --color-bg-surface: #1c0a3a;
+  --color-bg-hover: rgba(255, 42, 109, 0.08);
+  --color-bg-active: rgba(255, 42, 109, 0.14);
+  --color-bg-selected: rgba(255, 42, 109, 0.2);
+
+  /* 渐变 —— 赛博夜色 */
+  --gradient-bg: linear-gradient(180deg, #0a0118 0%, #14042a 50%, #1c0a3a 100%);
+
+  /* 文字层级 —— 霓虹辉光感 (WCAG AA) */
+  --text-primary: rgba(255, 240, 250, 0.95);
+  --text-secondary: rgba(255, 200, 230, 0.84);
+  --text-tertiary: rgba(200, 160, 220, 0.66);
+  --text-disabled: rgba(150, 130, 180, 0.44);
+  --text-inverse: #0a0118;
+
+  /* 边框 —— 霓虹半透明 */
+  --border-color: rgba(255, 42, 109, 0.25);
+  --border-color-strong: rgba(5, 217, 232, 0.4);
+  --border-color-light: rgba(255, 42, 109, 0.12);
+  --glass-border: rgba(255, 42, 109, 0.2);
+
+  /* 语义色 —— 霓虹粉主色 */
+  --color-primary: #ff2a6d;
+  --color-primary-hover: #ff5e8f;
+  --color-primary-pressed: #d30060;
+  --color-primary-light: rgba(255, 42, 109, 0.18);
+
+  /* 主题专属色：霓虹青 */
+  --color-electric: #05d9e8;
+  --color-electric-light: rgba(5, 217, 232, 0.15);
+
+  /* 状态色 —— 赛博风 */
+  --color-success: #00ff9d;
+  --color-success-hover: #4dffb6;
+  --color-success-light: rgba(0, 255, 157, 0.14);
+
+  --color-warning: #ffdd00;
+  --color-warning-hover: #ffe64d;
+  --color-warning-light: rgba(255, 221, 0, 0.14);
+
+  --color-error: #ff2a6d;
+  --color-error-hover: #ff5e8f;
+  --color-error-light: rgba(255, 42, 109, 0.14);
+
+  --color-info: #05d9e8;
+  --color-info-light: rgba(5, 217, 232, 0.14);
+
+  /* 链接/强调色 */
+  --color-link: #05d9e8;
+  --color-accent: #d300c5;
+
+  /* 卡片 —— 深紫半透明 */
+  --color-card-bg: rgba(28, 10, 58, 0.72);
+  --color-card-border: rgba(255, 42, 109, 0.2);
+  --color-card-shadow: 0 4px 16px rgba(10, 1, 24, 0.7);
+
+  /* 输入框 */
+  --color-input-bg: rgba(20, 4, 42, 0.85);
+  --color-input-border: rgba(255, 42, 109, 0.3);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(255, 42, 109, 0.18);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(255, 42, 109, 0.4);
+  --scrollbar-track: rgba(20, 4, 42, 0.3);
+
+  /* 阴影 —— 霓虹光晕 */
+  --shadow-sm: 0 1px 3px rgba(10, 1, 24, 0.4);
+  --shadow-md: 0 4px 16px rgba(10, 1, 24, 0.6);
+  --shadow-lg: 0 8px 32px rgba(10, 1, 24, 0.7);
+  --shadow-focus: 0 0 0 2px rgba(255, 42, 109, 0.5);
+  --shadow-glow: 0 0 20px rgba(255, 42, 109, 0.4);
+
+  /* 遮罩 */
+  --color-overlay: rgba(5, 1, 15, 0.7);
+  --color-backdrop: rgba(10, 1, 24, 0.9);
+
+  /* 侧边栏 —— 深紫黑半透明 */
+  --sidebar-bg: rgba(14, 3, 28, 0.96);
+  --sidebar-item-text: rgba(255, 200, 230, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(255, 42, 109, 0.22);
+  --sidebar-item-hover-bg: rgba(255, 42, 109, 0.12);
+  --sidebar-group-text: rgba(255, 200, 230, 0.6);
+  --sidebar-arrow-color: rgba(255, 200, 230, 0.5);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(14, 3, 28, 0.88);
+  --topbar-bg-sticky: rgba(10, 1, 24, 0.98);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(14, 3, 28, 0.96);
+  --bottom-nav-border: rgba(255, 42, 109, 0.2);
+
+  /* 标签 */
+  --tag-bg: rgba(255, 42, 109, 0.18);
+  --tag-text: #ff5e8f;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(255, 42, 109, 0.25), rgba(211, 0, 197, 0.18));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #ff2a6d 0%, #d300c5 100%);
+}

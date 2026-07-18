@@ -1,0 +1,188 @@
+<h2>BOM 数据关联架构设计</h2>
+<p class="subtitle">你已选择「现代渐变风」+「沉浸式悬浮布局」，现在设计BOM数据与各业务环节的关联联动体系</p>
+
+<div class="section">
+  <div class="mockup" style="background: linear-gradient(135deg, #fdf4ff 0%, #f0f9ff 100%); padding: 24px;">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="color:#7c3aed; font-weight:700; font-size:15px; margin-bottom:4px;">🏗️ BOM 数据层级与关联架构</div>
+      <div style="color:#94a3b8; font-size:11px;">项目 → 批次 → 产品 → 组件/物料 → 工序/成本/工艺 全链路联动</div>
+    </div>
+    
+    <div style="display:flex; flex-direction:column; gap:12px; align-items:center;">
+      <div style="background:linear-gradient(135deg,#8b5cf6,#a855f7); color:white; padding:14px 32px; border-radius:16px; font-size:13px; font-weight:600; box-shadow:0 8px 24px rgba(139,92,246,0.3); min-width:280px; text-align:center;">
+        <div style="font-size:16px; margin-bottom:4px;">📁 项目 (Project)</div>
+        <div style="font-size:10px; opacity:0.9; font-weight:400;">PRJ-PG-11 · 天津变电站视频AI巡检</div>
+      </div>
+      
+      <div style="width:2px; height:20px; background:linear-gradient(180deg,#a855f7,#10b981);"></div>
+      
+      <div style="display:flex; gap:24px;">
+        <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+          <div style="background:linear-gradient(135deg,#10b981,#059669); color:white; padding:12px 24px; border-radius:14px; font-size:12px; font-weight:600; box-shadow:0 6px 20px rgba(16,185,129,0.25); min-width:200px; text-align:center;">
+            <div style="font-size:14px; margin-bottom:3px;">📦 批次A (Batch)</div>
+            <div style="font-size:9px; opacity:0.9; font-weight:400;">BATCH-2026-001 · 一期设备</div>
+          </div>
+          <div style="width:2px; height:16px; background:linear-gradient(180deg,#059669,#f59e0b);"></div>
+          <div style="display:flex; gap:12px;">
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706); color:white; padding:10px 16px; border-radius:12px; font-size:11px; font-weight:600; box-shadow:0 4px 16px rgba(245,158,11,0.25); text-align:center;">
+              <div style="font-size:12px; margin-bottom:2px;">📄 产品1</div>
+              <div style="font-size:8px; opacity:0.9; font-weight:400;">摄像机组件</div>
+            </div>
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706); color:white; padding:10px 16px; border-radius:12px; font-size:11px; font-weight:600; box-shadow:0 4px 16px rgba(245,158,11,0.25); text-align:center;">
+              <div style="font-size:12px; margin-bottom:2px;">📄 产品2</div>
+              <div style="font-size:8px; opacity:0.9; font-weight:400;">NVR设备</div>
+            </div>
+          </div>
+        </div>
+        
+        <div style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+          <div style="background:linear-gradient(135deg,#10b981,#059669); color:white; padding:12px 24px; border-radius:14px; font-size:12px; font-weight:600; box-shadow:0 6px 20px rgba(16,185,129,0.25); min-width:200px; text-align:center;">
+            <div style="font-size:14px; margin-bottom:3px;">📦 批次B (Batch)</div>
+            <div style="font-size:9px; opacity:0.9; font-weight:400;">BATCH-2026-002 · 二期施工</div>
+          </div>
+          <div style="width:2px; height:16px; background:linear-gradient(180deg,#059669,#f59e0b);"></div>
+          <div style="display:flex; gap:12px;">
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706); color:white; padding:10px 16px; border-radius:12px; font-size:11px; font-weight:600; box-shadow:0 4px 16px rgba(245,158,11,0.25); text-align:center;">
+              <div style="font-size:12px; margin-bottom:2px;">📄 产品3</div>
+              <div style="font-size:8px; opacity:0.9; font-weight:400;">交换机</div>
+            </div>
+            <div style="background:linear-gradient(135deg,#f59e0b,#d97706); color:white; padding:10px 16px; border-radius:12px; font-size:11px; font-weight:600; box-shadow:0 4px 16px rgba(245,158,11,0.25); text-align:center;">
+              <div style="font-size:12px; margin-bottom:2px;">📄 产品4</div>
+              <div style="font-size:8px; opacity:0.9; font-weight:400;">存储设备</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div style="display:flex; gap:12px; margin-top:24px; justify-content:center; flex-wrap:wrap;">
+      <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(239,68,68,0.2); border-radius:12px; padding:12px 16px; box-shadow:0 4px 12px rgba(239,68,68,0.1);">
+        <div style="color:#ef4444; font-weight:600; font-size:11px; margin-bottom:4px;">🔧 组件/物料</div>
+        <div style="color:#64748b; font-size:9px;">BOMItem · Material</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(59,130,246,0.2); border-radius:12px; padding:12px 16px; box-shadow:0 4px 12px rgba(59,130,246,0.1);">
+        <div style="color:#3b82f6; font-weight:600; font-size:11px; margin-bottom:4px;">⚙️ 工艺路线</div>
+        <div style="color:#64748b; font-size:9px;">Route · Operation</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(16,185,129,0.2); border-radius:12px; padding:12px 16px; box-shadow:0 4px 12px rgba(16,185,129,0.1);">
+        <div style="color:#10b981; font-weight:600; font-size:11px; margin-bottom:4px;">💰 成本核算</div>
+        <div style="color:#64748b; font-size:9px;">CostBreakdown</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(245,158,11,0.2); border-radius:12px; padding:12px 16px; box-shadow:0 4px 12px rgba(245,158,11,0.1);">
+        <div style="color:#f59e0b; font-weight:600; font-size:11px; margin-bottom:4px;">📋 工程变更</div>
+        <div style="color:#64748b; font-size:9px;">ECR/ECO</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.9); backdrop-filter:blur(8px); border:1px solid rgba(139,92,246,0.2); border-radius:12px; padding:12px 16px; box-shadow:0 4px 12px rgba(139,92,246,0.1);">
+        <div style="color:#8b5cf6; font-weight:600; font-size:11px; margin-bottom:4px;">🔗 同步规则</div>
+        <div style="color:#64748b; font-size:9px;">SyncRule</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cards" style="margin-top:20px;">
+  <div class="card" data-choice="data-full" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup" style="background: linear-gradient(135deg, #fdf4ff 0%, #f0f9ff 100%); padding:16px; height:180px;">
+        <div style="color:#7c3aed; font-weight:600; font-size:12px; margin-bottom:12px;">🔄 全链路实时联动方案</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:linear-gradient(135deg,#10b981,#059669); color:white; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">1</span>
+            <span style="font-size:10px; color:#374151; flex:1;">项目BOM变更 → 自动同步到所有关联批次</span>
+            <span style="background:rgba(16,185,129,0.1); color:#059669; padding:2px 8px; border-radius:6px; font-size:9px;">实时</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:linear-gradient(135deg,#3b82f6,#2563eb); color:white; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">2</span>
+            <span style="font-size:10px; color:#374151; flex:1;">批次BOM拆解 → 自动创建对应产品BOM</span>
+            <span style="background:rgba(59,130,246,0.1); color:#2563eb; padding:2px 8px; border-radius:6px; font-size:9px;">自动</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:linear-gradient(135deg,#f59e0b,#d97706); color:white; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">3</span>
+            <span style="font-size:10px; color:#374151; flex:1;">物料变更 → 反查影响所有BOM并通知</span>
+            <span style="background:rgba(245,158,11,0.1); color:#d97706; padding:2px 8px; border-radius:6px; font-size:9px;">智能</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:linear-gradient(135deg,#8b5cf6,#7c3aed); color:white; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">4</span>
+            <span style="font-size:10px; color:#374151; flex:1;">成本/工艺更新 → 自动重算所有上层BOM</span>
+            <span style="background:rgba(139,92,246,0.1); color:#7c3aed; padding:2px 8px; border-radius:6px; font-size:9px;">级联</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>方案一 · 全链路实时联动 <span style="background:linear-gradient(135deg,#fdf4ff,#f0f9ff); color:#7c3aed; font-size:10px; padding:2px 8px; border-radius:10px; margin-left:8px; border:1px solid rgba(139,92,246,0.2);">推荐</span></h3>
+      <p>基于SyncRule同步规则引擎，项目↔批次↔产品↔组件全链路双向/单向同步，变更自动级联，实时通知</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="data-manual" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup" style="background: linear-gradient(135deg, #fdf4ff 0%, #f0f9ff 100%); padding:16px; height:180px;">
+        <div style="color:#7c3aed; font-weight:600; font-size:12px; margin-bottom:12px;">📋 手动确认+审批方案</div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:rgba(148,163,184,0.2); color:#64748b; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">1</span>
+            <span style="font-size:10px; color:#374151; flex:1;">项目变更 → 生成变更通知待确认</span>
+            <span style="background:rgba(148,163,184,0.15); color:#64748b; padding:2px 8px; border-radius:6px; font-size:9px;">需确认</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:rgba(148,163,184,0.2); color:#64748b; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">2</span>
+            <span style="font-size:10px; color:#374151; flex:1;">批次拆解 → 向导式手动创建产品BOM</span>
+            <span style="background:rgba(148,163,184,0.15); color:#64748b; padding:2px 8px; border-radius:6px; font-size:9px;">向导式</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:rgba(148,163,184,0.2); color:#64748b; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">3</span>
+            <span style="font-size:10px; color:#374151; flex:1;">物料变更 → 影响清单供人工决策</span>
+            <span style="background:rgba(148,163,184,0.15); color:#64748b; padding:2px 8px; border-radius:6px; font-size:9px;">人工决策</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="width:24px; height:24px; background:rgba(148,163,184,0.2); color:#64748b; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600;">4</span>
+            <span style="font-size:10px; color:#374151; flex:1;">成本重算 → 点击按钮手动触发</span>
+            <span style="background:rgba(148,163,184,0.15); color:#64748b; padding:2px 8px; border-radius:6px; font-size:9px;">手动触发</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>方案二 · 手动确认+审批</h3>
+      <p>变更先通知，用户确认后才同步，所有拆解/更新操作都有向导和审批流程，安全可控</p>
+    </div>
+  </div>
+</div>
+
+<div class="cards" style="margin-top:16px;">
+  <div class="card" data-choice="data-hybrid" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup" style="background: linear-gradient(135deg, #fdf4ff 0%, #f0f9ff 100%); padding:16px; height:120px;">
+        <div style="color:#7c3aed; font-weight:600; font-size:12px; margin-bottom:10px;">⚡ 混合智能联动方案</div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:10px;">
+          <div style="background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); border-radius:8px; padding:8px;">
+            <div style="color:#059669; font-weight:600; margin-bottom:3px;">✓ 自动联动</div>
+            <div style="color:#64748b; font-size:9px;">下拉选择联动、面包屑更新、状态标记</div>
+          </div>
+          <div style="background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); border-radius:8px; padding:8px;">
+            <div style="color:#d97706; font-weight:600; margin-bottom:3px;">⚡ 智能建议</div>
+            <div style="color:#64748b; font-size:9px;">结构变更建议、成本影响预览</div>
+          </div>
+          <div style="background:rgba(59,130,246,0.08); border:1px solid rgba(59,130,246,0.2); border-radius:8px; padding:8px;">
+            <div style="color:#2563eb; font-weight:600; margin-bottom:3px;">🔔 通知确认</div>
+            <div style="color:#64748b; font-size:9px;">重大变更通知、跨项目同步审批</div>
+          </div>
+          <div style="background:rgba(139,92,246,0.08); border:1px solid rgba(139,92,246,0.2); border-radius:8px; padding:8px;">
+            <div style="color:#7c3aed; font-weight:600; margin-bottom:3px;">🔄 一键同步</div>
+            <div style="color:#64748b; font-size:9px;">批量同步按钮、可配置同步规则</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>方案三 · 混合智能联动</h3>
+      <p>小变更自动+大变更审批+智能建议+一键同步，平衡自动化与可控性，用户体验最佳</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <p class="label" style="margin-bottom:8px;">💡 提示</p>
+  <p style="color:#64748b; font-size:14px;">点击选择你偏好的数据联动方案，或在终端告诉我你的想法，比如"方案一但重要变更需要审批"之类的定制需求。</p>
+</div>

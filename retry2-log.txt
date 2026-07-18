@@ -1,0 +1,169 @@
+﻿[2026-06-23 05:22:54] ========== RETRY BATCH STARTED (skip > 500MB) ==========
+[2026-06-23 05:26:23] Small projects (<=500MB): 50
+[2026-06-23 05:26:23] Big projects (>500MB): 6
+[2026-06-23 05:26:23]   BIG SKIP: AdminPanel (1718.4 MB)
+[2026-06-23 05:26:23]   BIG SKIP: ai-autodev (679.1 MB)
+[2026-06-23 05:26:23]   BIG SKIP: edgeVideo_v1.2 (3108.7 MB)
+[2026-06-23 05:26:23]   BIG SKIP: edgeVideo_v2.1 (2933.8 MB)
+[2026-06-23 05:26:23]   BIG SKIP: golangProjects (8336.6 MB)
+[2026-06-23 05:26:23]   BIG SKIP: worldview-demo (577.8 MB)
+[2026-06-23 05:26:23] [1/50] Processing: aizijian (477.7 MB)
+[2026-06-23 05:27:00]   Gitee OK: aizijian
+[2026-06-23 05:27:20]   GitHub FAIL: aizijian
+[2026-06-23 05:27:20] [2/50] Processing: edgevideo_dev (38.2 MB)
+[2026-06-23 05:29:32]   Gitee OK: edgevideo_dev
+[2026-06-23 05:29:53]   GitHub FAIL: edgevideo_dev
+[2026-06-23 05:29:53] [3/50] Processing: edgeVideo_test (0 MB)
+[2026-06-23 05:29:56]   Gitee OK: edgeVideo_test
+[2026-06-23 05:30:16]   GitHub FAIL: edgeVideo_test
+[2026-06-23 05:30:16] [4/50] Processing: edgeVideo_v0.13 (81.8 MB)
+[2026-06-23 05:30:39]   Gitee OK: edgeVideo_v0.13
+[2026-06-23 05:31:00]   GitHub FAIL: edgeVideo_v0.13
+[2026-06-23 05:31:00] [5/50] Processing: edgeVideo-v0.7 (19.3 MB)
+[2026-06-23 05:31:06]   Gitee OK: edgeVideo-v0.7
+[2026-06-23 05:31:28]   GitHub FAIL: edgeVideo-v0.7
+[2026-06-23 05:31:28] [6/50] Processing: edgeVideo-v0.8 (19.5 MB)
+[2026-06-23 05:31:34]   Gitee OK: edgeVideo-v0.8
+[2026-06-23 05:31:55]   GitHub FAIL: edgeVideo-v0.8
+[2026-06-23 05:31:55] [7/50] Processing: edgeVideo-v0.9 (20.1 MB)
+[2026-06-23 05:32:01]   Gitee OK: edgeVideo-v0.9
+[2026-06-23 05:32:23]   GitHub FAIL: edgeVideo-v0.9
+[2026-06-23 05:32:23] [8/50] Processing: edgeVideo-v1.1 (83.2 MB)
+[2026-06-23 05:32:43]   Gitee OK: edgeVideo-v1.1
+[2026-06-23 05:33:18]   GitHub FAIL: edgeVideo-v1.1
+[2026-06-23 05:33:18] [9/50] Processing: egdeVideo_dev_1.1.2beta (81.3 MB)
+[2026-06-23 05:33:40]   Gitee OK: egdeVideo_dev_1.1.2beta
+[2026-06-23 05:34:01]   GitHub FAIL: egdeVideo_dev_1.1.2beta
+[2026-06-23 05:34:01] [10/50] Processing: ev (17.9 MB)
+[2026-06-23 05:34:07]   Gitee OK: ev
+[2026-06-23 05:34:29]   GitHub FAIL: ev
+[2026-06-23 05:34:29] [11/50] Processing: ev-0.1 (16.6 MB)
+[2026-06-23 05:34:34]   Gitee OK: ev-0.1
+[2026-06-23 05:34:56]   GitHub FAIL: ev-0.1
+[2026-06-23 05:34:56] [12/50] Processing: ev-0.2 (18.2 MB)
+[2026-06-23 05:35:03]   Gitee OK: ev-0.2
+[2026-06-23 05:35:24]   GitHub FAIL: ev-0.2
+[2026-06-23 05:35:24] [13/50] Processing: frontend_ICU (1.7 MB)
+[2026-06-23 05:35:29]   Gitee OK: frontend_ICU
+[2026-06-23 05:35:50]   GitHub FAIL: frontend_ICU
+[2026-06-23 05:35:50] [14/50] Processing: gaea-gb28181-pro (356.2 MB)
+[2026-06-23 05:36:38]   Gitee OK: gaea-gb28181-pro
+[2026-06-23 05:36:40]   GitHub OK: gaea-gb28181-pro
+[2026-06-23 05:36:40] [15/50] Processing: gaea-gb28181-pro_v0.1 (336 MB)
+[2026-06-23 05:37:28]   Gitee OK: gaea-gb28181-pro_v0.1
+[2026-06-23 05:37:48]   GitHub FAIL: gaea-gb28181-pro_v0.1
+[2026-06-23 05:37:48] [16/50] Processing: gaea-gb28181-pro_v0.2 (336.9 MB)
+[2026-06-23 05:38:38]   Gitee OK: gaea-gb28181-pro_v0.2
+[2026-06-23 05:38:59]   GitHub FAIL: gaea-gb28181-pro_v0.2
+[2026-06-23 05:38:59] [17/50] Processing: gemma (1.5 MB)
+[2026-06-23 05:39:05]   Gitee OK: gemma
+[2026-06-23 05:39:26]   GitHub FAIL: gemma
+[2026-06-23 05:39:26] [18/50] Processing: gemma.cpp (2.6 MB)
+[2026-06-23 05:39:31]   Gitee OK: gemma.cpp
+[2026-06-23 05:39:53]   GitHub FAIL: gemma.cpp
+[2026-06-23 05:39:53] [19/50] Processing: gemma_pytorch (9.9 MB)
+[2026-06-23 05:40:00]   Gitee OK: gemma_pytorch
+[2026-06-23 05:42:16]   GitHub FAIL: gemma_pytorch
+[2026-06-23 05:42:16] [20/50] Processing: gemma-linux (93.3 MB)
+[2026-06-23 05:42:48]   Gitee OK: gemma-linux
+[2026-06-23 05:43:09]   GitHub FAIL: gemma-linux
+[2026-06-23 05:43:09] [21/50] Processing: git-platform (3.7 MB)
+[2026-06-23 05:43:14]   Gitee OK: git-platform
+[2026-06-23 05:43:31]   GitHub OK: git-platform
+[2026-06-23 05:43:31] [22/50] Processing: go2rtc (2.5 MB)
+[2026-06-23 05:43:37]   Gitee OK: go2rtc
+[2026-06-23 05:43:38]   GitHub OK: go2rtc
+[2026-06-23 05:43:38] [23/50] Processing: go-demo (0 MB)
+[2026-06-23 05:43:40]   Gitee OK: go-demo
+[2026-06-23 05:43:42]   GitHub OK: go-demo
+[2026-06-23 05:43:42] [24/50] Processing: go-projects (0 MB)
+[2026-06-23 05:43:44]   Gitee OK: go-projects
+[2026-06-23 05:43:46]   GitHub OK: go-projects
+[2026-06-23 05:43:46] [25/50] Processing: happy-world-game-platform (107.4 MB)
+[2026-06-23 05:43:57]   Gitee OK: happy-world-game-platform
+[2026-06-23 05:43:58]   GitHub OK: happy-world-game-platform
+[2026-06-23 05:43:58] [26/50] Processing: intelligent_AI_Development_tools (242.8 MB)
+[2026-06-23 05:44:03]   Gitee OK: intelligent_AI_Development_tools
+[2026-06-23 05:44:08]   GitHub OK: intelligent_AI_Development_tools
+[2026-06-23 05:44:08] [27/50] Processing: iot-wsn-all (5.8 MB)
+[2026-06-23 05:44:14]   Gitee OK: iot-wsn-all
+[2026-06-23 05:44:19]   GitHub OK: iot-wsn-all
+[2026-06-23 05:44:19] [28/50] Processing: langchainProjects (0 MB)
+[2026-06-23 05:44:22]   Gitee OK: langchainProjects
+[2026-06-23 05:44:24]   GitHub OK: langchainProjects
+[2026-06-23 05:44:24] [29/50] Processing: Linux-projects (0 MB)
+[2026-06-23 05:44:27]   Gitee OK: Linux-projects
+[2026-06-23 05:44:28]   GitHub FAIL: Linux-projects
+[2026-06-23 05:44:28] [30/50] Processing: manufacturing-base (5 MB)
+[2026-06-23 05:44:33]   Gitee OK: manufacturing-base
+[2026-06-23 05:44:38]   GitHub OK: manufacturing-base
+[2026-06-23 05:44:38] [31/50] Processing: money-maker (0.2 MB)
+[2026-06-23 05:44:41]   Gitee OK: money-maker
+[2026-06-23 05:44:44]   GitHub OK: money-maker
+[2026-06-23 05:44:44] [32/50] Processing: mvp_tools (0.1 MB)
+[2026-06-23 05:44:47]   Gitee OK: mvp_tools
+[2026-06-23 05:44:50]   GitHub OK: mvp_tools
+[2026-06-23 05:44:50] [33/50] Processing: openclaw (78.3 MB)
+[2026-06-23 05:45:02]   Gitee OK: openclaw
+[2026-06-23 05:45:03]   GitHub OK: openclaw
+[2026-06-23 05:45:03] [34/50] Processing: power_ai (15.9 MB)
+[2026-06-23 05:45:09]   Gitee OK: power_ai
+[2026-06-23 05:45:10]   GitHub OK: power_ai
+[2026-06-23 05:45:10] [35/50] Processing: power_ai_migration (10.4 MB)
+[2026-06-23 05:45:16]   Gitee OK: power_ai_migration
+[2026-06-23 05:45:17]   GitHub OK: power_ai_migration
+[2026-06-23 05:45:17] [36/50] Processing: power_ai-rearch (15.2 MB)
+[2026-06-23 05:45:23]   Gitee OK: power_ai-rearch
+[2026-06-23 05:45:25]   GitHub OK: power_ai-rearch
+[2026-06-23 05:45:25] [37/50] Processing: PPC (18.4 MB)
+[2026-06-23 05:45:33]   Gitee OK: PPC
+[2026-06-23 05:45:34]   GitHub FAIL: PPC
+[2026-06-23 05:45:34] [38/50] Processing: RealWorld (0.5 MB)
+[2026-06-23 05:45:37]   Gitee OK: RealWorld
+[2026-06-23 05:45:39]   GitHub OK: RealWorld
+[2026-06-23 05:45:39] [39/50] Processing: SDK (266.1 MB)
+[2026-06-23 05:46:15]   Gitee OK: SDK
+[2026-06-23 05:46:16]   GitHub OK: SDK
+[2026-06-23 05:46:16] [40/50] Processing: static (278.3 MB)
+[2026-06-23 05:46:34]   Gitee OK: static
+[2026-06-23 05:46:35]   GitHub FAIL: static
+[2026-06-23 05:46:35] [41/50] Processing: test-project (0.1 MB)
+[2026-06-23 05:46:38]   Gitee OK: test-project
+[2026-06-23 05:46:40]   GitHub OK: test-project
+[2026-06-23 05:46:40] [42/50] Processing: ui (0 MB)
+[2026-06-23 05:46:43]   Gitee OK: ui
+[2026-06-23 05:46:45]   GitHub OK: ui
+[2026-06-23 05:46:45] [43/50] Processing: UI-edgeVideo (21.6 MB)
+[2026-06-23 05:46:54]   Gitee OK: UI-edgeVideo
+[2026-06-23 05:46:55]   GitHub OK: UI-edgeVideo
+[2026-06-23 05:46:55] [44/50] Processing: universal-scaffold (0.2 MB)
+[2026-06-23 05:46:59]   Gitee OK: universal-scaffold
+[2026-06-23 05:47:00]   GitHub FAIL: universal-scaffold
+[2026-06-23 05:47:00] [45/50] Processing: videoai (3.9 MB)
+[2026-06-23 05:47:05]   Gitee OK: videoai
+[2026-06-23 05:48:30]   GitHub FAIL: videoai
+[2026-06-23 05:48:30] [46/50] Processing: video-sdk-allinone (2.8 MB)
+[2026-06-23 05:48:36]   Gitee OK: video-sdk-allinone
+[2026-06-23 05:48:57]   GitHub FAIL: video-sdk-allinone
+[2026-06-23 05:48:57] [47/50] Processing: worldview-demo2 (116 MB)
+[2026-06-23 05:50:21]   Gitee FAIL: worldview-demo2
+[2026-06-23 05:50:41]   GitHub OK: worldview-demo2
+[2026-06-23 05:50:41] [48/50] Processing: 开发优化提示词 (0 MB)
+[2026-06-23 05:50:42]   Gitee FAIL: 开发优化提示词
+[2026-06-23 05:50:43]   GitHub FAIL: 开发优化提示词
+[2026-06-23 05:50:43] [49/50] Processing: 临时文稿 (0 MB)
+[2026-06-23 05:50:44]   Gitee FAIL: 临时文稿
+[2026-06-23 05:51:06]   GitHub FAIL: 临时文稿
+[2026-06-23 05:51:06] [50/50] Processing: 新建文件夹 (0 MB)
+[2026-06-23 05:51:07]   Gitee FAIL: 新建文件夹
+[2026-06-23 05:51:28]   GitHub FAIL: 新建文件夹
+[2026-06-23 05:51:28] ========== RETRY BATCH COMPLETE ==========
+[2026-06-23 05:51:28] GitHub: 22 OK, 28 FAIL
+[2026-06-23 05:51:28] Gitee: 46 OK, 4 FAIL
+[2026-06-23 05:51:28] Big projects skipped: 6
+[2026-06-23 05:51:28]   NEEDS MANUAL: AdminPanel (1718.4 MB)
+[2026-06-23 05:51:28]   NEEDS MANUAL: ai-autodev (679.1 MB)
+[2026-06-23 05:51:28]   NEEDS MANUAL: edgeVideo_v1.2 (3108.7 MB)
+[2026-06-23 05:51:29]   NEEDS MANUAL: edgeVideo_v2.1 (2933.8 MB)
+[2026-06-23 05:51:29]   NEEDS MANUAL: golangProjects (8336.6 MB)
+[2026-06-23 05:51:29]   NEEDS MANUAL: worldview-demo (577.8 MB)

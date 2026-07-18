@@ -1,0 +1,143 @@
+================================================================
+  制造业管理系统 — 13模块 CRUD 测试工具
+  目标: http://localhost:8080/api/v1
+================================================================
+
+【步骤 1】登录获取 Token
+  [PASS] Auth - Login  (token=eyJhbGciOiJIUzI1NiIsInR5......)
+
+【步骤 2】获取关联数据 ID
+  ✓ project_id = 012066eb-4ee8-44...
+  ✓ supplier_id = 0c31de18-c20c-48...
+  ✓ material_id = 163f08e9-0d99-4d...
+  ✓ customer_id = d341db7e-c488-4d...
+  ✓ product_id = d4e283e7-bcbb-42...
+
+【步骤 3】逐模块 CRUD 测试
+
+── 1. Contract ──
+  [PASS] Contract - Create  (id=CT26071655a8aa4c...)
+  [PASS] Contract - Read  (id=CT26071655a8aa4c... 一致)
+  [PASS] Contract - Update
+  [PASS] Contract - Delete
+
+── 2. Supplier ──
+  [PASS] Supplier - Create  (id=SUP260716229ea16...)
+  [PASS] Supplier - Read  (id=SUP260716229ea16... 一致)
+  [PASS] Supplier - Update
+  [PASS] Supplier - Delete
+
+── 3. Material ──
+  [PASS] Material - Create  (id=MAT260716a5ca91b...)
+  [PASS] Material - Read  (id=MAT260716a5ca91b... 一致)
+  [PASS] Material - Update
+  [PASS] Material - Delete
+
+── 4. Customer ──
+  [PASS] Customer - Create  (id=CUS26071605356d6...)
+  [PASS] Customer - Read  (id=CUS26071605356d6... 一致)
+  [PASS] Customer - Update
+  [PASS] Customer - Delete
+
+── 5. Product ──
+  [PASS] Product - Create  (id=PRD2607165b9a8a4...)
+  [PASS] Product - Read  (id=PRD2607165b9a8a4... 一致)
+  [PASS] Product - Update
+  [PASS] Product - Delete
+
+── 6. PurchaseOrder ──
+  [FAIL] PurchaseOrder - Create  (HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'XP202607160001' for key 'purchase_orders.purchase_order_no'","trace_id":"607acf87-92f3-409c-b6d6-f4a4c3c1c968","timestamp":"2026-07-16T09:54...)
+
+── 7. SalesOrder ──
+  [PASS] SalesOrder - Create  (id=SO2607165964ae90...)
+  [PASS] SalesOrder - Read  (id=SO2607165964ae90... 一致)
+  [PASS] SalesOrder - Update
+  [PASS] SalesOrder - Delete
+
+── 8. ProductionOrder ──
+  [FAIL] ProductionOrder - Create  (HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'MO202607160001' for key 'production_orders.production_order_no'","trace_id":"ce290072-a506-41e0-a059-101da399090e","timestamp":"2026-07-16T0...)
+
+── 9. QualityInspection ──
+  [PASS] QualityInspection - Create  (id=QI2607164739ed01...)
+  [PASS] QualityInspection - Read  (id=QI2607164739ed01... 一致)
+  [FAIL] QualityInspection - Update  (HTTP 400: {"code":400,"message":"仅待检可编辑","trace_id":"c3a3fb3a-365f-4523-8523-845088fc04fa","timestamp":"2026-07-16T09:54:22Z"})
+
+── 10. Warehouse ──
+  [PASS] Warehouse - Create  (id=WH26071609f34a33...)
+  [PASS] Warehouse - Read  (id=WH26071609f34a33... 一致)
+  [PASS] Warehouse - Update
+  [PASS] Warehouse - Delete
+
+── 11. Invoice ──
+  [PASS] Invoice - Create  (id=INV26071605a05bd...)
+  [PASS] Invoice - Read  (id=INV26071605a05bd... 一致)
+  [PASS] Invoice - Update
+  [PASS] Invoice - Delete
+
+── 12. BOM ──
+  [FAIL] BOM - Create  (HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'BOM-d4e283e7-bcbb-42ba-9783-966ee6bc54e0-1.0' for key 'boms.bom_no'","trace_id":"7c65cdbf-7ac4-439e-bccc-7e274d919d6a","timestamp":"2026-07-...)
+
+── 13. FieldDocument ──
+  [PASS] FieldDocument - Create  (id=FD26071662e896ae...)
+  [PASS] FieldDocument - Read  (id=FD26071662e896ae... 一致)
+  [PASS] FieldDocument - Update
+  [PASS] FieldDocument - Delete
+
+
+================================================================
+                        CRUD 测试结果汇总                         
+================================================================
+#    结果       模块                     操作       详情
+------------------------------------------------------------------------------
+1    PASS     Auth                   Login    token=eyJhbGciOiJIUzI1NiIsInR5......
+2    PASS     Contract               Create   id=CT26071655a8aa4c...
+3    PASS     Contract               Read     id=CT26071655a8aa4c... 一致
+4    PASS     Contract               Update   
+5    PASS     Contract               Delete   
+6    PASS     Supplier               Create   id=SUP260716229ea16...
+7    PASS     Supplier               Read     id=SUP260716229ea16... 一致
+8    PASS     Supplier               Update   
+9    PASS     Supplier               Delete   
+10   PASS     Material               Create   id=MAT260716a5ca91b...
+11   PASS     Material               Read     id=MAT260716a5ca91b... 一致
+12   PASS     Material               Update   
+13   PASS     Material               Delete   
+14   PASS     Customer               Create   id=CUS26071605356d6...
+15   PASS     Customer               Read     id=CUS26071605356d6... 一致
+16   PASS     Customer               Update   
+17   PASS     Customer               Delete   
+18   PASS     Product                Create   id=PRD2607165b9a8a4...
+19   PASS     Product                Read     id=PRD2607165b9a8a4... 一致
+20   PASS     Product                Update   
+21   PASS     Product                Delete   
+22   FAIL     PurchaseOrder          Create   HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'XP202607160001' for key 'purchase_orders.purchase_order_no'","trace_id":"607acf87-92f3-409c-b6d6-f4a4c3c1c968","timestamp":"2026-07-16T09:54...
+23   PASS     SalesOrder             Create   id=SO2607165964ae90...
+24   PASS     SalesOrder             Read     id=SO2607165964ae90... 一致
+25   PASS     SalesOrder             Update   
+26   PASS     SalesOrder             Delete   
+27   FAIL     ProductionOrder        Create   HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'MO202607160001' for key 'production_orders.production_order_no'","trace_id":"ce290072-a506-41e0-a059-101da399090e","timestamp":"2026-07-16T0...
+28   PASS     QualityInspection      Create   id=QI2607164739ed01...
+29   PASS     QualityInspection      Read     id=QI2607164739ed01... 一致
+30   FAIL     QualityInspection      Update   HTTP 400: {"code":400,"message":"仅待检可编辑","trace_id":"c3a3fb3a-365f-4523-8523-845088fc04fa","timestamp":"2026-07-16T09:54:22Z"}
+31   PASS     Warehouse              Create   id=WH26071609f34a33...
+32   PASS     Warehouse              Read     id=WH26071609f34a33... 一致
+33   PASS     Warehouse              Update   
+34   PASS     Warehouse              Delete   
+35   PASS     Invoice                Create   id=INV26071605a05bd...
+36   PASS     Invoice                Read     id=INV26071605a05bd... 一致
+37   PASS     Invoice                Update   
+38   PASS     Invoice                Delete   
+39   FAIL     BOM                    Create   HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'BOM-d4e283e7-bcbb-42ba-9783-966ee6bc54e0-1.0' for key 'boms.bom_no'","trace_id":"7c65cdbf-7ac4-439e-bccc-7e274d919d6a","timestamp":"2026-07-...
+40   PASS     FieldDocument          Create   id=FD26071662e896ae...
+41   PASS     FieldDocument          Read     id=FD26071662e896ae... 一致
+42   PASS     FieldDocument          Update   
+43   PASS     FieldDocument          Delete   
+------------------------------------------------------------------------------
+总计: 39 通过 / 4 失败 / 43 项 (90.7%)
+================================================================
+
+失败详情:
+  [PurchaseOrder] Create - HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'XP202607160001' for key 'purchase_orders.purchase_order_no'","trace_id":"607acf87-92f3-409c-b6d6-f4a4c3c1c968","timestamp":"2026-07-16T09:54...
+  [ProductionOrder] Create - HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'MO202607160001' for key 'production_orders.production_order_no'","trace_id":"ce290072-a506-41e0-a059-101da399090e","timestamp":"2026-07-16T0...
+  [QualityInspection] Update - HTTP 400: {"code":400,"message":"仅待检可编辑","trace_id":"c3a3fb3a-365f-4523-8523-845088fc04fa","timestamp":"2026-07-16T09:54:22Z"}
+  [BOM] Create - HTTP 400: {"code":400,"message":"Error 1062 (23000): Duplicate entry 'BOM-d4e283e7-bcbb-42ba-9783-966ee6bc54e0-1.0' for key 'boms.bom_no'","trace_id":"7c65cdbf-7ac4-439e-bccc-7e274d919d6a","timestamp":"2026-07-...

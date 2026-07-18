@@ -1,0 +1,273 @@
+/* ============================================================
+ * 电力蓝主题（Power Blue）
+ * ------------------------------------------------------------
+ * 视觉灵感来自国家电网/南方电网等电力行业的科技蓝主色调
+ * 深色：深邃海军蓝底 + 电光蓝主色，模拟电网调度指挥中心
+ * 浅色：清澈天蓝底 + 深电光蓝主色，适合日常办公
+ *
+ * 启用方式：document.body[data-theme="power-blue-dark"]
+ *           document.body[data-theme="power-blue-light"]
+ * ============================================================ */
+
+/* ============================================================
+ * 电力蓝-深色 [data-theme="power-blue-dark"]
+ * ============================================================ */
+[data-theme="power-blue-dark"] {
+  /* 背景层级 —— 深海蓝渐变 */
+  --color-bg-base: #050b18;
+  --color-bg-elevated: #0a1628;
+  --color-bg-surface: #0f1d33;
+  --color-bg-hover: rgba(24, 144, 255, 0.08);
+  --color-bg-active: rgba(24, 144, 255, 0.14);
+  --color-bg-selected: rgba(24, 144, 255, 0.18);
+
+  /* 渐变 —— 深邃电光蓝 */
+  --gradient-bg: linear-gradient(180deg, #050b18 0%, #0a1628 50%, #0f1d33 100%);
+
+  /* 文字层级 —— 高对比度白色 */
+  --text-primary: rgba(255, 255, 255, 0.95);
+  --text-secondary: rgba(180, 215, 255, 0.80);
+  --text-tertiary: rgba(140, 185, 230, 0.62);
+  --text-disabled: rgba(120, 160, 200, 0.42);
+  --text-inverse: #050b18;
+
+  /* 边框 —— 电光蓝半透明 */
+  --border-color: rgba(24, 144, 255, 0.22);
+  --border-color-strong: rgba(24, 144, 255, 0.35);
+  --border-color-light: rgba(24, 144, 255, 0.12);
+  --glass-border: rgba(24, 144, 255, 0.22);
+
+  /* 语义色 —— 电力蓝主色 */
+  --color-primary: #1890ff;
+  --color-primary-hover: #40a9ff;
+  --color-primary-pressed: #096dd9;
+  --color-primary-light: rgba(24, 144, 255, 0.18);
+
+  /* 电力专属色：电流青 */
+  --color-electric: #13c2c2;
+  --color-electric-light: rgba(19, 194, 194, 0.15);
+
+  /* 状态色 —— 与电力行业标识色协调 */
+  --color-success: #00d68f;
+  --color-success-hover: #2ee6a4;
+  --color-success-light: rgba(0, 214, 143, 0.14);
+
+  --color-warning: #ffa940;
+  --color-warning-hover: #ffc069;
+  --color-warning-light: rgba(255, 169, 64, 0.14);
+
+  --color-error: #ff4d4f;
+  --color-error-hover: #ff7875;
+  --color-error-light: rgba(255, 77, 79, 0.14);
+
+  --color-info: #1890ff;
+  --color-info-light: rgba(24, 144, 255, 0.14);
+
+  /* 链接/强调色 */
+  --color-link: #40a9ff;
+  --color-accent: #13c2c2;
+
+  /* 卡片 —— 半透明蓝色玻璃感 */
+  --color-card-bg: rgba(15, 29, 51, 0.72);
+  --color-card-border: rgba(24, 144, 255, 0.18);
+  --color-card-shadow: 0 4px 16px rgba(5, 11, 24, 0.6);
+
+  /* 输入框 */
+  --color-input-bg: rgba(10, 22, 40, 0.85);
+  --color-input-border: rgba(24, 144, 255, 0.25);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(24, 144, 255, 0.18);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(24, 144, 255, 0.4);
+  --scrollbar-track: rgba(10, 22, 40, 0.3);
+
+  /* 阴影 —— 蓝色光晕 */
+  --shadow-sm: 0 1px 3px rgba(5, 11, 24, 0.4);
+  --shadow-md: 0 4px 16px rgba(5, 11, 24, 0.55);
+  --shadow-lg: 0 8px 32px rgba(5, 11, 24, 0.65);
+  --shadow-focus: 0 0 0 2px rgba(24, 144, 255, 0.4);
+  --shadow-glow: 0 0 16px rgba(24, 144, 255, 0.35);
+
+  /* 遮罩 */
+  --color-overlay: rgba(2, 8, 20, 0.65);
+  --color-backdrop: rgba(5, 11, 24, 0.85);
+
+  /* 侧边栏 —— 深海蓝半透明 */
+  --sidebar-bg: rgba(8, 18, 34, 0.96);
+  --sidebar-item-text: rgba(180, 215, 255, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(24, 144, 255, 0.22);
+  --sidebar-item-hover-bg: rgba(24, 144, 255, 0.12);
+  --sidebar-group-text: rgba(180, 215, 255, 0.6);
+  --sidebar-arrow-color: rgba(180, 215, 255, 0.5);
+
+  /* 顶栏 —— 深蓝玻璃 */
+  --topbar-bg: rgba(8, 18, 34, 0.88);
+  --topbar-bg-sticky: rgba(5, 11, 24, 0.98);
+
+  /* 底部导航 */
+  --bottom-nav-bg: rgba(8, 18, 34, 0.96);
+  --bottom-nav-border: rgba(24, 144, 255, 0.18);
+
+  /* 标签 */
+  --tag-bg: rgba(24, 144, 255, 0.18);
+  --tag-text: #40a9ff;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(24, 144, 255, 0.25), rgba(19, 194, 194, 0.18));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #1890ff 0%, #13c2c2 100%);
+}
+
+/* ============================================================
+ * 电力蓝-浅色 [data-theme="power-blue-light"]
+ * ============================================================ */
+[data-theme="power-blue-light"] {
+  /* 背景层级 —— 极浅天蓝 */
+  --color-bg-base: #f0f5ff;
+  --color-bg-elevated: #ffffff;
+  --color-bg-surface: #fafcff;
+  --color-bg-hover: rgba(24, 144, 255, 0.06);
+  --color-bg-active: rgba(24, 144, 255, 0.12);
+  --color-bg-selected: rgba(24, 144, 255, 0.14);
+
+  /* 渐变 —— 清澈天蓝 */
+  --gradient-bg: linear-gradient(180deg, #f0f5ff 0%, #e6f0ff 50%, #d9e8ff 100%);
+
+  /* 文字层级 —— 深色保证对比度 */
+  --text-primary: #0a1a2e;
+  --text-secondary: #3d5470;
+  --text-tertiary: #5a708f;
+  --text-disabled: #8fa4bf;
+  --text-inverse: #ffffff;
+
+  /* 边框 —— 蓝色淡描边 */
+  --border-color: rgba(24, 144, 255, 0.18);
+  --border-color-strong: rgba(24, 144, 255, 0.32);
+  --border-color-light: rgba(24, 144, 255, 0.08);
+  --glass-border: rgba(24, 144, 255, 0.18);
+
+  /* 语义色 —— 电力蓝主色（深一档以保证白底对比） */
+  --color-primary: #096dd9;
+  --color-primary-hover: #1890ff;
+  --color-primary-pressed: #0050b3;
+  --color-primary-light: rgba(24, 144, 255, 0.1);
+
+  /* 电力专属色：电流青 */
+  --color-electric: #08979c;
+  --color-electric-light: rgba(8, 151, 156, 0.1);
+
+  /* 状态色 */
+  --color-success: #089c56;
+  --color-success-hover: #00b86b;
+  --color-success-light: rgba(8, 156, 86, 0.1);
+
+  --color-warning: #d46b08;
+  --color-warning-hover: #fa8c16;
+  --color-warning-light: rgba(212, 107, 8, 0.1);
+
+  --color-error: #cf1322;
+  --color-error-hover: #f5222d;
+  --color-error-light: rgba(207, 19, 34, 0.1);
+
+  --color-info: #096dd9;
+  --color-info-light: rgba(24, 144, 255, 0.1);
+
+  /* 链接/强调色 */
+  --color-link: #096dd9;
+  --color-accent: #08979c;
+
+  /* 卡片 —— 白底蓝色微描边 */
+  --color-card-bg: #ffffff;
+  --color-card-border: rgba(24, 144, 255, 0.15);
+  --color-card-shadow: 0 2px 8px rgba(9, 109, 217, 0.08), 0 1px 2px rgba(9, 109, 217, 0.05);
+
+  /* 输入框 */
+  --color-input-bg: #ffffff;
+  --color-input-border: rgba(24, 144, 255, 0.3);
+  --color-input-focus-border: var(--color-primary);
+
+  /* 分隔线 */
+  --color-divider: rgba(24, 144, 255, 0.18);
+
+  /* 滚动条 */
+  --scrollbar-thumb: rgba(24, 144, 255, 0.4);
+  --scrollbar-track: rgba(240, 245, 255, 0.3);
+
+  /* 阴影 —— 蓝色微光 */
+  --shadow-sm: 0 1px 2px rgba(9, 109, 217, 0.08);
+  --shadow-md: 0 4px 12px rgba(9, 109, 217, 0.12);
+  --shadow-lg: 0 8px 24px rgba(9, 109, 217, 0.16);
+  --shadow-focus: 0 0 0 3px rgba(24, 144, 255, 0.18);
+  --shadow-glow: 0 0 12px rgba(24, 144, 255, 0.25);
+
+  /* 遮罩 */
+  --color-overlay: rgba(9, 109, 217, 0.35);
+  --color-backdrop: rgba(240, 245, 255, 0.85);
+
+  /* 侧边栏 —— 深海蓝（浅色模式保持深色 sidebar 以增强对比） */
+  --sidebar-bg: #0a1628;
+  --sidebar-item-text: rgba(180, 215, 255, 0.92);
+  --sidebar-item-text-hover: #ffffff;
+  --sidebar-item-text-active: #ffffff;
+  --sidebar-item-bg-active: rgba(24, 144, 255, 0.28);
+  --sidebar-item-hover-bg: rgba(24, 144, 255, 0.16);
+  --sidebar-group-text: rgba(180, 215, 255, 0.62);
+  --sidebar-arrow-color: rgba(180, 215, 255, 0.52);
+
+  /* 顶栏 */
+  --topbar-bg: rgba(255, 255, 255, 0.92);
+  --topbar-bg-sticky: rgba(255, 255, 255, 0.98);
+
+  /* 底部导航 */
+  --bottom-nav-bg: #ffffff;
+  --bottom-nav-border: rgba(24, 144, 255, 0.18);
+
+  /* 标签 */
+  --tag-bg: rgba(24, 144, 255, 0.1);
+  --tag-text: #096dd9;
+
+  /* 品牌图标 */
+  --brand-icon-bg: linear-gradient(135deg, rgba(24, 144, 255, 0.15), rgba(19, 194, 194, 0.1));
+  --brand-icon-color: var(--color-primary);
+  --brand-text-gradient: linear-gradient(90deg, #1890ff 0%, #13c2c2 100%);
+}
+
+/* ============================================================
+ * 电力蓝主题专属修饰
+ * ------------------------------------------------------------
+ * 增强品牌识别度：侧栏品牌区、选中态、按钮 hover 时的电光光晕
+ * ============================================================ */
+[data-theme="power-blue-dark"] .app-sidebar.is-sticky,
+[data-theme="power-blue-light"] .app-sidebar.is-sticky {
+  box-shadow: 2px 0 18px rgba(5, 11, 24, 0.55), 0 0 0 1px rgba(24, 144, 255, 0.1);
+}
+
+[data-theme="power-blue-dark"] .app-topbar.is-sticky,
+[data-theme="power-blue-light"] .app-topbar.is-sticky {
+  box-shadow: 0 2px 16px rgba(5, 11, 24, 0.45), 0 0 0 1px rgba(24, 144, 255, 0.1);
+}
+
+[data-theme="power-blue-dark"] .glass-card,
+[data-theme="power-blue-light"] .glass-card {
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--color-card-shadow);
+}
+
+[data-theme="power-blue-dark"] .app-sidebar .n-menu-item-content--selected::before,
+[data-theme="power-blue-light"] .app-sidebar .n-menu-item-content--selected::before {
+  background: var(--sidebar-item-bg-active);
+  box-shadow: inset 2px 0 0 var(--color-primary), 0 0 12px rgba(24, 144, 255, 0.25);
+}
+
+[data-theme="power-blue-dark"] :focus-visible,
+[data-theme="power-blue-light"] :focus-visible {
+  outline: 2px solid rgba(24, 144, 255, 0.6);
+  outline-offset: 2px;
+}

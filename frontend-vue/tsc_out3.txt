@@ -1,0 +1,484 @@
+src/api/logistics.ts(300,33): error TS2339: Property 'list' does not exist on type 'PageResult<DeliveryReceipt>'.
+src/api/template-samples.ts(331,3): error TS2322: Type 'boolean' is not assignable to type 'TemplateDataSource[]'.
+src/api/template-samples.ts(332,15): error TS2339: Property 'items' does not exist on type 'TemplateDataSource[] | { items: TemplateDataSource[]; }'.
+  Property 'items' does not exist on type 'TemplateDataSource[]'.
+src/api/templates.ts(19,65): error TS18046: 'r' is of type 'unknown'.
+src/api/templates.ts(23,60): error TS18046: 'r' is of type 'unknown'.
+src/api/templates.ts(27,65): error TS18046: 'r' is of type 'unknown'.
+src/api/templates.ts(35,80): error TS18046: 'r' is of type 'unknown'.
+src/components/BomItemDrawer.vue(25,35): error TS2339: Property 'scrap_rate' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(26,36): error TS2339: Property 'position_no' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(27,35): error TS2339: Property 'is_key_part' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(28,43): error TS2339: Property 'subsystem_id' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(33,31): error TS2339: Property 'scrap_rate' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(34,32): error TS2339: Property 'position_no' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(35,31): error TS2339: Property 'is_key_part' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(36,39): error TS2339: Property 'subsystem_id' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(45,3): error TS2769: No overload matches this call.
+  Overload 1 of 2, '(e: "update:show", value: boolean): void', gave the following error.
+    Argument of type '"save"' is not assignable to parameter of type '"update:show"'.
+  Overload 2 of 2, '(e: "save", data: Partial<BOMItem>): void', gave the following error.
+    Object literal may only specify known properties, and 'scrap_rate' does not exist in type 'Partial<BOMItem>'.
+src/components/BomItemDrawer.vue(77,66): error TS2339: Property 'level' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(77,96): error TS2339: Property 'level' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(77,123): error TS2339: Property 'level' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(78,28): error TS2339: Property 'level' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(88,51): error TS2339: Property 'process_stage' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(88,85): error TS2339: Property 'sub_process' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(89,32): error TS2339: Property 'subsystem' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(89,75): error TS2339: Property 'subsystem' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(98,53): error TS2339: Property 'process_stage' does not exist on type 'BOMItem'.
+src/components/BomItemDrawer.vue(98,87): error TS2339: Property 'sub_process' does not exist on type 'BOMItem'.
+src/components/BomTreePanel.vue(32,18): error TS2339: Property 'name' does not exist on type 'BomTreeNode'.
+src/components/BomTreePanel.vue(32,28): error TS2339: Property 'code' does not exist on type 'BomTreeNode'.
+src/components/BomTreePanel.vue(34,27): error TS2339: Property 'code' does not exist on type 'BomTreeNode'.
+src/components/BomTreePanel.vue(37,14): error TS2339: Property 'level' does not exist on type 'BomTreeNode'.
+src/components/BomTreePanel.vue(40,13): error TS2339: Property 'spec' does not exist on type 'BomTreeNode'.
+src/components/BomTreePanel.vue(41,20): error TS2339: Property 'is_key_part' does not exist on type 'BomTreeNode'.
+src/components/BomTreePanel.vue(42,22): error TS2339: Property 'process_stage' does not exist on type 'BomTreeNode'.
+src/components/BomTreePanel.vue(43,20): error TS2339: Property 'sub_process' does not exist on type 'BomTreeNode'.
+src/components/EditButton.vue(111,10): error TS1117: An object literal cannot have multiple properties with the same name.
+src/components/EditButton.vue(131,6): error TS1117: An object literal cannot have multiple properties with the same name.
+src/components/InspectionReportSealPanel.vue(33,50): error TS2339: Property 'data' does not exist on type 'never'.
+src/components/ProjectScopeTreeSelect.vue(233,45): error TS2322: Type 'string' is not assignable to type 'boolean | undefined'.
+src/components/ProjectScopeTreeSelect.vue(306,47): error TS2322: Type 'string' is not assignable to type 'boolean | undefined'.
+src/components/TemplateVariableInspector.vue(66,13): error TS2339: Property 'defaultValue' does not exist on type 'SchemaField'.
+src/components/TemplateVariableInspector.vue(66,60): error TS2339: Property 'defaultValue' does not exist on type 'SchemaField'.
+src/components/WorkflowActions.vue(130,28): error TS18048: '__VLS_ctx.approvalHistory' is possibly 'undefined'.
+src/composables/useListTable.ts(116,5): error TS2322: Type 'UnwrapRefSimple<T>[]' is not assignable to type 'T[]'.
+  Type 'UnwrapRefSimple<T>' is not assignable to type 'T'.
+    'UnwrapRefSimple<T>' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Record<string, unknown>'.
+      Type 'Record<string, unknown>' is not assignable to type 'T'.
+        'Record<string, unknown>' is assignable to the constraint of type 'T', but 'T' could be instantiated with a different subtype of constraint 'Record<string, unknown>'.
+src/config/traceEvents.ts(480,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(481,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(482,3): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(504,35): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(505,51): error TS2322: Type '"quality"' is not assignable to type 'ProcessStageKey'.
+src/config/traceEvents.ts(561,22): error TS2339: Property 'quality' does not exist on type 'Record<ProcessStageKey, ProcessStage>'.
+src/router/index.ts(322,28): error TS2339: Property 'permissions' does not exist on type 'Store<"auth", Pick<{ token: Ref<string | null, string | null>; user: Ref<{ id: string; username: string; display_name: string; email?: string | undefined; roles: string[]; permissions?: string[] | undefined; permissions_stale?: boolean | undefined; } | null, UserInfo | ... 1 more ... | null>; ... 5 more ...; refresh...'.
+src/router/index.ts(323,43): error TS7006: Parameter 'p' implicitly has an 'any' type.
+src/utils/layoutRenderer.ts(740,32): error TS2339: Property 'unit' does not exist on type 'SchemaField'.
+src/utils/layoutRenderer.ts(740,99): error TS2339: Property 'unit' does not exist on type 'SchemaField'.
+src/utils/templatePreview.ts(25,47): error TS2339: Property 'placeholder' does not exist on type 'SchemaField'.
+src/utils/templatePreview.ts(27,16): error TS2339: Property 'placeholder' does not exist on type 'SchemaField'.
+src/utils/templatePreview.ts(42,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { title: string; subtitle: string; accent: string; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(47,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { fields: string[]; columns: number; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(52,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { title: string; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(57,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { columns: number; showUnit: true; showStatus: true; }; }' but required in type 'LayoutComponent'.
+src/utils/templatePreview.ts(62,7): error TS2741: Property 'children' is missing in type '{ id: string; type: string; props: { company: string; showTime: true; }; }' but required in type 'LayoutComponent'.
+src/utils/visualEditor/core/contractTemplates.ts(166,51): error TS2304: Cannot find name 'ExpiryDate'.
+src/utils/visualEditor/core/contractTemplates.ts(166,71): error TS2304: Cannot find name 'ExpiryDate'.
+src/utils/visualEditor/core/contractTemplates.ts(288,35): error TS2304: Cannot find name 'DepositAmount'.
+src/utils/visualEditor/core/contractTemplates.ts(288,65): error TS2304: Cannot find name 'DepositAmount'.
+src/utils/visualEditor/core/contractTemplates.ts(288,91): error TS2304: Cannot find name 'formatAmountToChinese'.
+src/utils/visualEditor/core/contractTemplates.ts(288,113): error TS2304: Cannot find name 'DepositAmount'.
+src/utils/visualEditor/layout/templates.ts(272,3): error TS2820: Type '"split-1-3"' is not assignable to type 'LayoutTemplateType'. Did you mean '"split-1-2"'?
+src/utils/visualEditor/layout/templates.ts(303,3): error TS2322: Type '"split-2-3"' is not assignable to type 'LayoutTemplateType'.
+src/views/contract/ContractTemplateFormView.vue(50,27): error TS2339: Property 'template_code' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(51,27): error TS2339: Property 'template_name' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(52,27): error TS2339: Property 'contract_type' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(53,30): error TS2339: Property 'template_content' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(53,55): error TS2339: Property 'content' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(54,20): error TS2339: Property 'remark' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(55,23): error TS2339: Property 'is_active' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(56,33): error TS2339: Property 'legal_review_status' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateFormView.vue(57,21): error TS2339: Property 'version' does not exist on type '{ data: ContractTemplate; }'.
+src/views/contract/ContractTemplateListView.vue(120,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+                        Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                          Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                            Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                              Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                                Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/contract/ContractTemplateListView.vue(125,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+                        Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                          Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                            Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                              Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                                Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/contract/ContractTemplateListView.vue(145,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+                        Type '(r: ContractTemplate) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                          Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                            Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                              Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                                Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/contracts/ContractArchiveView.vue(141,39): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractArchiveView.vue(172,31): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/contracts/ContractArchiveView.vue(185,60): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/contracts/ContractArchiveView.vue(207,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: ContractArchive) => boolean | "" | undefined' is not assignable to type '(row: any) => boolean'.
+      Type 'string | boolean | undefined' is not assignable to type 'boolean'.
+        Type 'undefined' is not assignable to type 'boolean'.
+src/views/contracts/ContractArchiveView.vue(223,45): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractArchiveView.vue(230,35): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'number'.
+  Type 'undefined' is not assignable to type 'number'.
+src/views/contracts/ContractArchiveView.vue(237,60): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/contracts/ContractArchiveView.vue(402,50): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/contracts/ContractArchiveView.vue(412,63): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/contracts/ContractArchiveView.vue(423,59): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/contracts/ContractArchiveView.vue(425,63): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractArchiveView.vue(426,42): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractEditorView.vue(5,3): error TS6133: 'NDescriptions' is declared but its value is never read.
+src/views/contracts/ContractEditorView.vue(5,18): error TS6133: 'NDescriptionsItem' is declared but its value is never read.
+src/views/contracts/ContractEditorView.vue(6,3): error TS6133: 'NDataTable' is declared but its value is never read.
+src/views/contracts/ContractEditorView.vue(7,20): error TS6133: 'DataTableColumns' is declared but its value is never read.
+src/views/contracts/ContractEditorView.vue(124,34): error TS2322: Type 'number | null' is not assignable to type 'FormattedValue | null | undefined'.
+  Type 'number' is not assignable to type 'FormattedValue | null | undefined'.
+src/views/contracts/ContractEditorView.vue(127,34): error TS2322: Type 'number | null' is not assignable to type 'FormattedValue | null | undefined'.
+  Type 'number' is not assignable to type 'FormattedValue | null | undefined'.
+src/views/contracts/ContractEditorView.vue(130,34): error TS2322: Type 'number | null' is not assignable to type 'FormattedValue | null | undefined'.
+  Type 'number' is not assignable to type 'FormattedValue | null | undefined'.
+src/views/contracts/ContractHubView.vue(176,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Contract) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/contracts/ContractScanView.vue(107,35): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractSignView.vue(132,69): error TS2367: This comparison appears to be unintentional because the types '"pending" | "rejected" | "expired" | undefined' and '"signing"' have no overlap.
+src/views/contracts/ContractSignView.vue(146,62): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractSignView.vue(147,41): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractSignView.vue(149,64): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/ContractSignView.vue(150,43): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/TemplateRenderView.vue(35,32): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/TemplateRenderView.vue(66,67): error TS2339: Property 'id' does not exist on type '{ data: Contract; }'.
+src/views/contracts/TemplateRenderView.vue(128,55): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/contracts/TemplateRenderView.vue(129,52): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/field/FieldRecordFormView.vue(103,34): error TS2322: Type 'number | null' is not assignable to type 'FormattedValue | null | undefined'.
+  Type 'number' is not assignable to type 'FormattedValue | null | undefined'.
+src/views/field/FieldRecordListView.vue(81,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: FieldRecord) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: FieldRecord) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/field/FieldRecordListView.vue(87,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: FieldRecord) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: FieldRecord) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/finance/CashReceiptHubView.vue(70,50): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/CashReceiptHubView.vue(74,35): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/finance/CashReceiptHubView.vue(74,56): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/CashReceiptHubView.vue(355,52): error TS2345: Argument of type 'string | undefined' is not assignable to parameter of type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/views/finance/CashReceiptList.vue(183,6): error TS2345: Argument of type '{ search: string; onReset: any; onSearch: any; }' is not assignable to parameter of type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps ...'.
+  Property 'fields' is missing in type '{ search: string; onReset: any; onSearch: any; }' but required in type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; }'.
+src/views/finance/FinanceDashboardView.vue(86,38): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/FinanceDashboardView.vue(90,35): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/finance/FinanceDashboardView.vue(90,56): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/InvoiceListView.vue(69,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Invoice) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/finance/PayableGoodsView.vue(106,39): error TS2339: Property 'goods' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NGrid: typeof NGrid; NGi: typeof NGi; NCard: typeof NCard; NStatistic: typeof NStatistic; CashReceiptList: typeof CashReceiptList; ... 4 more ...; totalCount: typeof totalCount; }, ... 23 more ..., {}>'.
+src/views/finance/PayableGuaranteeView.vue(95,39): error TS2339: Property 'guarantee' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NCard: typeof NCard; NGrid: typeof NGrid; NGi: typeof NGi; NStatistic: typeof NStatistic; CashReceiptList: typeof CashReceiptList; ... 4 more ...; totalCount: typeof totalCount; }, ... 23 more ..., {}>'.
+src/views/finance/PayableImprestView.vue(19,18): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/PayableImprestView.vue(36,33): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/PayableImprestView.vue(106,39): error TS2339: Property 'imprest' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NGrid: typeof NGrid; NGi: typeof NGi; NCard: typeof NCard; NStatistic: typeof NStatistic; CashReceiptList: typeof CashReceiptList; ... 4 more ...; formatAmount: typeof formatAmount; }, ... 23 more ..., {}>'.
+src/views/finance/PayableListView.vue(49,39): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/PayableListView.vue(53,27): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/finance/PayableListView.vue(53,48): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/PayableListView.vue(122,43): error TS2339: Property 'imprest' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NTabs: typeof NTabs; NTabPane: typeof NTabPane; NCard: typeof NCard; NGrid: typeof NGrid; NGi: typeof NGi; NStatistic: typeof NStatistic; ... 6 more ...; payableGoods: typeof payableGoods; }, ... 23 more ..., {}>'.
+src/views/finance/PayableListView.vue(130,43): error TS2339: Property 'guarantee' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NTabs: typeof NTabs; NTabPane: typeof NTabPane; NCard: typeof NCard; NGrid: typeof NGrid; NGi: typeof NGi; NStatistic: typeof NStatistic; ... 6 more ...; payableGoods: typeof payableGoods; }, ... 23 more ..., {}>'.
+src/views/finance/PayableListView.vue(138,43): error TS2339: Property 'goods' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NTabs: typeof NTabs; NTabPane: typeof NTabPane; NCard: typeof NCard; NGrid: typeof NGrid; NGi: typeof NGi; NStatistic: typeof NStatistic; ... 6 more ...; payableGoods: typeof payableGoods; }, ... 23 more ..., {}>'.
+src/views/finance/PaymentListView.vue(63,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Payment) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: Payment) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/finance/PaymentListView.vue(70,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Payment) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: Payment) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/finance/ReceivableGoodsView.vue(106,42): error TS2339: Property 'goods' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NGrid: typeof NGrid; NGi: typeof NGi; NCard: typeof NCard; NStatistic: typeof NStatistic; CashReceiptList: typeof CashReceiptList; ... 4 more ...; totalCount: typeof totalCount; }, ... 23 more ..., {}>'.
+src/views/finance/ReceivableGuaranteeView.vue(106,42): error TS2339: Property 'guarantee' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NGrid: typeof NGrid; NGi: typeof NGi; NCard: typeof NCard; NStatistic: typeof NStatistic; CashReceiptList: typeof CashReceiptList; ... 4 more ...; totalCount: typeof totalCount; }, ... 23 more ..., {}>'.
+src/views/finance/ReceivableImprestView.vue(19,18): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/ReceivableImprestView.vue(36,33): error TS2367: This comparison appears to be unintentional because the types 'CashReceiptStatus' and '"void"' have no overlap.
+src/views/finance/ReceivableImprestView.vue(106,42): error TS2339: Property 'imprest' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NGrid: typeof NGrid; NGi: typeof NGi; NCard: typeof NCard; NStatistic: typeof NStatistic; CashReceiptList: typeof CashReceiptList; ... 4 more ...; formatAmount: typeof formatAmount; }, ... 23 more ..., {}>'.
+src/views/finance/ReceivableListView.vue(53,39): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/ReceivableListView.vue(57,27): error TS2551: Property 'fund_type' does not exist on type 'CashReceiptStats'. Did you mean 'by_fund_type'?
+src/views/finance/ReceivableListView.vue(57,48): error TS2339: Property 'amount' does not exist on type 'CashReceiptStats'.
+src/views/finance/ReceivableListView.vue(127,46): error TS2339: Property 'imprest' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NCard: typeof NCard; NGrid: typeof NGrid; NGi: typeof NGi; NStatistic: typeof NStatistic; NTabs: typeof NTabs; NTabPane: typeof NTabPane; ... 7 more ...; pendingCount: typeof pendingCount; }, ... 23 more ..., {}>'.
+src/views/finance/ReceivableListView.vue(135,46): error TS2339: Property 'guarantee' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NCard: typeof NCard; NGrid: typeof NGrid; NGi: typeof NGi; NStatistic: typeof NStatistic; NTabs: typeof NTabs; NTabPane: typeof NTabPane; ... 7 more ...; pendingCount: typeof pendingCount; }, ... 23 more ..., {}>'.
+src/views/finance/ReceivableListView.vue(143,46): error TS2339: Property 'goods' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, { NCard: typeof NCard; NGrid: typeof NGrid; NGi: typeof NGi; NStatistic: typeof NStatistic; NTabs: typeof NTabs; NTabPane: typeof NTabPane; ... 7 more ...; pendingCount: typeof pendingCount; }, ... 23 more ..., {}>'.
+src/views/logistics/CustomerListView.vue(77,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Customer) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/logistics/CustomerListView.vue(174,6): error TS2345: Argument of type '{ search: string; onReset: any; onSearch: any; }' is not assignable to parameter of type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps ...'.
+  Property 'fields' is missing in type '{ search: string; onReset: any; onSearch: any; }' but required in type '{ readonly fields: FilterFieldConfig[]; readonly searchText?: string | undefined; readonly resetText?: string | undefined; readonly showButtons?: boolean | undefined; ... 7 more ...; readonly onAdvancedSearch?: ((values: Record<...>) => any) | undefined; }'.
+src/views/logistics/DeliveryReceiptDetailView.vue(91,67): error TS2538: Type 'undefined' cannot be used as an index type.
+src/views/logistics/DeliveryReceiptListView.vue(66,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: DeliveryReceipt) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/logistics/SalesOrderListView.vue(64,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+                        Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                          Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                            Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                              Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                                Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/logistics/SalesOrderListView.vue(70,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+                        Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                          Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                            Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                              Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                                Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/logistics/SalesOrderListView.vue(75,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                      Type 'NavigationFailure' is not assignable to type 'void'.
+                        Type '(r: SalesOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                          Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                            Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                              Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                                Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/logistics/ShipmentCreateView.vue(45,7): error TS2353: Object literal may only specify known properties, and 'product_model' does not exist in type '{ sales_order_id?: string | undefined; carrier?: string | undefined; tracking_no?: string | undefined; }'.
+src/views/logistics/ShipmentListView.vue(74,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Shipment) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/ProcessFlowView.vue(126,5): error TS2322: Type '{ data: LinkGraph; }' is not assignable to type 'LinkGraph | { correlation_id: string; project?: { id: string; code: string; name: string; } | undefined; batch?: { id: string; code: string; name: string; } | undefined; flow_line_id?: string | undefined; current_stage?: string | undefined; context?: { ...; } | undefined; attachments?: { ...; }[] | undefined; links:...'.
+src/views/production/BOMListView.vue(63,23): error TS2322: Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+      Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/production/ProductionOrderListView.vue(40,5): error TS2353: Object literal may only specify known properties, and 'page_size' does not exist in type '{ page?: number | undefined; status?: string | undefined; project_id?: string | undefined; batch_id?: string | undefined; correlation_id?: string | undefined; }'.
+src/views/production/ProductionOrderListView.vue(56,23): error TS2322: Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+    Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+      Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/production/ProductListView.vue(54,56): error TS2769: No overload matches this call.
+  Overload 2 of 2, '(options: WritableComputedOptions<TableActionConfig<Product>[], TableActionConfig<Product>[]>, debugOptions?: DebuggerOptions | undefined): WritableComputedRef<...>', gave the following error.
+    Argument of type '() => ({ key: string; label: string; type: "primary"; handler: (row: Product) => Promise<void | NavigationFailure | undefined>; showWhen?: undefined; danger?: undefined; confirmText?: undefined; } | { ...; } | { ...; } | { ...; })[]' is not assignable to parameter of type 'WritableComputedOptions<TableActionConfig<Product>[], TableActionConfig<Product>[]>'.
+src/views/project/BatchDetailView.vue(74,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: GoodsBatch) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/project/ProjectListView.vue(107,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Project) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type 'boolean' is not assignable to type '(row: any) => boolean'.
+                Type '(r: Project) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                    Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                      Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                        Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/project/ProjectListView.vue(112,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Project) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type 'boolean' is not assignable to type '(row: any) => boolean'.
+                Type '(r: Project) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                    Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                      Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                        Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/project/ProjectListView.vue(118,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Project) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+              Type 'boolean' is not assignable to type '(row: any) => boolean'.
+                Type '(r: Project) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+                  Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+                    Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+                      Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+                        Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/purchase/MaterialListView.vue(62,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Material) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/purchase/PurchaseOrderListView.vue(81,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: PurchaseOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/purchase/SupplierListView.vue(71,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: Supplier) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/quality/InspectionListView.vue(87,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: QualityInspection) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.
+src/views/settings/RolePermissionView.vue(30,7): error TS6198: All destructured elements are unused.
+src/views/settings/UserListView.vue(32,51): error TS2339: Property 'code' does not exist on type '{ id: string; name: string; description: string; }'.
+src/views/settings/UserListView.vue(32,69): error TS2339: Property 'code' does not exist on type '{ id: string; name: string; description: string; }'.
+src/views/settings/UserListView.vue(96,39): error TS2339: Property 'data' does not exist on type 'RoleItem[]'.
+src/views/settings/UserListView.vue(113,58): error TS2339: Property 'data' does not exist on type 'void'.
+src/views/settings/UserListView.vue(114,41): error TS2339: Property 'data' does not exist on type 'void'.
+src/views/settings/UserListView.vue(116,13): error TS2339: Property 'data' does not exist on type 'void'.
+src/views/settings/UserListView.vue(145,30): error TS2322: Type '(extraParams?: Record<string, string | number | undefined> | undefined) => Promise<void>' is not assignable to type 'MaybeArray<(e: MouseEvent) => void> | undefined'.
+  Type '(extraParams?: Record<string, string | number | undefined> | undefined) => Promise<void>' is not assignable to type '(e: MouseEvent) => void'.
+    Types of parameters 'extraParams' and 'e' are incompatible.
+      Type 'MouseEvent' is not assignable to type 'Record<string, string | number | undefined>'.
+        Index signature for type 'string' is missing in type 'MouseEvent'.
+src/views/templates/CustomTemplateListView.vue(31,23): error TS2339: Property 'data' does not exist on type '{ items: CustomTemplate[]; total: number; }'.
+src/views/templates/CustomTemplateListView.vue(192,3): error TS2322: Type 'LayoutBlock[]' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(192,46): error TS2345: Argument of type 'string[]' is not assignable to parameter of type 'Record<string, string | boolean>'.
+  Index signature for type 'string' is missing in type 'string[]'.
+src/views/templates/CustomTemplateListView.vue(221,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(222,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(224,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(225,5): error TS2322: Type 'unknown' is not assignable to type 'string'.
+src/views/templates/CustomTemplateListView.vue(226,5): error TS2322: Type 'unknown' is not assignable to type 'boolean'.
+src/views/templates/CustomTemplateListView.vue(229,50): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'string'.
+src/views/templates/CustomTemplateListView.vue(240,79): error TS2554: Expected 2 arguments, but got 3.
+src/views/templates/CustomTemplateListView.vue(240,100): error TS2339: Property 'data' does not exist on type '{ html: string; }'.
+src/views/templates/CustomTemplateListView.vue(314,10): error TS2322: Type '({ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; } | { title: string; key: string; width: number; type?: undefined; minWidth?: undefined; render?: undefined; } | { ...; } | { ...; } | { ...; })[]' is not assignable to type 'TableColumn<any>[]'.
+  Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; } | { title: string; key: string; width: number; type?: undefined; minWidth?: undefined; render?: undefined; } | { ...; } | { ...; } | { ...; }' is not assignable to type 'TableColumn<any>'.
+    Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type 'TableColumn<any>'.
+      Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type 'TableBaseColumn<any>'.
+        Type '{ type: string; title?: undefined; key?: undefined; width?: undefined; minWidth?: undefined; render?: undefined; }' is not assignable to type '{ title?: TableColumnTitle | undefined; titleColSpan?: number | undefined; type?: undefined; key: ColumnKey; tree?: boolean | undefined; sorter?: boolean | "default" | Sorter<...> | undefined; ... 21 more ...; rowSpan?: ((rowData: any, rowIndex: number) => number) | undefined; }'.
+          Types of property 'type' are incompatible.
+            Type 'string' is not assignable to type 'undefined'.
+src/views/templates/ReportSealListView.vue(20,33): error TS2554: Expected 0 arguments, but got 1.
+src/views/templates/ReportSealListView.vue(21,51): error TS2339: Property 'data' does not exist on type 'never'.
+src/views/templates/ReportSealListView.vue(65,28): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type 'MessageReactive' is not assignable to type 'void | Promise<void>'.
+src/views/VisualEditorView.vue(28,18): error TS2339: Property 'description' does not exist on type 'Readonly<{ default?: (() => VNode<RendererNode, RendererElement, { [key: string]: any; }>[]) | undefined; footer?: (() => VNode<RendererNode, RendererElement, { ...; }>[]) | undefined; icon?: (() => VNode<...>[]) | undefined; }>'.
+src/views/warehouse/InventoryView.vue(52,71): error TS2353: Object literal may only specify known properties, and 'page_size' does not exist in type '{ page?: number | undefined; }'.
+src/views/warehouse/OutboundView.vue(109,13): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Type '(r: OutboundOrder) => Promise<void | NavigationFailure | undefined>' is not assignable to type '(row: any) => void | Promise<void>'.
+      Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'void | Promise<void>'.
+        Type 'Promise<void | NavigationFailure | undefined>' is not assignable to type 'Promise<void>'.
+          Type 'void | NavigationFailure | undefined' is not assignable to type 'void'.
+            Type 'NavigationFailure' is not assignable to type 'void'.

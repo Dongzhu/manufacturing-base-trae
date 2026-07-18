@@ -1,0 +1,114 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: ../frontend-vue
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    depends_on:
+      - backend-go
+      - backend-python
+    networks:
+      - manufacturing-net
+    restart: unless-stopped
+
+  backend-go:
+    build:
+      context: ../backend-go
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - GO_SERVER_PORT=8080
+      - GIN_MODE=release
+      - JWT_SECRET=manufacturing-jwt-secret-key-2024-ultra-secure-32chars-min
+      - DB_DSN=file::memory:?cache=shared
+      - CORS_ALLOWED_ORIGINS=*
+    networks:
+      - manufacturing-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backend-python:
+    build:
+      context: ../backend-python
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - SERVER_PORT=8081
+      - JWT_SECRET=manufacturing-jwt-secret-key-2024-ultra-secure-32chars-min
+      - DATABASE_URL=sqlite:///./manufacturing_python.db
+    volumes:
+      - python-data:/app/data
+    networks:
+      - manufacturing-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8081/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backend-java:
+    image: nginx:alpine
+    ports:
+      - "8082:80"
+    profiles:
+      - java
+    networks:
+      - manufacturing-net
+    entrypoint: ["sh", "-c", "echo 'Java backend placeholder' && nginx -g 'daemon off;'"]
+
+  backend-rust:
+    image: nginx:alpine
+    ports:
+      - "8083:80"
+    profiles:
+      - rust
+    networks:
+      - manufacturing-net
+    entrypoint: ["sh", "-c", "echo 'Rust backend placeholder' && nginx -g 'daemon off;'"]
+
+  backend-cpp:
+    image: nginx:alpine
+    ports:
+      - "8084:80"
+    profiles:
+      - cpp
+    networks:
+      - manufacturing-net
+    entrypoint: ["sh", "-c", "echo 'C++ backend placeholder' && nginx -g 'daemon off;'"]
+
+  backend-c:
+    image: nginx:alpine
+    ports:
+      - "8085:80"
+    profiles:
+      - c
+    networks:
+      - manufacturing-net
+    entrypoint: ["sh", "-c", "echo 'C backend placeholder' && nginx -g 'daemon off;'"]
+
+  backend-ruby:
+    image: nginx:alpine
+    ports:
+      - "8086:80"
+    profiles:
+      - ruby
+    networks:
+      - manufacturing-net
+    entrypoint: ["sh", "-c", "echo 'Ruby backend placeholder' && nginx -g 'daemon off;'"]
+
+networks:
+  manufacturing-net:
+    driver: bridge
+
+volumes:
+  python-data:

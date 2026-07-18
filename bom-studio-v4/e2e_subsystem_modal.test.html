@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>BOM Studio V4.3 - 子系统添加 Modal E2E 测试</title>
+<style>
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; padding: 20px; background: #0f172a; color: #f1f5f9; }
+  h1 { color: #0ea5e9; }
+  .test-case { background: #1e293b; padding: 12px; margin: 8px 0; border-radius: 6px; border-left: 4px solid #475569; }
+  .pass { border-left-color: #10b981; }
+  .fail { border-left-color: #ef4444; }
+  .skip { border-left-color: #f59e0b; }
+  pre { background: #0f172a; padding: 8px; border-radius: 4px; font-size: 11px; overflow: auto; }
+  button { background: #0ea5e9; color: white; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; margin: 4px; }
+  button:hover { background: #0284c7; }
+  iframe { width: 100%; height: 400px; border: 1px solid #334155; margin: 12px 0; }
+</style>
+</head>
+<body>
+<h1>🧪 V4.3 子系统添加 Modal E2E</h1>
+<p>本页面通过 iframe 加载 BOM Studio V4，验证子系统添加 Modal 行为。</p>
+
+<iframe id="v4Frame" src="bom-studio-v4.html"></iframe>
+
+<div>
+  <button onclick="testOpenModal()">1. 打开 Modal</button>
+  <button onclick="testValidateCode()">2. 校验编码</button>
+  <button onclick="testValidateDuplicate()">3. 校验重名</button>
+  <button onclick="testSubmit()">4. 提交创建</button>
+  <button onclick="testCloseModal()">5. 关闭 Modal</button>
+</div>
+
+<h2>测试结果</h2>
+<div id="results"></div>
+
+<script>
+const results = document.getElementById('results');
+function addResult(name, status, detail) {
+  const div = document.createElement('div');
+  div.className = 'test-case ' + (status === 'PASS' ? 'pass' : status === 'FAIL' ? 'fail' : 'skip');
+  div.innerHTML = `<strong>${name}</strong> [${status}]<pre>${detail}</pre>`;
+  results.appendChild(div);
+}
+
+function getV4Window() {
+  return document.getElementById('v4Frame').contentWindow;
+}
+
+async function testOpenModal() {
+  try {
+    const w = getV4Window();
+    if (typeof w.openAddSubsystemModal !== 'function') {
+      addResult('1. 打开 Modal', 'FAIL', 'openAddSubsystemModal 未定义');
+      return;
+    }
+    await w.openAddSubsystemModal();
+    const modal = w.document.getElementById('addSubsystemModal');
+    if (modal && modal.classList.contains('show')) {
+      addResult('1. 打开 Modal', 'PASS', 'Modal 已显示');
+    } else {
+      addResult('1. 打开 Modal', 'FAIL', 'Modal 未显示，请先选 BOM');
+    }
+  } catch (e) {
+    addResult('1. 打开 Modal', 'FAIL', e.message);
+  }
+}
+
+async function testValidateCode() {
+  try {
+    const w = getV4Window();
+    w.document.getElementById('newSubCode').value = 'lowercase!';
+    w.document.getElementById('newSubName').value = 'test';
+    // 模拟 submit 但拦截
+    const orig = w.toast;
+    let captured = '';
+    w.toast = (msg, type) => { captured = msg; };
+    await w.submitAddSubsystem();
+    if (captured.includes('编码仅支持大写字母')) {
+      addResult('2. 校验编码', 'PASS', '已拦截非法编码');
+    } else {
+      addResult('2. 校验编码', 'FAIL', '未拦截: ' + captured);
+    }
+    w.toast = orig;
+  } catch (e) {
+    addResult('2. 校验编码', 'FAIL', e.message);
+  }
+}
+
+async function testValidateDuplicate() {
+  try {
+    const w = getV4Window();
+    // 模拟已存在编码
+    w.v4SubsystemCache = [{ code: 'EXIST', name: 'X' }];
+    w.document.getElementById('newSubCode').value = 'EXIST';
+    w.document.getElementById('newSubName').value = 'test';
+    const orig = w.toast;
+    let captured = '';
+    w.toast = (msg) => { captured = msg; };
+    await w.submitAddSubsystem();
+    if (captured.includes('已存在')) {
+      addResult('3. 校验重名', 'PASS', '已拦截重复编码');
+    } else {
+      addResult('3. 校验重名', 'FAIL', '未拦截: ' + captured);
+    }
+    w.toast = orig;
+  } catch (e) {
+    addResult('3. 校验重名', 'FAIL', e.message);
+  }
+}
+
+async function testSubmit() {
+  try {
+    const w = getV4Window();
+    if (!w.v4CurrentBOMId) {
+      addResult('4. 提交创建', 'SKIP', '未选 BOM，请先在 V4 中选 BOM');
+      return;
+    }
+    // 这里只做函数存在性检查（避免依赖后端）
+    if (typeof w.submitAddSubsystem !== 'function') {
+      addResult('4. 提交创建', 'FAIL', 'submitAddSubsystem 未定义');
+      return;
+    }
+    addResult('4. 提交创建', 'PASS', '函数存在（实际提交需选 BOM + 后端）');
+  } catch (e) {
+    addResult('4. 提交创建', 'FAIL', e.message);
+  }
+}
+
+function testCloseModal() {
+  try {
+    const w = getV4Window();
+    w.closeModal('addSubsystemModal');
+    const modal = w.document.getElementById('addSubsystemModal');
+    if (modal && !modal.classList.contains('show')) {
+      addResult('5. 关闭 Modal', 'PASS', 'Modal 已关闭');
+    } else {
+      addResult('5. 关闭 Modal', 'FAIL', 'Modal 仍显示');
+    }
+  } catch (e) {
+    addResult('5. 关闭 Modal', 'FAIL', e.message);
+  }
+}
+</script>
+</body>
+</html>

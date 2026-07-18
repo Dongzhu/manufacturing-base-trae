@@ -1,0 +1,93 @@
+# DevOps运维系统配置文件
+# 本配置文件与业务项目完全解耦，支持任意项目配置
+
+system:
+  name: "智能制造DevOps运维平台"
+  version: "1.0.0"
+  log_level: "INFO"
+  log_dir: "./logs"
+  data_dir: "./data"
+  secret_key: "change-me-in-production-please-use-long-random-string"
+
+# Web服务配置
+web:
+  host: "0.0.0.0"
+  port: 9000
+  debug: false
+  cors_origins:
+    - "*"
+
+# 被管理项目配置（支持多项目）
+projects:
+  - id: "manufacturing-main"
+    name: "智能制造主系统"
+    root_path: "../"
+    type: "docker-compose"
+    deploy:
+      compose_file: "deploy/docker-compose.dev.yml"
+      env_file: ".env"
+    services:
+      - name: "mysql"
+        type: "database"
+        port: 3306
+        health_check: "mysqladmin ping -h localhost -uroot -p123456"
+      - name: "redis"
+        type: "cache"
+        port: 6379
+        health_check: "redis-cli ping"
+      - name: "minio"
+        type: "storage"
+        port: 9000
+        console_port: 9001
+      - name: "python-ocr"
+        type: "service"
+        port: 8083
+        health_check_url: "http://localhost:8083/health"
+      - name: "backend-go"
+        type: "application"
+        port: 8088
+        build:
+          command: "go build -o bin/server ./cmd/server"
+          workdir: "backend-go"
+        start:
+          command: "./bin/server"
+          workdir: "backend-go"
+        health_check_url: "http://localhost:8088/api/v1/health"
+      - name: "frontend-vue"
+        type: "frontend"
+        port: 5173
+        build:
+          command: "npm run build"
+          workdir: "frontend-vue"
+        dev:
+          command: "npm run dev"
+          workdir: "frontend-vue"
+
+# 监控配置
+monitoring:
+  interval: 30
+  alert_enabled: true
+  metrics:
+    cpu_threshold: 80
+    memory_threshold: 85
+    disk_threshold: 90
+    service_check_timeout: 10
+  notification:
+    email_enabled: false
+    webhook_enabled: false
+
+# CI/CD配置
+cicd:
+  auto_deploy: false
+  build_timeout: 600
+  deploy_timeout: 300
+  rollback_enabled: true
+  backup_enabled: true
+  backup_dir: "./data/backups"
+  keep_backups: 10
+
+# 日志收集
+logging:
+  collect_docker_logs: true
+  log_retention_days: 30
+  max_log_size_mb: 100

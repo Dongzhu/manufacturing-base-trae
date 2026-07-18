@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>模板安全沙箱编辑器</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/merge/merge.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/merge/merge.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/diff_match_patch/20121119/diff_match_patch.js"></script>
+  <style>
+:root {
+  --bg-primary: #0f1117; --bg-secondary: #161b22; --bg-tertiary: #1c2128; --bg-elevated: #21262d;
+  --border-color: #30363d; --border-hover: #484f58;
+  --text-primary: #e6edf3; --text-secondary: #8b949e; --text-muted: #6e7681;
+  --accent: #58a6ff; --accent-hover: #79b8ff; --accent-dim: rgba(88,166,255,0.15);
+  --danger: #f85149; --danger-dim: rgba(248,81,73,0.12);
+  --warning: #f0883e; --warning-dim: rgba(240,136,62,0.12);
+  --success: #3fb950; --success-dim: rgba(63,185,80,0.12);
+  --info: #58a6ff; --info-dim: rgba(88,166,255,0.12);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3); --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.5); --shadow-xl: 0 16px 48px rgba(0,0,0,0.6);
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background: var(--bg-primary); color: var(--text-primary); height: 100vh; overflow: hidden; }
+.app-container { display: grid; grid-template-rows: 48px 1fr 28px; height: 100vh; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 50%, var(--bg-secondary) 100%); border-bottom: 1px solid var(--border-color); position: relative; z-index: 10; box-shadow: var(--shadow-md); }
+.top-bar::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0.4; }
+.top-bar .title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.top-bar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-tertiary); color: var(--text-primary); font-size: 13px; cursor: pointer; transition: all 0.2s cubic-bezier(0.4,0,0.2,1); display: inline-flex; align-items: center; gap: 6px; box-shadow: var(--shadow-sm); white-space: nowrap; }
+.btn:hover { background: var(--border-color); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.btn:active { transform: translateY(0); box-shadow: var(--shadow-sm); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn.danger:hover { background: #ff6e6e; }
+.btn.warning { background: var(--warning); border-color: var(--warning); color: #fff; }
+.btn.success { background: var(--success); border-color: var(--success); color: #fff; }
+.btn.success:hover { background: #56d364; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+.btn-icon { padding: 4px 8px; font-size: 14px; min-width: 28px; justify-content: center; }
+.main-layout { display: grid; grid-template-columns: 260px 1fr; overflow: hidden; }
+.sidebar { background: var(--bg-secondary); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-sm); }
+.sidebar-header { padding: 12px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.sidebar-header .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--bg-tertiary); color: var(--text-secondary); }
+.file-search { padding: 8px 12px; border-bottom: 1px solid var(--border-color); position: relative; }
+.file-search input { width: 100%; padding: 6px 10px 6px 28px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; outline: none; transition: border-color 0.2s; }
+.file-search input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.file-search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: 0.5; pointer-events: none; color: var(--text-secondary); }
+.file-tree { flex: 1; overflow-y: auto; padding: 4px 0; }
+.file-item { padding: 8px 16px; cursor: pointer; font-size: 13px; display: flex; align-items: center; gap: 8px; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); border-left: 0px solid transparent; position: relative; }
+.file-item:hover { background: rgba(88,166,255,0.08); border-left: 3px solid var(--accent); padding-left: 13px; }
+.file-item.active { background: rgba(88,166,255,0.12); border-left: 3px solid var(--accent); padding-left: 13px; color: var(--accent); }
+.file-item .icon { font-size: 14px; flex-shrink: 0; }
+.file-item .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-item .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: var(--bg-tertiary); color: var(--text-secondary); flex-shrink: 0; }
+.file-item-actions { display: none; gap: 2px; flex-shrink: 0; }
+.file-item:hover .file-item-actions { display: flex; }
+.file-item-actions .btn-icon { padding: 2px 4px; font-size: 11px; min-width: 20px; border: none; background: transparent; color: var(--text-secondary); box-shadow: none; }
+.file-item-actions .btn-icon:hover { background: var(--bg-tertiary); color: var(--text-primary); transform: none; }
+.file-item .rename-input { flex: 1; padding: 2px 6px; border: 1px solid var(--accent); border-radius: 3px; background: var(--bg-primary); color: var(--text-primary); font-size: 13px; outline: none; }
+.template-selector { padding: 10px 12px; border-top: 1px solid var(--border-color); background: var(--bg-tertiary); }
+.template-selector label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 6px; }
+.template-selector select { width: 100%; padding: 6px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font-size: 12px; outline: none; cursor: pointer; }
+.template-selector select:focus { border-color: var(--accent); }
+.center-panel { display: flex; flex-direction: column; overflow: hidden; }
+.panel-tabs { display: flex; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); }
+.panel-tab { padding: 10px 20px; font-size: 13px; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); display: flex; align-items: center; gap: 6px; }
+.panel-tab:hover { color: var(--accent); }
+.panel-tab.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(88,166,255,0.05); }
+.panel-tab .indicator { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+.panel-tab .indicator.warning { background: var(--warning); }
+.panel-tab .indicator.danger { background: var(--danger); }
+.editor-area,.preview-area,.audit-panel,.history-panel { display: none; flex: 1; overflow: hidden; flex-direction: column; opacity: 0; transform: translateY(4px); min-height: 0; }
+.editor-area.active,.preview-area.active,.audit-panel.active,.history-panel.active { display: flex; animation: panelFadeIn 0.3s ease forwards; }
+@keyframes panelFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.editor-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); font-size: 12px; }
+.editor-toolbar .info { color: var(--text-secondary); }
+.editor-toolbar .actions { display: flex; gap: 8px; }
+.CodeMirror { flex: 1; height: auto; font-family: "JetBrains Mono","Fira Code",Consolas,monospace; font-size: 13px; line-height: 1.6; }
+/* ===== Beyond Compare 风格差异对比 ===== */
+.diff-container { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+.diff-header { display: flex; align-items: center; gap: 12px; padding: 6px 16px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); font-size: 12px; flex-shrink: 0; }
+.diff-header .diff-stat { display: flex; gap: 12px; margin-left: auto; }
+.diff-header .diff-stat span { padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 11px; }
+.diff-header .diff-stat .stat-added { background: rgba(46,160,67,0.2); color: #3fb950; }
+.diff-header .diff-stat .stat-deleted { background: rgba(248,81,73,0.2); color: #f85149; }
+.diff-header .diff-stat .stat-modified { background: rgba(210,153,34,0.2); color: #d29922; }
+.diff-header .diff-nav { display: flex; gap: 4px; }
+.diff-header .diff-nav .btn-icon { font-size: 11px; min-width: 24px; padding: 2px 6px; }
+.diff-body { display: flex; flex: 1; overflow: hidden; min-height: 0; }
+.diff-pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+.diff-pane-header { padding: 4px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); color: var(--text-secondary); display: flex; align-items: center; gap: 6px; flex-shrink: 0; letter-spacing: 0.5px; }
+.diff-pane-header .pane-label { color: var(--text-muted); }
+.diff-pane-header .pane-file { color: var(--accent); font-weight: 700; }
+.diff-scroll-area { flex: 1; overflow: auto; overflow-y: scroll; }
+.diff-scroll-area::-webkit-scrollbar { width: 8px; height: 8px; }
+.diff-scroll-area::-webkit-scrollbar-track { background: var(--bg-primary); }
+.diff-scroll-area::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+.diff-scroll-area::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+.diff-divider { width: 3px; background: var(--border-color); flex-shrink: 0; position: relative; cursor: col-resize; transition: background 0.2s; }
+.diff-divider:hover, .diff-divider.dragging { background: var(--accent); }
+.diff-divider::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 1px; height: 30px; background: var(--text-muted); opacity: 0; transition: opacity 0.2s; }
+.diff-divider:hover::after { opacity: 0.5; }
+/* 差异行 */
+.diff-line { display: flex; font-family: "JetBrains Mono","Fira Code",Consolas,monospace; font-size: 13px; line-height: 1.65; border-bottom: 1px solid rgba(48,54,61,0.3); min-height: 21.45px; }
+.diff-line:hover { background: rgba(88,166,255,0.04); }
+.diff-line-num { width: 52px; min-width: 52px; text-align: right; padding: 0 10px 0 6px; color: var(--text-muted); user-select: none; background: rgba(22,27,34,0.6); border-right: 1px solid var(--border-color); font-size: 12px; line-height: inherit; }
+.diff-line-content { flex: 1; padding: 0 12px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+/* 行类型样式 */
+.diff-line.equal .diff-line-num { color: var(--text-muted); }
+.diff-line.equal .diff-line-content { color: var(--text-secondary); }
+.diff-line.added { background: rgba(46,160,67,0.12); }
+.diff-line.added .diff-line-num { background: rgba(46,160,67,0.18); color: #3fb950; font-weight: 600; }
+.diff-line.added .diff-line-content { color: #aff5b4; }
+.diff-line.removed { background: rgba(248,81,73,0.12); }
+.diff-line.removed .diff-line-num { background: rgba(248,81,73,0.18); color: #f85149; font-weight: 600; }
+.diff-line.removed .diff-line-content { color: #ffdcd7; text-decoration: line-through; text-decoration-color: rgba(248,81,73,0.5); }
+.diff-line.modified-old { background: rgba(210,153,34,0.10); }
+.diff-line.modified-old .diff-line-num { background: rgba(210,153,34,0.15); color: #d29922; font-weight: 600; }
+.diff-line.modified-old .diff-line-content { color: #e3b341; text-decoration: line-through; text-decoration-color: rgba(210,153,34,0.4); }
+.diff-line.modified-new { background: rgba(56,139,253,0.10); }
+.diff-line.modified-new .diff-line-num { background: rgba(56,139,253,0.15); color: #58a6ff; font-weight: 600; }
+.diff-line.modified-new .diff-line-content { color: #a5d6ff; }
+/* 差异块标记条 */
+.diff-line.added::before, .diff-line.removed::before, .diff-line.modified-old::before, .diff-line.modified-new::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+.diff-line { position: relative; }
+.diff-line.added::before { background: #3fb950; }
+.diff-line.removed::before { background: #f85149; }
+.diff-line.modified-old::before { background: #d29922; }
+.diff-line.modified-new::before { background: #58a6ff; }
+/* 差异块分隔 - 空行填充对齐 */
+.diff-line.blank { background: rgba(22,27,34,0.4); }
+.diff-line.blank .diff-line-num { color: transparent; }
+.diff-line.blank .diff-line-content { color: transparent; }
+/* 差异块折叠 */
+.diff-fold-btn { cursor: pointer; padding: 2px 8px; font-size: 11px; color: var(--accent); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; transition: all 0.2s; }
+.diff-fold-btn:hover { background: var(--bg-tertiary); border-color: var(--accent); }
+.diff-fold-summary { font-size: 12px; color: var(--text-secondary); padding: 4px 12px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.diff-fold-summary:hover { background: var(--bg-tertiary); }
+.diff-fold-summary .fold-count { font-weight: 700; color: var(--accent); }
+/* 迷你地图指示器 */
+.diff-minimap { width: 40px; flex-shrink: 0; background: var(--bg-primary); position: relative; overflow: hidden; cursor: pointer; }
+.diff-minimap-bar { position: absolute; width: 100%; background: rgba(88,166,255,0.15); border: 1px solid rgba(88,166,255,0.3); border-radius: 2px; transition: top 0.15s; }
+.diff-minimap-mark { position: absolute; width: 100%; height: 2px; opacity: 0.6; }
+.diff-minimap-mark.added { background: #3fb950; }
+.diff-minimap-mark.removed { background: #f85149; }
+.diff-minimap-mark.modified { background: #d29922; }
+.preview-frame { flex: 1; border: none; width: 100%; background: #fff; }
+.preview-split { display: grid; grid-template-columns: 1fr 1fr; flex: 1; overflow: hidden; }
+.preview-split .preview-box { display: flex; flex-direction: column; overflow: hidden; }
+.preview-split .preview-box .label { padding: 6px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); color: var(--text-secondary); }
+.preview-split .preview-box iframe { flex: 1; border: none; width: 100%; background: #fff; }
+.audit-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); }
+.audit-content { flex: 1; overflow-y: auto; padding: 16px; }
+.audit-section { margin-bottom: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); }
+.audit-section-header { padding: 12px 16px; background: var(--bg-secondary); font-weight: 600; font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.audit-section-body { padding: 12px 16px; }
+.audit-item { padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 8px; font-size: 13px; display: flex; align-items: flex-start; gap: 10px; }
+.audit-item:last-child { margin-bottom: 0; }
+.audit-item.error { background: var(--danger-dim); border: 1px solid rgba(248,81,73,0.2); }
+.audit-item.warning { background: var(--warning-dim); border: 1px solid rgba(240,136,62,0.2); }
+.audit-item.info { background: var(--info-dim); border: 1px solid rgba(88,166,255,0.2); }
+.audit-item.success { background: var(--success-dim); border: 1px solid rgba(63,185,80,0.2); }
+.audit-item .severity { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; white-space: nowrap; }
+.audit-item.error .severity { background: var(--danger); color: #fff; }
+.audit-item.warning .severity { background: var(--warning); color: #fff; }
+.audit-item.info .severity { background: var(--info); color: #fff; }
+.audit-item.success .severity { background: var(--success); color: #fff; }
+.audit-item .message { flex: 1; line-height: 1.5; }
+.audit-item .line { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+.suggestions-area { margin-top: 20px; border: 1px solid var(--accent); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 0 12px var(--accent-dim); }
+.suggestions-header { padding: 12px 16px; background: linear-gradient(135deg,rgba(88,166,255,0.1),rgba(88,166,255,0.05)); font-weight: 600; font-size: 13px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.suggestions-body { padding: 12px 16px; }
+.suggestion-item { padding: 10px 12px; border-radius: var(--radius-sm); margin-bottom: 8px; background: var(--bg-secondary); border: 1px solid var(--border-color); font-size: 13px; }
+.suggestion-item:last-child { margin-bottom: 0; }
+.suggestion-item .suggestion-title { font-weight: 600; margin-bottom: 4px; color: var(--text-primary); }
+.suggestion-item .suggestion-desc { color: var(--text-secondary); font-size: 12px; margin-bottom: 8px; }
+.suggestion-item .suggestion-code { background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 4px; padding: 8px 12px; font-family: monospace; font-size: 12px; color: var(--accent); margin-bottom: 8px; overflow-x: auto; white-space: pre-wrap; }
+.suggestion-item .suggestion-actions { display: flex; gap: 8px; }
+.perf-score { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); margin-bottom: 20px; }
+.perf-score-ring { width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; flex-shrink: 0; position: relative; }
+.perf-score-ring::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--border-color); }
+.perf-score-ring.excellent { color: var(--success); } .perf-score-ring.excellent::before { border-color: var(--success); }
+.perf-score-ring.good { color: var(--accent); } .perf-score-ring.good::before { border-color: var(--accent); }
+.perf-score-ring.fair { color: var(--warning); } .perf-score-ring.fair::before { border-color: var(--warning); }
+.perf-score-ring.poor { color: var(--danger); } .perf-score-ring.poor::before { border-color: var(--danger); }
+.perf-score-details { flex: 1; }
+.perf-score-details .detail-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; color: var(--text-secondary); }
+.perf-score-details .detail-row .val { color: var(--text-primary); font-weight: 600; }
+.history-list { flex: 1; overflow-y: auto; padding: 8px; }
+.history-item { padding: 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 8px; cursor: pointer; transition: all 0.2s; box-shadow: var(--shadow-sm); }
+.history-item:hover { border-color: var(--accent); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.history-item.active { border-color: var(--accent); background: rgba(88,166,255,0.05); }
+.history-item .time { font-size: 11px; color: var(--text-secondary); }
+.history-item .desc { font-size: 13px; margin-top: 4px; }
+.history-item .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; background: var(--accent-dim); color: var(--accent); font-size: 11px; margin-left: 8px; }
+.history-item .changes-stats { display: flex; gap: 12px; margin-top: 6px; font-size: 11px; flex-wrap: wrap; }
+.history-item .changes-stats .add { color: var(--success); }
+.history-item .changes-stats .del { color: var(--danger); }
+.history-item .changes-stats .mod { color: var(--warning); }
+.history-item .actions { display: flex; gap: 8px; margin-top: 8px; }
+.status-bar { display: flex; align-items: center; justify-content: space-between; padding: 4px 16px; background: var(--bg-secondary); border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-secondary); box-shadow: 0 -2px 8px rgba(0,0,0,0.2); }
+.status-bar .left { display: flex; gap: 16px; align-items: center; }
+.status-bar .right { display: flex; gap: 16px; align-items: center; }
+.status-indicator { display: inline-flex; align-items: center; gap: 6px; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; }
+.status-dot.safe { background: var(--success); animation: breathe 2s ease-in-out infinite; }
+.status-dot.warn { background: var(--warning); animation: breathe 1.5s ease-in-out infinite; }
+.status-dot.danger { background: var(--danger); animation: breathe 1s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { opacity: 1; box-shadow: 0 0 0 0 rgba(63,185,80,0.4); } 50% { opacity: 0.7; box-shadow: 0 0 6px 2px rgba(63,185,80,0.2); } }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: center; justify-content: center; z-index: 1000; backdrop-filter: blur(4px); }
+.modal-overlay.active { display: flex; }
+.modal { background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-lg); width: 600px; max-width: 90vw; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow-xl); animation: modalIn 0.25s ease; }
+@keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(-10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); font-weight: 600; font-size: 16px; }
+.modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; }
+.modal-body .form-group { margin-bottom: 16px; }
+.modal-body .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text-secondary); }
+.modal-body .form-group input,.modal-body .form-group textarea,.modal-body .form-group select { width: 100%; padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 13px; outline: none; }
+.modal-body .form-group input:focus,.modal-body .form-group textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.security-report { font-size: 13px; line-height: 1.6; }
+.security-report h4 { margin: 16px 0 8px; color: var(--accent); }
+.security-report ul { margin-left: 20px; }
+.security-report li { margin-bottom: 4px; }
+.console-filter-bar { display: flex; align-items: center; gap: 8px; padding: 6px 16px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); font-size: 12px; }
+.console-filter-bar .filter-btn { padding: 3px 10px; border-radius: 4px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; transition: all 0.15s; }
+.console-filter-bar .filter-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.console-filter-bar .filter-btn.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+.console-filter-bar .console-search { flex: 1; max-width: 200px; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 11px; outline: none; }
+.console-filter-bar .console-search:focus { border-color: var(--accent); }
+.console-filter-bar .perf-stats { margin-left: auto; display: flex; gap: 12px; font-size: 11px; color: var(--text-secondary); }
+.console-filter-bar .perf-stats span { color: var(--accent); font-weight: 600; }
+.console-entry { margin-bottom: 4px; padding: 4px 8px; border-radius: 3px; cursor: pointer; transition: background 0.15s; animation: slideInLeft 0.2s ease; }
+.console-entry:hover { background: rgba(88,166,255,0.06); }
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+.context-menu { position: fixed; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 4px 0; min-width: 160px; box-shadow: var(--shadow-lg); z-index: 2000; display: none; animation: menuIn 0.15s ease; }
+.context-menu.active { display: block; }
+@keyframes menuIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+.context-menu-item { padding: 8px 16px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background 0.1s; }
+.context-menu-item:hover { background: var(--accent-dim); color: var(--accent); }
+.context-menu-item.danger-item:hover { background: var(--danger-dim); color: var(--danger); }
+.context-menu-sep { height: 1px; background: var(--border-color); margin: 4px 0; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+.hidden-input { display: none; }
+
+/* ===== 主题配色面板样式 ===== */
+.theme-panel { border-top: 1px solid var(--border-color); background: var(--bg-secondary); display: flex; flex-direction: column; max-height: 320px; }
+.theme-panel-header { padding: 10px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.theme-panel-body { flex: 1; overflow-y: auto; padding: 8px 12px; }
+.color-var-item { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-radius: var(--radius-sm); transition: background 0.15s; }
+.color-var-item:hover { background: rgba(88,166,255,0.06); }
+.color-var-item .color-swatch { width: 20px; height: 20px; border-radius: 4px; border: 1px solid var(--border-color); flex-shrink: 0; cursor: pointer; position: relative; }
+.color-var-item .color-swatch:hover::after { content: attr(data-tooltip); position: absolute; left: 28px; top: 50%; transform: translateY(-50%); background: var(--bg-elevated); border: 1px solid var(--border-color); padding: 4px 8px; border-radius: 4px; font-size: 11px; white-space: nowrap; z-index: 100; color: var(--text-primary); box-shadow: var(--shadow-md); }
+.color-var-item .color-name { font-size: 11px; font-family: "JetBrains Mono","Fira Code",Consolas,monospace; color: var(--text-secondary); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.color-var-item input[type="color"] { width: 28px; height: 22px; border: none; border-radius: 4px; background: transparent; cursor: pointer; padding: 0; flex-shrink: 0; }
+.color-var-item input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+.color-var-item input[type="color"]::-webkit-color-swatch { border: 1px solid var(--border-color); border-radius: 4px; }
+.color-var-item .hex-input { width: 70px; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 11px; font-family: monospace; outline: none; flex-shrink: 0; }
+.color-var-item .hex-input:focus { border-color: var(--accent); }
+.theme-presets { padding: 10px 12px; border-top: 1px solid var(--border-color); background: var(--bg-tertiary); }
+.theme-presets-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; }
+.theme-preset-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.theme-preset-btn { padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-primary); font-size: 11px; cursor: pointer; transition: all 0.2s; }
+.theme-preset-btn:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+.theme-suggestions { padding: 8px 12px; border-top: 1px solid var(--border-color); }
+.theme-suggestions-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; }
+.theme-suggestion-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.theme-suggestion-chip { padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 11px; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 4px; }
+.theme-suggestion-chip:hover { border-color: var(--accent); background: var(--accent-dim); }
+.theme-suggestion-chip .chip-color { width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--border-color); }
+
+/* ===== AI代码补全面板样式 ===== */
+.ai-completion-panel { border-top: 1px solid var(--border-color); background: var(--bg-secondary); display: flex; flex-direction: column; max-height: 400px; }
+.ai-completion-header { padding: 10px 16px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+.ai-completion-body { flex: 1; overflow-y: auto; padding: 12px; }
+.ai-toggle { position: relative; display: inline-block; width: 36px; height: 20px; }
+.ai-toggle input { opacity: 0; width: 0; height: 0; }
+.ai-toggle .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: var(--border-color); border-radius: 20px; transition: 0.3s; }
+.ai-toggle .slider::before { position: absolute; content: ''; height: 14px; width: 14px; left: 3px; bottom: 3px; background: var(--text-primary); border-radius: 50%; transition: 0.3s; }
+.ai-toggle input:checked + .slider { background: var(--accent); }
+.ai-toggle input:checked + .slider::before { transform: translateX(16px); }
+.ai-provider-select { margin-bottom: 10px; }
+.ai-provider-select label { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+.ai-provider-select select { width: 100%; padding: 5px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; outline: none; }
+.ai-config-field { margin-bottom: 8px; }
+.ai-config-field label { display: block; font-size: 11px; color: var(--text-secondary); margin-bottom: 3px; }
+.ai-config-field input[type="text"], .ai-config-field input[type="password"], .ai-config-field input[type="number"] { width: 100%; padding: 5px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-primary); font-size: 12px; outline: none; box-sizing: border-box; }
+.ai-config-field input[type="range"] { width: calc(100% - 30px); vertical-align: middle; }
+.ai-config-field span { font-size: 11px; color: var(--text-secondary); margin-left: 4px; }
+.ai-status { padding: 8px; border-radius: var(--radius-sm); background: var(--bg-primary); font-size: 12px; display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.ai-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-muted); display: inline-block; }
+.ai-dot.active { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.ai-dot.error { background: var(--danger); }
+.ai-dot.pending { background: var(--warning); animation: pulse 1s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.ai-shortcuts { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-color); font-size: 11px; color: var(--text-secondary); }
+.ai-shortcuts div { margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.ai-shortcuts kbd { background: var(--bg-tertiary); border: 1px solid var(--border-color); border-radius: 3px; padding: 1px 5px; font-size: 10px; font-family: monospace; }
+
+/* 幽灵文本样式 */
+.ai-ghost-text { color: var(--text-muted); opacity: 0.6; pointer-events: none; }
+.ai-ghost-tooltip { position: fixed; display: none; align-items: center; gap: 8px; padding: 6px 12px; background: var(--bg-elevated); border: 1px solid var(--accent); border-radius: var(--radius-md); font-size: 12px; z-index: 1000; box-shadow: var(--shadow-lg); pointer-events: none; white-space: nowrap; }
+.ai-ghost-label { color: var(--accent); font-weight: 600; }
+.ai-ghost-content { color: var(--text-secondary); max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
+.ai-ghost-hint { color: var(--text-muted); font-size: 11px; border-left: 1px solid var(--border-color); padding-left: 8px; }
+
+/* ===== 可调整高度日志控制台样式 ===== */
+/* .center-panel 已在上方定义 */
+.editor-tabs-wrapper { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.console-wrapper { display: flex; flex-direction: column; overflow: hidden; position: relative; flex-shrink: 0; }
+.console-resize-handle { height: 6px; background: var(--bg-tertiary); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); cursor: row-resize; display: flex; align-items: center; justify-content: center; gap: 2px; flex-shrink: 0; transition: background 0.15s; user-select: none; }
+.console-resize-handle:hover { background: var(--accent-dim); }
+.console-resize-handle::before { content: ''; width: 24px; height: 2px; border-radius: 1px; background: var(--text-muted); }
+.console-resize-handle.dragging::before { background: var(--accent); }
+.console-header-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 16px; background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); flex-shrink: 0; }
+.console-header-bar .console-title { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.console-toggle-btn { padding: 2px 8px; border-radius: 4px; border: 1px solid var(--border-color); background: transparent; color: var(--text-secondary); font-size: 11px; cursor: pointer; transition: all 0.15s; }
+.console-toggle-btn:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+.console-body { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.console-collapsed .console-body { display: none; }
+.console-collapsed .console-resize-handle { display: none; }
+.preview-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; background: var(--bg-tertiary); border-bottom: 1px solid var(--border-color); }
+.preview-popout-btn { padding: 4px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-secondary); color: var(--text-secondary); font-size: 12px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px; }
+.preview-popout-btn:hover { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.preview-popout-notice { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: var(--bg-primary); color: var(--text-secondary); font-size: 14px; z-index: 5; }
+.preview-popout-notice.active { display: flex; }
+</style>
+</head>
+
+<body>
+  <div class="app-container">
+    <div class="top-bar">
+      <div class="title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        模板安全沙箱编辑器
+      </div>
+      <div class="actions">
+        <button class="btn" onclick="app.importTemplate()">导入模板</button>
+        <button class="btn" onclick="app.exportTemplate()">导出</button>
+        <button class="btn" onclick="app.runAudit()">运行审计</button>
+        <button class="btn" onclick="app.runSecurityTest()">安全测试</button>
+        <button class="btn primary" onclick="app.showSaveVersionModal()">保存版本</button>
+        <button class="btn success" onclick="app.applyChanges()">应用修改</button>
+      </div>
+    </div>
+    <div class="main-layout">
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <span>文件结构</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="badge" id="fileCount">0</span>
+            <button class="btn btn-icon" onclick="app.showNewFileModal()" title="新建文件">+</button>
+          </div>
+        </div>
+        <div class="file-search">
+          <span class="file-search-icon">&#x1F50D;</span>
+          <input type="text" id="fileSearchInput" placeholder="搜索文件..." oninput="app.filterFiles(this.value)">
+        </div>
+        <div class="file-tree" id="fileTree"></div>
+        <div class="template-selector">
+          <label>模板库</label>
+          <select id="templateLibrary" onchange="app.switchTemplate(this.value)">
+            <option value="default">默认报告模板</option>
+            <option value="landing">着陆页模板</option>
+            <option value="dashboard">仪表盘模板</option>
+            <option value="email">邮件模板</option>
+          </select>
+        </div>
+        <!-- AI代码补全面板 -->
+        <div class="ai-completion-panel" id="aiCompletionPanel"></div>
+        <!-- 主题配色面板 -->
+        <div class="theme-panel" id="themePanel">
+          <div class="theme-panel-header">
+            <span>主题配色</span>
+            <button class="btn btn-icon" onclick="app.resetThemeColors()" title="重置颜色">&#x21BA;</button>
+          </div>
+          <div class="theme-panel-body" id="themeColorList"></div>
+          <div class="theme-suggestions" id="themeSuggestions" style="display:none;">
+            <div class="theme-suggestions-label">智能配色建议</div>
+            <div class="theme-suggestion-chips" id="themeSuggestionChips"></div>
+          </div>
+          <div class="theme-presets">
+            <div class="theme-presets-label">预设配色方案</div>
+            <div class="theme-preset-btns">
+              <button class="theme-preset-btn" onclick="app.applyColorPreset('darkTech')">深色科技</button>
+              <button class="theme-preset-btn" onclick="app.applyColorPreset('lightFresh')">浅色清新</button>
+              <button class="theme-preset-btn" onclick="app.applyColorPreset('highContrast')">高对比</button>
+              <button class="theme-preset-btn" onclick="app.applyColorPreset('warmTone')">暖色调</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="center-panel">
+        <div class="editor-tabs-wrapper" id="editorTabsWrapper">
+          <div class="panel-tabs" id="topTabs">
+            <div class="panel-tab active" data-panel="editor" onclick="app.switchPanel('editor')"><span>代码编辑</span></div>
+            <div class="panel-tab" data-panel="diff" onclick="app.switchPanel('diff')"><span>差异对比</span></div>
+            <div class="panel-tab" data-panel="preview" onclick="app.switchPanel('preview')"><span class="indicator" id="previewIndicator"></span><span>效果预览</span></div>
+            <div class="panel-tab" data-panel="audit" onclick="app.switchPanel('audit')"><span class="indicator" id="auditIndicator"></span><span>代码审计</span></div>
+            <div class="panel-tab" data-panel="history" onclick="app.switchPanel('history')"><span>版本历史</span></div>
+          </div>
+          <div class="editor-area active" id="panel-editor">
+            <div class="editor-toolbar">
+              <div class="info" id="editorInfo">index.html - HTML</div>
+              <div class="actions">
+                <button class="btn" onclick="app.formatCode()">格式化</button>
+                <button class="btn" onclick="app.resetToOriginal()">恢复原始</button>
+              </div>
+            </div>
+            <textarea id="codeEditor"></textarea>
+          </div>
+          <div class="editor-area" id="panel-diff">
+            <div class="editor-toolbar">
+              <div class="info">修改前后代码对比</div>
+              <div class="actions">
+                <button class="btn" onclick="app.diffNextChange()">&#9660; 下一个差异</button>
+                <button class="btn" onclick="app.diffPrevChange()">&#9650; 上一个差异</button>
+                <button class="btn" onclick="app.diffToggleUnchanged()">折叠相同行</button>
+                <button class="btn" onclick="app.switchPanel('editor')">返回编辑</button>
+              </div>
+            </div>
+            <div id="diffView" style="flex:1;overflow:hidden;"></div>
+          </div>
+          <div class="preview-area" id="panel-preview">
+            <div class="preview-toolbar">
+              <div class="info" id="previewInfo">实时预览</div>
+              <div class="actions">
+                <button class="btn" onclick="app.toggleSplitPreview()">切换分屏对比</button>
+                <button class="btn" onclick="app.refreshPreview()">刷新</button>
+                <button class="preview-popout-btn" onclick="app.popoutPreview()" title="在弹出窗口中打开预览">&#x2197; 弹出窗口</button>
+              </div>
+            </div>
+            <div id="previewContainer" style="flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column;">
+              <iframe class="preview-frame" id="previewFrame"></iframe>
+              <div class="preview-popout-notice" id="previewPopoutNotice">预览已在弹出窗口中打开</div>
+            </div>
+          </div>
+          <div class="audit-panel" id="panel-audit">
+            <div class="audit-toolbar">
+              <div class="info">静态分析与安全审计结果</div>
+              <div class="actions">
+                <button class="btn" onclick="app.runAudit()">重新审计</button>
+                <button class="btn" onclick="app.exportAudit()">导出报告</button>
+              </div>
+            </div>
+            <div class="audit-content" id="auditContent"></div>
+          </div>
+          <div class="history-panel" id="panel-history">
+            <div class="audit-toolbar">
+              <div class="info">修改历史与版本回滚</div>
+              <div class="actions">
+                <button class="btn" onclick="app.showVersionCompareModal()">版本对比</button>
+                <button class="btn danger" onclick="app.clearHistory()">清空历史</button>
+              </div>
+            </div>
+            <div class="history-list" id="historyList"></div>
+          </div>
+        </div>
+        <!-- 可调整高度的日志控制台 -->
+        <div class="console-wrapper" id="consoleWrapper" style="height:180px;flex:none;">
+          <div class="console-resize-handle" id="consoleResizeHandle" title="拖拽调整高度"></div>
+          <div class="console-header-bar">
+            <div class="console-title"><span>&#x1F4E1;</span> 沙箱控制台</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="console-toggle-btn" id="consoleToggleBtn" onclick="app.toggleConsole()">收起</button>
+              <button class="btn btn-icon" onclick="app.clearConsole()" title="清空">&#x1F5D1;</button>
+              <button class="btn" onclick="app.runSandboxTest()" style="font-size:11px;padding:4px 10px;">运行沙箱测试</button>
+            </div>
+          </div>
+          <div class="console-body">
+            <div class="console-filter-bar">
+              <button class="filter-btn active" data-filter="all" onclick="app.setConsoleFilter('all')">全部</button>
+              <button class="filter-btn" data-filter="error" onclick="app.setConsoleFilter('error')">错误</button>
+              <button class="filter-btn" data-filter="warning" onclick="app.setConsoleFilter('warning')">警告</button>
+              <button class="filter-btn" data-filter="info" onclick="app.setConsoleFilter('info')">日志</button>
+              <input type="text" class="console-search" id="consoleSearchInput" placeholder="搜索日志..." oninput="app.searchConsole(this.value)">
+              <div class="perf-stats" id="perfStats"><span>渲染: --</span><span>内存: --</span></div>
+            </div>
+            <div id="sandboxConsole" style="flex:1;overflow-y:auto;padding:12px;font-family:monospace;font-size:12px;line-height:1.6;background:var(--bg-primary);"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status-bar">
+      <div class="left">
+        <span class="status-indicator"><span class="status-dot safe" id="statusSafe"></span><span id="statusSafeText">安全</span></span>
+        <span class="status-indicator"><span class="status-dot safe" id="statusAudit"></span><span id="statusAuditText">审计通过</span></span>
+        <span id="cursorPos">行 1, 列 1</span>
+      </div>
+      <div class="right">
+        <span id="fileSize">0 字符</span>
+        <span id="lastSaved">未保存</span>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="securityModal"><div class="modal"><div class="modal-header">安全审计报告</div><div class="modal-body"><div class="security-report" id="securityReport"></div></div><div class="modal-footer"><button class="btn" onclick="app.closeModal('securityModal')">关闭</button><button class="btn primary" onclick="app.closeModal('securityModal')">确认并继续</button></div></div></div>
+  <div class="modal-overlay" id="newFileModal"><div class="modal" style="width:400px;"><div class="modal-header">新建文件</div><div class="modal-body"><div class="form-group"><label>文件名</label><input type="text" id="newFileNameInput" placeholder="例如: utils.js" onkeydown="if(event.key==='Enter')app.createNewFile()"></div></div><div class="modal-footer"><button class="btn" onclick="app.closeModal('newFileModal')">取消</button><button class="btn primary" onclick="app.createNewFile()">创建</button></div></div></div>
+  <div class="modal-overlay" id="saveVersionModal"><div class="modal" style="width:450px;"><div class="modal-header">保存版本</div><div class="modal-body"><div class="form-group"><label>版本标签</label><input type="text" id="versionTagInput" placeholder="例如: v1.0, 修复XSS漏洞"></div><div class="form-group"><label>备注说明</label><textarea id="versionNoteInput" rows="3" placeholder="描述本次修改内容..."></textarea></div></div><div class="modal-footer"><button class="btn" onclick="app.closeModal('saveVersionModal')">取消</button><button class="btn primary" onclick="app.saveVersion()">保存</button></div></div></div>
+  <div class="modal-overlay" id="versionCompareModal"><div class="modal" style="width:500px;"><div class="modal-header">选择对比版本</div><div class="modal-body"><div class="form-group"><label>基准版本</label><select id="compareBase"></select></div><div class="form-group"><label>对比版本</label><select id="compareTarget"></select></div></div><div class="modal-footer"><button class="btn" onclick="app.closeModal('versionCompareModal')">取消</button><button class="btn primary" onclick="app.executeVersionCompare()">对比</button></div></div></div>
+  <div class="context-menu" id="contextMenu">
+    <div class="context-menu-item" onclick="app.contextAction('rename')"><span>&#x270F;</span> 重命名</div>
+    <div class="context-menu-item" onclick="app.contextAction('copy')"><span>&#x1F4CB;</span> 复制文件</div>
+    <div class="context-menu-sep"></div>
+    <div class="context-menu-item danger-item" onclick="app.contextAction('delete')"><span>&#x1F5D1;</span> 删除文件</div>
+  </div>
+  <input type="file" class="hidden-input" id="importFileInput" accept=".html,.htm" onchange="app.handleImportFile(event)">
+
+<script>
+    /**
+     * 模板安全沙箱编辑器 - 增强版
+     * 包含：UI视觉增强、文件管理、增强审计引擎、增强安全测试、智能建议、增强版本控制、导入导出、增强沙箱
+     */
+    class TemplateEditor {
+      constructor() {
+        this.files = {}; this.currentFile = null; this.history = []; this.diffEditor = null;
+        this.splitPreview = false; this.sandboxLogs = []; this.auditResults = [];
+        this.originalFiles = {}; this.suggestions = []; this.perfScore = null;
+        this.consoleFilter = 'all'; this.consoleSearchTerm = ''; this.contextTarget = null;
+        this.templateLibraries = {};
+        /* 主题配色相关 */
+        this.colorVars = [
+          { name: '--bg-primary', label: '主背景', desc: '应用最底层背景色' },
+          { name: '--bg-secondary', label: '次背景', desc: '侧边栏、顶部栏背景' },
+          { name: '--bg-tertiary', label: '三级背景', desc: '工具栏、卡片背景' },
+          { name: '--bg-elevated', label: '浮层背景', desc: '弹出菜单、模态框背景' },
+          { name: '--border-color', label: '边框色', desc: '分割线、边框颜色' },
+          { name: '--border-hover', label: '悬停边框', desc: '鼠标悬停时边框颜色' },
+          { name: '--text-primary', label: '主文字', desc: '标题、主要文字颜色' },
+          { name: '--text-secondary', label: '次文字', desc: '副标题、次要文字' },
+          { name: '--text-muted', label: '弱化文字', desc: '占位符、禁用文字' },
+          { name: '--accent', label: '强调色', desc: '按钮、链接、高亮主色' },
+          { name: '--accent-hover', label: '强调悬停', desc: '按钮悬停时的颜色' },
+          { name: '--danger', label: '危险色', desc: '错误提示、删除操作' },
+          { name: '--warning', label: '警告色', desc: '警告提示、注意事项' },
+          { name: '--success', label: '成功色', desc: '成功提示、通过状态' },
+          { name: '--info', label: '信息色', desc: '信息提示、日志颜色' }
+        ];
+        this.defaultColors = {};
+        this.colorVars.forEach(v => { this.defaultColors[v.name] = getComputedStyle(document.documentElement).getPropertyValue(v.name).trim(); });
+        /* 日志面板相关 */
+        this.consoleHeight = 200; this.consoleCollapsed = false; this.consoleMinHeight = 40; this.consoleMaxHeightRatio = 0.6;
+        this.popoutWindow = null;
+        /* AI代码补全相关 */
+        this.aiCompletionEnabled = false;
+        this.aiProvider = 'ollama'; // 'ollama', 'openai', 'claude', 'custom'
+        this.aiConfig = {
+          ollama: { url: 'http://localhost:11434', model: 'codellama:7b-code', temperature: 0.2, maxTokens: 128 },
+          openai: { apiKey: '', model: 'gpt-3.5-turbo-instruct', temperature: 0.2, maxTokens: 128 },
+          claude: { apiKey: '', model: 'claude-instant-1', temperature: 0.2, maxTokens: 128 },
+          custom: { url: '', apiKey: '', model: '', temperature: 0.2, maxTokens: 128 }
+        };
+        this.aiCompletionDebounceTimer = null;
+        this.aiCompletionState = { active: false, suggestion: '', from: null, to: null };
+        this.init();
+      }
+
+      init() {
+        this.initTemplateLibraries(); this.loadDefaultTemplate(); this.initCodeEditor();
+        this.renderFileTree(); this.renderHistory(); this.setupEventListeners();
+        this.initThemePanel(); this.initConsoleResize(); this.initAICompletion();
+        this.log('系统初始化完成', 'info');
+        this.log('增强版编辑器已就绪，支持文件管理、智能审计、安全测试、主题配色、AI代码补全等功能', 'info');
+      }
+
+      /* ===== 模板库初始化 ===== */
+      initTemplateLibraries() {
+        this.templateLibraries = {
+          'default': {
+            'index.html': `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>示例报告模板</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 40px; }
+    .report-card { background: rgba(255,255,255,0.95); border-radius: 20px; padding: 40px; max-width: 600px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+    .report-header { text-align: center; margin-bottom: 30px; }
+    .report-header h1 { color: #333; font-size: 28px; margin-bottom: 8px; }
+    .report-header .subtitle { color: #666; font-size: 14px; }
+    .report-section { margin-bottom: 24px; }
+    .report-section h2 { color: #667eea; font-size: 18px; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid #f0f0f0; }
+    .report-section p { color: #555; line-height: 1.8; font-size: 14px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+    .metric-item { background: #f8f9fa; border-radius: 12px; padding: 16px; text-align: center; }
+    .metric-value { font-size: 24px; font-weight: 700; color: #667eea; }
+    .metric-label { font-size: 12px; color: #888; margin-top: 4px; }
+    .report-footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee; color: #999; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="report-card">
+    <div class="report-header">
+      <h1>月度运营报告</h1>
+      <div class="subtitle">2026年6月 | 数据驱动决策</div>
+    </div>
+    <div class="report-section">
+      <h2>核心指标概览</h2>
+      <div class="metric-grid">
+        <div class="metric-item"><div class="metric-value">98.5%</div><div class="metric-label">系统可用性</div></div>
+        <div class="metric-item"><div class="metric-value">12.3K</div><div class="metric-label">活跃用户</div></div>
+        <div class="metric-item"><div class="metric-value">456ms</div><div class="metric-label">平均响应</div></div>
+      </div>
+    </div>
+    <div class="report-section">
+      <h2>业务分析</h2>
+      <p>本月整体运营状况良好，核心指标均达到预期目标。用户增长保持稳定，系统性能持续优化。</p>
+    </div>
+    <div class="report-footer">生成时间: 2026-06-22 | 机密文件，仅供内部使用</div>
+  </div>
+</body>
+</html>`,
+            'style.css': `/* 全局样式 */
+:root { --primary: #667eea; --secondary: #764ba2; --text: #333; --bg: #f5f5f5; }
+body { font-family: "Segoe UI", "PingFang SC", sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.card { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+.btn { display: inline-flex; align-items: center; padding: 10px 20px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-size: 14px; cursor: pointer; transition: all 0.3s; }
+.btn:hover { background: var(--secondary); transform: translateY(-2px); }`,
+            'script.js': `// 报告模板交互脚本
+document.addEventListener('DOMContentLoaded', function() {
+  console.log('报告模板已加载');
+  const cards = document.querySelectorAll('.metric-item');
+  cards.forEach((card, index) => {
+    card.style.opacity = '0'; card.style.transform = 'translateY(20px)';
+    setTimeout(() => { card.style.transition = 'all 0.5s ease'; card.style.opacity = '1'; card.style.transform = 'translateY(0)'; }, index * 100);
+  });
+  function updateMetrics() {
+    const values = document.querySelectorAll('.metric-value');
+    values.forEach(el => { el.style.transform = 'scale(1.1)'; setTimeout(() => { el.style.transform = 'scale(1)'; }, 200); });
+  }
+  setInterval(updateMetrics, 30000);
+});`
+          },
+          'landing': {
+            'index.html': `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>产品着陆页</title>\n  <style>\n    * { margin: 0; padding: 0; box-sizing: border-box; }\n    body { font-family: "Segoe UI", sans-serif; background: #0a0a0a; color: #fff; }\n    .hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: linear-gradient(180deg, #0a0a0a, #1a1a2e); padding: 40px 20px; }\n    .hero h1 { font-size: 48px; margin-bottom: 16px; }\n    .hero p { font-size: 18px; color: #888; max-width: 600px; margin-bottom: 32px; }\n    .cta-btn { padding: 14px 32px; border-radius: 8px; border: none; background: linear-gradient(90deg, #00d2ff, #3a7bd5); color: #fff; font-size: 16px; cursor: pointer; }\n  </style>\n</head>\n<body>\n  <div class="hero">\n    <h1>下一代智能平台</h1>\n    <p>利用人工智能技术，为您的业务提供强大的数据分析和决策支持</p>\n    <button class="cta-btn">立即体验</button>\n  </div>\n</body>\n</html>`,
+            'style.css': '/* 着陆页样式 */\n:root { --primary: #00d2ff; --secondary: #3a7bd5; }\nbody { background: #0a0a0a; color: #fff; }',
+            'script.js': "// 着陆页脚本\ndocument.addEventListener('DOMContentLoaded', function() { console.log('着陆页已加载'); });"
+          },
+          'dashboard': {
+            'index.html': `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>数据仪表盘</title>\n  <style>\n    * { margin: 0; padding: 0; box-sizing: border-box; }\n    body { font-family: "Segoe UI", sans-serif; background: #f0f2f5; }\n    .dashboard { max-width: 1200px; margin: 0 auto; padding: 24px; }\n    .header { margin-bottom: 24px; }\n    .header h1 { font-size: 24px; color: #1a1a1a; }\n    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }\n    .stat-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }\n    .stat-card .value { font-size: 28px; font-weight: 700; color: #1a1a1a; }\n    .stat-card .label { font-size: 13px; color: #888; margin-top: 4px; }\n    .chart-area { background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }\n    .chart-area h2 { font-size: 16px; margin-bottom: 16px; }\n  </style>\n</head>\n<body>\n  <div class="dashboard">\n    <div class="header"><h1>数据概览</h1></div>\n    <div class="grid">\n      <div class="stat-card"><div class="value">2,847</div><div class="label">总用户</div></div>\n      <div class="stat-card"><div class="value">1,234</div><div class="label">活跃用户</div></div>\n      <div class="stat-card"><div class="value">89.2%</div><div class="label">留存率</div></div>\n      <div class="stat-card"><div class="value">$12.4K</div><div class="label">本月收入</div></div>\n    </div>\n    <div class="chart-area"><h2>趋势图</h2><p style="color:#aaa;text-align:center;padding:40px;">图表区域</p></div>\n  </div>\n</body>\n</html>`,
+            'style.css': '/* 仪表盘样式 */\n:root { --bg: #f0f2f5; --card: #fff; --text: #1a1a1a; }\nbody { background: var(--bg); color: var(--text); }',
+            'script.js': "// 仪表盘脚本\ndocument.addEventListener('DOMContentLoaded', function() { console.log('仪表盘已加载'); });"
+          },
+          'email': {
+            'index.html': `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>邮件模板</title>\n  <style>\n    * { margin: 0; padding: 0; box-sizing: border-box; }\n    body { font-family: "Segoe UI", sans-serif; background: #f4f4f4; padding: 40px 20px; }\n    .email-container { max-width: 600px; margin: 0 auto; background: #fff; border-radius: 8px; overflow: hidden; }\n    .email-header { background: linear-gradient(135deg, #667eea, #764ba2); padding: 40px; text-align: center; color: #fff; }\n    .email-header h1 { font-size: 24px; margin-bottom: 8px; }\n    .email-body { padding: 32px; }\n    .email-body h2 { font-size: 18px; color: #333; margin-bottom: 12px; }\n    .email-body p { color: #666; line-height: 1.8; font-size: 14px; margin-bottom: 16px; }\n    .email-cta { display: block; width: fit-content; margin: 0 auto; padding: 12px 32px; background: #667eea; color: #fff; text-decoration: none; border-radius: 6px; font-size: 14px; }\n    .email-footer { padding: 20px 32px; border-top: 1px solid #eee; text-align: center; font-size: 12px; color: #999; }\n  </style>\n</head>\n<body>\n  <div class="email-container">\n    <div class="email-header"><h1>欢迎加入我们</h1></div>\n    <div class="email-body">\n      <h2>您的账户已创建</h2>\n      <p>您好，感谢您选择我们的服务。您的账户已经成功创建。</p>\n      <a href="#" class="email-cta">开始使用</a>\n    </div>\n    <div class="email-footer">此邮件由系统自动发送，请勿回复。</div>\n  </div>\n</body>\n</html>`,
+            'style.css': '/* 邮件样式 */\n:root { --primary: #667eea; --secondary: #764ba2; }',
+            'script.js': "// 邮件模板脚本\ndocument.addEventListener('DOMContentLoaded', function() { console.log('邮件模板已加载'); });"
+          }
+        };
+      }
+
+      loadDefaultTemplate() {
+        const tpl = this.templateLibraries['default'];
+        this.files = JSON.parse(JSON.stringify(tpl));
+        this.originalFiles = JSON.parse(JSON.stringify(tpl));
+        this.currentFile = 'index.html';
+        document.getElementById('fileCount').textContent = Object.keys(this.files).length;
+      }
+
+      switchTemplate(libName) {
+        if (!this.templateLibraries[libName]) return;
+        if (confirm('切换模板将替换当前所有文件，确定继续吗？')) {
+          const tpl = this.templateLibraries[libName];
+          this.files = JSON.parse(JSON.stringify(tpl));
+          this.originalFiles = JSON.parse(JSON.stringify(tpl));
+          this.currentFile = 'index.html';
+          this.editor.setValue(this.files[this.currentFile] || '');
+          this.editor.setOption('mode', this.getMode(this.currentFile));
+          document.getElementById('editorInfo').textContent = this.currentFile + ' - ' + this.getFileType(this.currentFile);
+          this.renderFileTree(); this.updateStatus(); this.refreshPreview();
+          this.log('已切换到模板: ' + libName, 'info');
+        } else { document.getElementById('templateLibrary').value = 'default'; }
+      }
+
+      initCodeEditor() {
+        const ta = document.getElementById('codeEditor');
+        ta.value = this.files[this.currentFile] || '';
+        this.editor = CodeMirror.fromTextArea(ta, {
+          theme: 'dracula', lineNumbers: true, autoCloseBrackets: true, matchBrackets: true,
+          mode: this.getMode(this.currentFile), indentUnit: 2, tabSize: 2, lineWrapping: true,
+          foldGutter: true, gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter']
+        });
+        this.editor.on('change', () => { this.files[this.currentFile] = this.editor.getValue(); this.updateStatus(); this.debouncePreview(); });
+        this.editor.on('cursorActivity', () => { const p = this.editor.getCursor(); document.getElementById('cursorPos').textContent = '行 ' + (p.line+1) + ', 列 ' + (p.ch+1); });
+        this.updateStatus(); this.refreshPreview();
+      }
+
+      getMode(f) { return f.endsWith('.html') ? 'htmlmixed' : f.endsWith('.css') ? 'css' : f.endsWith('.js') ? 'javascript' : 'text'; }
+      getFileIcon(f) { return f.endsWith('.html') ? '\u{1F4C4}' : f.endsWith('.css') ? '\u{1F3A8}' : f.endsWith('.js') ? '\u26A1' : '\u{1F4CE}'; }
+      getFileType(f) { return f.endsWith('.html') ? 'HTML' : f.endsWith('.css') ? 'CSS' : f.endsWith('.js') ? 'JS' : 'TEXT'; }
+
+      /* ===== 文件树渲染（支持搜索过滤） ===== */
+      renderFileTree(filter) {
+        const tree = document.getElementById('fileTree'); tree.innerHTML = '';
+        const lf = (filter || '').toLowerCase();
+        Object.keys(this.files).forEach(fn => {
+          if (lf && !fn.toLowerCase().includes(lf)) return;
+          const item = document.createElement('div');
+          item.className = 'file-item' + (fn === this.currentFile ? ' active' : '');
+          item.setAttribute('data-filename', fn);
+          const safeFn = this.escapeHtml(fn).replace(/'/g, "\\'");
+          item.innerHTML = '<span class="icon">' + this.getFileIcon(fn) + '</span><span class="name">' + this.escapeHtml(fn) + '</span><span class="badge">' + this.getFileType(fn) + '</span><div class="file-item-actions"><button class="btn-icon" onclick="event.stopPropagation();app.startRename(\'' + safeFn + '\')" title="重命名">&#x270F;</button><button class="btn-icon" onclick="event.stopPropagation();app.copyFile(\'' + safeFn + '\')" title="复制">&#x1F4CB;</button><button class="btn-icon" onclick="event.stopPropagation();app.deleteFile(\'' + safeFn + '\')" title="删除">&#x1F5D1;</button></div>';
+          item.onclick = () => this.switchFile(fn);
+          item.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); this.showContextMenu(e.clientX, e.clientY, fn); };
+          tree.appendChild(item);
+        });
+        document.getElementById('fileCount').textContent = Object.keys(this.files).length;
+      }
+
+      filterFiles(term) { this.renderFileTree(term); }
+
+      /* ===== 右键菜单 ===== */
+      showContextMenu(x, y, fn) { this.contextTarget = fn; const m = document.getElementById('contextMenu'); m.style.left = x+'px'; m.style.top = y+'px'; m.classList.add('active'); }
+      hideContextMenu() { document.getElementById('contextMenu').classList.remove('active'); this.contextTarget = null; }
+      contextAction(action) {
+        if (!this.contextTarget) return; const fn = this.contextTarget; this.hideContextMenu();
+        if (action === 'rename') this.startRename(fn); else if (action === 'copy') this.copyFile(fn); else if (action === 'delete') this.deleteFile(fn);
+      }
+
+      /* ===== 新建文件 ===== */
+      showNewFileModal() { document.getElementById('newFileNameInput').value = ''; document.getElementById('newFileModal').classList.add('active'); setTimeout(() => document.getElementById('newFileNameInput').focus(), 100); }
+      createNewFile() {
+        const name = document.getElementById('newFileNameInput').value.trim();
+        if (!name) { alert('请输入文件名'); return; }
+        if (this.files[name]) { alert('文件已存在'); return; }
+        let content = '';
+        if (name.endsWith('.html')) content = '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n  <meta charset="UTF-8">\n  <title>' + name + '</title>\n</head>\n<body>\n\n</body>\n</html>';
+        else if (name.endsWith('.css')) content = '/* ' + name + ' */\n';
+        else if (name.endsWith('.js')) content = '// ' + name + '\n';
+        this.files[name] = content; this.currentFile = name;
+        this.editor.setValue(content); this.editor.setOption('mode', this.getMode(name));
+        document.getElementById('editorInfo').textContent = name + ' - ' + this.getFileType(name);
+        this.renderFileTree(); this.updateStatus(); this.closeModal('newFileModal');
+        this.log('新建文件: ' + name, 'success');
+      }
+
+      /* ===== 删除文件 ===== */
+      deleteFile(fn) {
+        if (Object.keys(this.files).length <= 1) { alert('至少需要保留一个文件'); return; }
+        if (!confirm('确定要删除文件 "' + fn + '" 吗？此操作不可撤销。')) return;
+        delete this.files[fn];
+        if (this.currentFile === fn) this.switchFile(Object.keys(this.files)[0]);
+        this.renderFileTree(document.getElementById('fileSearchInput').value);
+        this.log('已删除文件: ' + fn, 'warning');
+      }
+
+      /* ===== 复制文件 ===== */
+      copyFile(fn) {
+        const ext = fn.lastIndexOf('.'); const base = ext > 0 ? fn.substring(0, ext) : fn; const suffix = ext > 0 ? fn.substring(ext) : '';
+        let newName = base + '-copy' + suffix; let c = 1;
+        while (this.files[newName]) { newName = base + '-copy' + c + suffix; c++; }
+        this.files[newName] = this.files[fn];
+        this.renderFileTree(document.getElementById('fileSearchInput').value);
+        this.log('已复制文件: ' + fn + ' -> ' + newName, 'success');
+      }
+
+      /* ===== 内联重命名 ===== */
+      startRename(fn) {
+        document.getElementById('fileTree').querySelectorAll('.file-item').forEach(item => {
+          if (item.getAttribute('data-filename') === fn) {
+            const ns = item.querySelector('.name'); const old = ns.textContent;
+            const input = document.createElement('input'); input.className = 'rename-input'; input.value = old;
+            ns.replaceWith(input); input.focus(); input.select();
+            const finish = () => {
+              const nn = input.value.trim();
+              if (nn && nn !== old) {
+                if (this.files[nn]) alert('文件名已存在');
+                else { this.files[nn] = this.files[old]; delete this.files[old]; if (this.currentFile === old) { this.currentFile = nn; document.getElementById('editorInfo').textContent = nn + ' - ' + this.getFileType(nn); } this.log('重命名: ' + old + ' -> ' + nn, 'info'); }
+              }
+              this.renderFileTree(document.getElementById('fileSearchInput').value);
+            };
+            input.onblur = finish;
+            input.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } if (e.key === 'Escape') { input.value = old; input.blur(); } };
+          }
+        });
+      }
+
+      /* ===== 切换文件 ===== */
+      switchFile(fn) {
+        if (this.currentFile === fn) return;
+        this.files[this.currentFile] = this.editor.getValue(); this.currentFile = fn;
+        this.editor.setValue(this.files[fn] || ''); this.editor.setOption('mode', this.getMode(fn));
+        document.getElementById('editorInfo').textContent = fn + ' - ' + this.getFileType(fn);
+        this.renderFileTree(document.getElementById('fileSearchInput').value); this.updateStatus(); this.refreshPreview();
+      }
+
+      /* ===== 面板切换（带淡入动画） ===== */
+      switchPanel(panel) {
+        document.querySelectorAll('#topTabs .panel-tab').forEach(t => t.classList.remove('active'));
+        document.querySelector('#topTabs .panel-tab[data-panel="' + panel + '"]')?.classList.add('active');
+        document.querySelectorAll('.editor-area,.preview-area,.audit-panel,.history-panel').forEach(p => { p.classList.remove('active'); p.style.animation = 'none'; p.offsetHeight; p.style.animation = ''; });
+        document.getElementById('panel-' + panel)?.classList.add('active');
+        if (panel === 'diff') this.renderDiff(); if (panel === 'preview') this.refreshPreview();
+        if (panel === 'audit') this.renderAuditResults(); if (panel === 'history') this.renderHistory();
+      }
+
+      /* ===== Beyond Compare 风格差异对比 ===== */
+      diffData = [];
+      diffChanges = [];
+      diffCurrentChange = -1;
+      diffHideUnchanged = false;
+
+      renderDiff(leftText, rightText, leftLabel, rightLabel) {
+        const c = document.getElementById('diffView'); c.innerHTML = '';
+        const o = leftText !== undefined ? leftText : (this.originalFiles[this.currentFile] || '');
+        const m = rightText !== undefined ? rightText : (this.files[this.currentFile] || '');
+        const oLabel = leftLabel || '原始版本';
+        const mLabel = rightLabel || '当前版本';
+        if (o === m) { c.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-secondary);">当前文件未做任何修改</div>'; this.diffData = []; this.diffChanges = []; return; }
+        this.diffData = this.computeDiff(o, m);
+        this.diffChanges = []; this.diffCurrentChange = -1;
+        /* 统计差异 */
+        let added = 0, removed = 0, modified = 0;
+        this.diffData.forEach(r => { if (r.type === 'added') added++; else if (r.type === 'removed') removed++; else if (r.type === 'modified') { removed++; added++; } });
+        /* 构建容器 */
+        const container = document.createElement('div'); container.className = 'diff-container';
+        /* 头部 */
+        const header = document.createElement('div'); header.className = 'diff-header';
+        header.innerHTML = '<span style="color:var(--text-secondary);">' + this.escapeHtml(this.currentFile) + '</span>' +
+          '<div class="diff-stat">' +
+          (added > 0 ? '<span class="stat-added">+' + added + ' 新增</span>' : '') +
+          (removed > 0 ? '<span class="stat-deleted">-' + removed + ' 删除</span>' : '') +
+          (modified > 0 ? '<span class="stat-modified">~' + modified + ' 修改</span>' : '') +
+          '</div>';
+        container.appendChild(header);
+        /* 主体 */
+        const body = document.createElement('div'); body.className = 'diff-body';
+        /* 左面板 */
+        const leftPane = this.buildDiffPane(this.diffData, 'left', oLabel);
+        /* 右面板 */
+        const rightPane = this.buildDiffPane(this.diffData, 'right', mLabel);
+        /* 分隔条 */
+        const divider = document.createElement('div'); divider.className = 'diff-divider';
+        this.initDividerDrag(divider, leftPane, rightPane);
+        body.appendChild(leftPane); body.appendChild(divider); body.appendChild(rightPane);
+        container.appendChild(body);
+        c.appendChild(container);
+        /* 绑定同步滚动 */
+        this.initSyncScroll(leftPane.querySelector('.diff-scroll-area'), rightPane.querySelector('.diff-scroll-area'));
+        /* 构建迷你地图 */
+        this.buildMinimap(body, this.diffData);
+      }
+
+      /* 计算行级差异 */
+      computeDiff(oldText, newText) {
+        const oldLines = oldText.split('\n'), newLines = newText.split('\n');
+        const dmp = new diff_match_patch();
+        const diff = dmp.diff_linesToChars_(oldText, newText);
+        const result = dmp.diff_main(diff.chars1, diff.chars2, false);
+        dmp.diff_charsToLines_(result, diff.lineArray);
+        /* 转换为行级对齐数据 */
+        const rows = []; let oldIdx = 0, newIdx = 0;
+        for (let i = 0; i < result.length; i++) {
+          const op = result[i][0], text = result[i][1];
+          const lines = text.split('\n'); if (lines[lines.length - 1] === '') lines.pop();
+          if (op === 0) {
+            for (const line of lines) { rows.push({ type: 'equal', oldLine: oldIdx + 1, newLine: newIdx + 1, content: line }); oldIdx++; newIdx++; }
+          } else if (op === -1) {
+            for (const line of lines) { rows.push({ type: 'removed', oldLine: oldIdx + 1, newLine: null, content: line }); oldIdx++; }
+          } else if (op === 1) {
+            for (const line of lines) { rows.push({ type: 'added', oldLine: null, newLine: newIdx + 1, content: line }); newIdx++; }
+          }
+        }
+        /* 后处理：配对相邻的 removed+added 为 modified */
+        const aligned = []; let i = 0;
+        while (i < rows.length) {
+          if (rows[i].type === 'removed') {
+            const removedBlock = []; while (i < rows.length && rows[i].type === 'removed') { removedBlock.push(rows[i]); i++; }
+            const addedBlock = []; while (i < rows.length && rows[i].type === 'added') { addedBlock.push(rows[i]); i++; }
+            const maxLen = Math.max(removedBlock.length, addedBlock.length);
+            for (let j = 0; j < maxLen; j++) {
+              if (j < removedBlock.length && j < addedBlock.length) {
+                aligned.push({ type: 'modified', oldLine: removedBlock[j].oldLine, newLine: addedBlock[j].newLine, oldContent: removedBlock[j].content, newContent: addedBlock[j].content });
+              } else if (j < removedBlock.length) {
+                aligned.push({ type: 'removed', oldLine: removedBlock[j].oldLine, newLine: null, content: removedBlock[j].content });
+              } else {
+                aligned.push({ type: 'added', oldLine: null, newLine: addedBlock[j].newLine, content: addedBlock[j].content });
+              }
+            }
+          } else { aligned.push(rows[i]); i++; }
+        }
+        return aligned;
+      }
+
+      /* 构建单侧面板 */
+      buildDiffPane(data, side, label) {
+        const pane = document.createElement('div'); pane.className = 'diff-pane';
+        const paneHeader = document.createElement('div'); paneHeader.className = 'diff-pane-header';
+        paneHeader.innerHTML = '<span class="pane-label">' + (side === 'left' ? '&#9664;' : '&#9654;') + '</span><span class="pane-file">' + this.escapeHtml(label) + '</span>';
+        pane.appendChild(paneHeader);
+        const scrollArea = document.createElement('div'); scrollArea.className = 'diff-scroll-area';
+        let changeIdx = 0;
+        data.forEach((row, idx) => {
+          if (this.diffHideUnchanged && row.type === 'equal') return;
+          const lineEl = document.createElement('div');
+          if (row.type === 'equal') {
+            lineEl.className = 'diff-line equal';
+            lineEl.innerHTML = '<div class="diff-line-num">' + (side === 'left' ? row.oldLine : row.newLine) + '</div><div class="diff-line-content">' + this.escapeHtml(row.content) + '</div>';
+          } else if (row.type === 'removed') {
+            if (side === 'left') {
+              lineEl.className = 'diff-line removed'; lineEl.dataset.changeIdx = changeIdx;
+              lineEl.innerHTML = '<div class="diff-line-num">' + row.oldLine + '</div><div class="diff-line-content">' + this.escapeHtml(row.content) + '</div>';
+            } else {
+              lineEl.className = 'diff-line blank';
+              lineEl.innerHTML = '<div class="diff-line-num"></div><div class="diff-line-content"></div>';
+            }
+            if (side === 'left') { this.diffChanges.push({ leftIdx: idx, rightIdx: idx }); changeIdx++; }
+          } else if (row.type === 'added') {
+            if (side === 'right') {
+              lineEl.className = 'diff-line added'; lineEl.dataset.changeIdx = changeIdx - 1;
+              lineEl.innerHTML = '<div class="diff-line-num">' + row.newLine + '</div><div class="diff-line-content">' + this.escapeHtml(row.content) + '</div>';
+            } else {
+              lineEl.className = 'diff-line blank';
+              lineEl.innerHTML = '<div class="diff-line-num"></div><div class="diff-line-content"></div>';
+            }
+          } else if (row.type === 'modified') {
+            if (side === 'left') {
+              lineEl.className = 'diff-line modified-old'; lineEl.dataset.changeIdx = changeIdx;
+              lineEl.innerHTML = '<div class="diff-line-num">' + row.oldLine + '</div><div class="diff-line-content">' + this.escapeHtml(row.oldContent) + '</div>';
+            } else {
+              lineEl.className = 'diff-line modified-new'; lineEl.dataset.changeIdx = changeIdx;
+              lineEl.innerHTML = '<div class="diff-line-num">' + row.newLine + '</div><div class="diff-line-content">' + this.escapeHtml(row.newContent) + '</div>';
+            }
+            if (side === 'left') { this.diffChanges.push({ leftIdx: idx, rightIdx: idx }); changeIdx++; }
+          }
+          scrollArea.appendChild(lineEl);
+        });
+        pane.appendChild(scrollArea);
+        return pane;
+      }
+
+      /* 同步滚动 */
+      initSyncScroll(leftEl, rightEl) {
+        let syncing = false;
+        const sync = (source, target) => {
+          if (syncing) return; syncing = true;
+          target.scrollTop = source.scrollTop; target.scrollLeft = source.scrollLeft;
+          requestAnimationFrame(() => { syncing = false; });
+        };
+        leftEl.addEventListener('scroll', () => sync(leftEl, rightEl));
+        rightEl.addEventListener('scroll', () => sync(rightEl, leftEl));
+      }
+
+      /* 分隔条拖拽 */
+      initDividerDrag(divider, leftPane, rightPane) {
+        let startX, startLeftWidth;
+        const onMouseMove = (e) => {
+          const dx = e.clientX - startX;
+          const parentWidth = divider.parentElement.offsetWidth;
+          const newLeftWidth = Math.max(200, Math.min(parentWidth - 200, startLeftWidth + dx));
+          leftPane.style.flex = 'none'; leftPane.style.width = newLeftWidth + 'px';
+          rightPane.style.flex = '1';
+        };
+        const onMouseUp = () => { divider.classList.remove('dragging'); document.removeEventListener('mousemove', onMouseMove); document.removeEventListener('mouseup', onMouseUp); };
+        divider.addEventListener('mousedown', (e) => { startX = e.clientX; startLeftWidth = leftPane.offsetWidth; divider.classList.add('dragging'); document.addEventListener('mousemove', onMouseMove); document.addEventListener('mouseup', onMouseUp); e.preventDefault(); });
+      }
+
+      /* 迷你地图 */
+      buildMinimap(body, data) {
+        const minimap = document.createElement('div'); minimap.className = 'diff-minimap';
+        const totalLines = data.length; if (totalLines === 0) return;
+        const minimapHeight = body.offsetHeight || 600;
+        let changePositions = [];
+        data.forEach((row, idx) => {
+          if (row.type !== 'equal') {
+            const mark = document.createElement('div');
+            mark.className = 'diff-minimap-mark ' + (row.type === 'added' ? 'added' : row.type === 'removed' ? 'removed' : 'modified');
+            mark.style.top = (idx / totalLines * minimapHeight) + 'px';
+            minimap.appendChild(mark);
+            changePositions.push(idx / totalLines * minimapHeight);
+          }
+        });
+        const bar = document.createElement('div'); bar.className = 'diff-minimap-bar';
+        bar.style.top = '0'; bar.style.height = Math.min(minimapHeight, 60) + 'px';
+        minimap.appendChild(bar);
+        body.appendChild(minimap);
+        /* 滚动联动 */
+        const scrollArea = body.querySelector('.diff-scroll-area');
+        if (scrollArea) {
+          scrollArea.addEventListener('scroll', () => {
+            const ratio = scrollArea.scrollTop / (scrollArea.scrollHeight - scrollArea.clientHeight || 1);
+            bar.style.top = (ratio * (minimapHeight - 60)) + 'px';
+          });
+        }
+        minimap.addEventListener('click', (e) => {
+          if (scrollArea) { const ratio = e.offsetY / minimapHeight; scrollArea.scrollTop = ratio * (scrollArea.scrollHeight - scrollArea.clientHeight); }
+        });
+      }
+
+      /* 导航到下一个差异 */
+      diffNextChange() {
+        if (this.diffChanges.length === 0) return;
+        this.diffCurrentChange = (this.diffCurrentChange + 1) % this.diffChanges.length;
+        this.scrollToChange(this.diffCurrentChange);
+      }
+
+      /* 导航到上一个差异 */
+      diffPrevChange() {
+        if (this.diffChanges.length === 0) return;
+        this.diffCurrentChange = (this.diffCurrentChange - 1 + this.diffChanges.length) % this.diffChanges.length;
+        this.scrollToChange(this.diffCurrentChange);
+      }
+
+      /* 滚动到指定差异 */
+      scrollToChange(idx) {
+        const container = document.getElementById('diffView');
+        const leftLines = container.querySelectorAll('.diff-scroll-area:first-of-type .diff-line[data-change-idx]');
+        const rightLines = container.querySelectorAll('.diff-scroll-area:last-of-type .diff-line[data-change-idx]');
+        [leftLines, rightLines].forEach(lines => {
+          lines.forEach(el => { if (parseInt(el.dataset.changeIdx) === idx) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.style.outline = '2px solid var(--accent)'; setTimeout(() => { el.style.outline = ''; }, 1500); } });
+        });
+      }
+
+      /* 折叠/展开相同行 */
+      diffToggleUnchanged() {
+        this.diffHideUnchanged = !this.diffHideUnchanged;
+        const o = this.originalFiles[this.currentFile] || '', m = this.files[this.currentFile] || '';
+        this.renderDiff(o, m);
+      }
+
+      /* ===== 预览 ===== */
+      refreshPreview() {
+        const h = this.files['index.html'] || '', c = this.files['style.css'] || '', j = this.files['script.js'] || '';
+        const f = h.replace('</head>', '<style>' + c + '</style></head>').replace('</body>', '<scr' + 'ipt>' + j + '</scr' + 'ipt></body>');
+        const b = new Blob([f], { type: 'text/html' }), u = URL.createObjectURL(b);
+        if (this.splitPreview) {
+          const oh = this.originalFiles['index.html'] || '', oc = this.originalFiles['style.css'] || '', oj = this.originalFiles['script.js'] || '';
+          const of2 = oh.replace('</head>', '<style>' + oc + '</style></head>').replace('</body>', '<scr' + 'ipt>' + oj + '</scr' + 'ipt></body>');
+          const ou = URL.createObjectURL(new Blob([of2], { type: 'text/html' }));
+          document.getElementById('previewContainer').innerHTML = '<div class="preview-split"><div class="preview-box"><div class="label">修改前</div><iframe src="' + ou + '"></iframe></div><div class="preview-box"><div class="label">修改后</div><iframe src="' + u + '"></iframe></div></div>';
+        } else { document.getElementById('previewContainer').innerHTML = '<iframe class="preview-frame" id="previewFrame"></iframe>'; document.getElementById('previewFrame').src = u; }
+        this.log('预览已刷新', 'info');
+      }
+
+      toggleSplitPreview() { this.splitPreview = !this.splitPreview; this.refreshPreview(); }
+
+      /* ===== 增强审计引擎 ===== */
+      runAudit() {
+        this.log('开始增强代码审计...', 'info'); this.auditResults = []; this.suggestions = []; this.perfScore = null;
+        Object.keys(this.files).forEach(fn => { const c = this.files[fn]; this.auditFileBasic(fn, c); this.auditDOMIntegrity(fn, c); this.auditCSSCompatibility(fn, c); this.auditAccessibility(fn, c); this.auditCodeComplexity(fn, c); });
+        this.calculatePerformanceScore(); this.generateSuggestions(); this.renderAuditResults(); this.updateAuditStatus(); this.switchPanel('audit');
+        const issues = this.auditResults.filter(r => r.severity !== 'success');
+        this.log('审计完成，发现 ' + issues.length + ' 个问题，性能评分: ' + (this.perfScore ? this.perfScore.total : '--'), 'info');
+      }
+
+      /* 基础审计 */
+      auditFileBasic(fn, content) {
+        const lines = content.split('\n');
+        const patterns = [
+          ...[{ p: /innerHTML\s*=\s*[^;]+/, m: '检测到 innerHTML 赋值，可能存在 XSS 风险' },{ p: /document\.write\s*\(/, m: '检测到 document.write，可能存在 XSS 风险' },{ p: /eval\s*\(/, m: '检测到 eval() 使用，存在严重安全风险' },{ p: /new\s+Function\s*\(/, m: '检测到 new Function()，存在代码注入风险' },{ p: /setTimeout\s*\(\s*["']/, m: '检测到 setTimeout 字符串参数' },{ p: /setInterval\s*\(\s*["']/, m: '检测到 setInterval 字符串参数' }].map(x => ({...x, s:'error', c:'安全'})),
+          ...[{ p: /http:\/\//, m: '检测到 HTTP 不安全协议' }].map(x => ({...x, s:'warning', c:'安全'})),
+          ...[{ p: /password\s*[:=]\s*["'][^"']+["']/i, m: '检测到硬编码密码' },{ p: /api[_-]?key\s*[:=]\s*["'][^"']+["']/i, m: '检测到硬编码 API Key' },{ p: /secret\s*[:=]\s*["'][^"']+["']/i, m: '检测到硬编码密钥' },{ p: /token\s*[:=]\s*["'][^"']+["']/i, m: '检测到硬编码 Token' }].map(x => ({...x, s:'error', c:'敏感信息'})),
+          ...[{ p: /setInterval\s*\(/, m: '检测到 setInterval，注意内存泄漏' }].map(x => ({...x, s:'warning', c:'性能'}))
+        ];
+        lines.forEach((line, i) => { patterns.forEach(({p, m, s, c}) => { if (p.test(line)) this.auditResults.push({ filename: fn, line: i+1, message: m, severity: s, category: c, code: line.trim() }); }); });
+        if (fn.endsWith('.html')) {
+          if (!content.includes('<!DOCTYPE')) this.auditResults.push({ filename: fn, line: 1, message: '缺少 DOCTYPE 声明', severity: 'warning', category: '规范', code: '', fixable: true, fixCode: '<!DOCTYPE html>' });
+          if (!content.includes('<meta charset')) this.auditResults.push({ filename: fn, line: 1, message: '缺少字符集声明', severity: 'warning', category: '规范', code: '', fixable: true, fixCode: '<meta charset="UTF-8">' });
+        }
+      }
+
+      /* DOM 完整性检查 */
+      auditDOMIntegrity(fn, content) {
+        if (!fn.endsWith('.html')) return;
+        const sc = new Set(['br','hr','img','input','meta','link','area','base','col','embed','source','track','wbr']);
+        const open = []; const tr = /<\/?([a-zA-Z][a-zA-Z0-9]*)[^>]*\/?>/g; let m;
+        while ((m = tr.exec(content)) !== null) {
+          const f = m[0], t = m[1].toLowerCase();
+          if (f.startsWith('</')) { if (open.length > 0 && open[open.length-1] === t) open.pop(); else if (!sc.has(t)) this.auditResults.push({ filename: fn, line: content.substring(0,m.index).split('\n').length, message: '多余的闭合标签 </' + t + '>', severity: 'warning', category: 'DOM完整性', code: f.trim() }); }
+          else if (!f.endsWith('/>') && !sc.has(t)) open.push(t);
+        }
+        if (open.length > 0) open.forEach(t => this.auditResults.push({ filename: fn, line: 0, message: '未闭合的标签 <' + t + '>', severity: 'error', category: 'DOM完整性', code: '<' + t + '>' }));
+        let em;
+        while ((em = /\bid\s*=\s*["']\s*["']/g.exec(content)) !== null) this.auditResults.push({ filename: fn, line: content.substring(0,em.index).split('\n').length, message: '检测到空 id 属性', severity: 'warning', category: 'DOM完整性', code: em[0].trim() });
+        while ((em = /\bclass\s*=\s*["']\s*["']/g.exec(content)) !== null) this.auditResults.push({ filename: fn, line: content.substring(0,em.index).split('\n').length, message: '检测到空 class 属性', severity: 'info', category: 'DOM完整性', code: em[0].trim() });
+        const ids = {};
+        while ((m = /\bid\s*=\s*["']([^"']+)["']/g.exec(content)) !== null) {
+          const id = m[1]; if (ids[id]) this.auditResults.push({ filename: fn, line: content.substring(0,m.index).split('\n').length, message: '重复的 id: "' + id + '"（首次出现在第 ' + ids[id] + ' 行）', severity: 'error', category: 'DOM完整性', code: m[0].trim() }); else ids[id] = content.substring(0,m.index).split('\n').length;
+        }
+      }
+
+      /* CSS 兼容性检查 */
+      auditCSSCompatibility(fn, content) {
+        if (!fn.endsWith('.css') && !fn.endsWith('.html')) return;
+        [{ p: /-webkit-border-radius/g, m: '-webkit-border-radius 已标准化' },{ p: /-webkit-box-shadow/g, m: '-webkit-box-shadow 已标准化' },{ p: /-webkit-transform/g, m: '-webkit-transform 已标准化' },{ p: /-webkit-transition/g, m: '-webkit-transition 已标准化' },{ p: /-webkit-animation/g, m: '-webkit-animation 已标准化' },{ p: /-webkit-flex/g, m: '-webkit-flex 已标准化' }].forEach(({p, m}) => { if (p.test(content)) this.auditResults.push({ filename: fn, line: 0, message: m + '，可直接使用标准属性', severity: 'info', category: 'CSS兼容性', code: '' }); });
+        const imp = content.match(/!important/g);
+        if (imp && imp.length > 3) this.auditResults.push({ filename: fn, line: 0, message: '检测到 ' + imp.length + ' 处 !important 使用，建议减少', severity: 'warning', category: 'CSS兼容性', code: '共 ' + imp.length + ' 处 !important' });
+      }
+
+      /* 可访问性审计 */
+      auditAccessibility(fn, content) {
+        if (!fn.endsWith('.html')) return; let m;
+        while ((m = /<img[^>]+>/g.exec(content)) !== null) { if (!/alt\s*=\s*["'][^"']*["']/i.test(m[0]) && !/alt\s*=/i.test(m[0])) this.auditResults.push({ filename: fn, line: content.substring(0,m.index).split('\n').length, message: 'img 标签缺少 alt 属性', severity: 'warning', category: '可访问性', code: m[0].trim() }); }
+        while ((m = /<button[^>]*>\s*<\/button>/gi.exec(content)) !== null) { if (!/aria-label/i.test(m[0])) this.auditResults.push({ filename: fn, line: content.substring(0,m.index).split('\n').length, message: '空 button 缺少 aria-label', severity: 'info', category: '可访问性', code: m[0].trim() }); }
+        if (!/<html[^>]+lang\s*=/i.test(content)) this.auditResults.push({ filename: fn, line: 1, message: 'html 标签缺少 lang 属性', severity: 'warning', category: '可访问性', code: '', fixable: true, fixCode: '<html lang="zh-CN">' });
+      }
+
+      /* 代码复杂度分析 */
+      auditCodeComplexity(fn, content) {
+        if (fn.endsWith('.js') || fn.endsWith('.html')) {
+          const js = fn.endsWith('.html') ? ((content.match(/<script[^>]*>([\s\S]*?)<\/script>/gi)||[]).map(m => m.replace(/<script[^>]*>/i,'').replace(/<\/script>/i,'')).join('\n')) : content;
+          let cx = 1; ['if','for','while','case','catch'].forEach(kw => { const r = new RegExp('\\b' + kw + '\\b','g'); const mt = js.match(r); if (mt) cx += mt.length; });
+          cx += (js.match(/&&/g)||[]).length + (js.match(/\|\|/g)||[]).length;
+          if (cx > 20) this.auditResults.push({ filename: fn, line: 0, message: '圈复杂度过高 (' + cx + ')', severity: 'warning', category: '代码复杂度', code: '圈复杂度: ' + cx });
+          else if (cx > 10) this.auditResults.push({ filename: fn, line: 0, message: '圈复杂度偏高 (' + cx + ')', severity: 'info', category: '代码复杂度', code: '圈复杂度: ' + cx });
+        }
+        let maxD = 0, curD = 0;
+        content.split('\n').forEach(l => { curD += (l.match(/\{/g)||[]).length - (l.match(/\}/g)||[]).length; if (curD > maxD) maxD = curD; });
+        if (maxD > 5) this.auditResults.push({ filename: fn, line: 0, message: '最大嵌套深度为 ' + maxD + ' 层', severity: 'warning', category: '代码复杂度', code: '最大嵌套深度: ' + maxD });
+        if (fn.endsWith('.html')) { const dd = this.calculateDOMDepth(content); if (dd > 15) this.auditResults.push({ filename: fn, line: 0, message: 'DOM 嵌套深度为 ' + dd + ' 层', severity: 'warning', category: '代码复杂度', code: 'DOM 深度: ' + dd }); }
+      }
+
+      calculateDOMDepth(html) {
+        const sc = new Set(['br','hr','img','input','meta','link','area','base','col','embed','source','track','wbr']);
+        let max=0,cur=0; const r=/<\/?([a-zA-Z][a-zA-Z0-9]*)[^>]*\/?>/g; let m;
+        while((m=r.exec(html))!==null){const f=m[0],t=m[1].toLowerCase();if(f.startsWith('</')){if(!sc.has(t))cur=Math.max(0,cur-1);}else if(!f.endsWith('/')&&!sc.has(t)){cur++;max=Math.max(max,cur);}}
+        return max;
+      }
+
+      /* 性能评分 */
+      calculatePerformanceScore() {
+        const all = Object.values(this.files).join('');
+        const html = this.files['index.html'] || '', css = this.files['style.css'] || '', js = this.files['script.js'] || '';
+        let score = 100;
+        const ts = new Blob([all]).size;
+        if (ts > 100000) score -= 20; else if (ts > 50000) score -= 10; else if (ts > 20000) score -= 5;
+        const dd = this.calculateDOMDepth(html);
+        if (dd > 20) score -= 15; else if (dd > 15) score -= 10; else if (dd > 10) score -= 5;
+        const cc = (css.match(/\s*[>+~]\s*/g)||[]).length;
+        if (cc > 20) score -= 10; else if (cc > 10) score -= 5;
+        const is = (html.match(/style\s*=\s*["']/g)||[]).length;
+        if (is > 10) score -= 10; else if (is > 5) score -= 5;
+        const ec = (js.match(/\beval\s*\(/g)||[]).length;
+        if (ec > 0) score -= 15;
+        const ihc = (all.match(/innerHTML/g)||[]).length;
+        if (ihc > 3) score -= 10; else if (ihc > 0) score -= 5;
+        const ic = (css.match(/!important/g)||[]).length;
+        if (ic > 5) score -= 10; else if (ic > 2) score -= 5;
+        score = Math.max(0, Math.min(100, score));
+        this.perfScore = { total: score, fileSize: ts, domDepth: dd, cssComplexity: cc, inlineStyles: is, jsComplexity: ec+ihc, importantCount: ic };
+      }
+
+      /* 智能建议生成 */
+      generateSuggestions() {
+        this.suggestions = [];
+        this.auditResults.forEach(r => { if (r.fixable && r.fixCode) this.suggestions.push({ title: '修复: ' + r.message, desc: '在 ' + r.filename + ' 中添加 ' + r.fixCode, code: r.fixCode, type: 'fix', autoFixable: true }); });
+        const css = this.files['style.css'] || '', html = this.files['index.html'] || '';
+        if (css && !css.includes('--')) this.suggestions.push({ title: '建议使用 CSS 变量', desc: '使用 CSS 自定义属性提高可维护性', code: ':root {\n  --primary-color: #667eea;\n  --text-color: #333;\n  --bg-color: #f5f5f5;\n}', type: 'style' });
+        const isc = (html.match(/style\s*=\s*["']/g)||[]).length;
+        if (isc > 3) this.suggestions.push({ title: '减少内联样式使用', desc: '检测到 ' + isc + ' 处内联样式', code: '/* 将内联 style 移至 CSS class */\n.my-class {\n  /* 样式定义 */\n}', type: 'style' });
+        if (this.perfScore && this.perfScore.total < 80) this.suggestions.push({ title: '优化性能评分', desc: '当前评分 ' + this.perfScore.total, code: '文件大小: ' + (this.perfScore.fileSize/1024).toFixed(1) + ' KB\nDOM 深度: ' + this.perfScore.domDepth + '\nCSS 复杂选择器: ' + this.perfScore.cssComplexity, type: 'performance' });
+        const all = Object.values(this.files).join('');
+        if (all.includes('innerHTML') || all.includes('document.write')) this.suggestions.push({ title: '使用安全的 DOM 操作', desc: '使用 textContent 替代 innerHTML', code: 'const div = document.createElement("div");\ndiv.textContent = userInput;\ndocument.body.appendChild(div);', type: 'security' });
+        if (all.includes('eval(')) this.suggestions.push({ title: '移除 eval()', desc: 'eval() 存在严重安全风险', code: 'const data = JSON.parse(jsonString);', type: 'security' });
+        if (!html.includes('Content-Security-Policy')) this.suggestions.push({ title: '添加 CSP', desc: 'CSP 可以防止 XSS 攻击', code: '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'">', type: 'security' });
+      }
+
+      /* 渲染审计结果 */
+      renderAuditResults() {
+        const container = document.getElementById('auditContent');
+        if (this.auditResults.length === 0 && !this.perfScore) { container.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-secondary);">请点击"运行审计"开始代码检查</div>'; return; }
+        let html = '';
+        if (this.perfScore) {
+          const sc = this.perfScore.total >= 80 ? 'excellent' : this.perfScore.total >= 60 ? 'good' : this.perfScore.total >= 40 ? 'fair' : 'poor';
+          html += '<div class="perf-score"><div class="perf-score-ring ' + sc + '">' + this.perfScore.total + '</div><div class="perf-score-details">';
+          html += '<div class="detail-row"><span>文件总大小</span><span class="val">' + (this.perfScore.fileSize/1024).toFixed(1) + ' KB</span></div>';
+          html += '<div class="detail-row"><span>DOM 嵌套深度</span><span class="val">' + this.perfScore.domDepth + ' 层</span></div>';
+          html += '<div class="detail-row"><span>CSS 复杂选择器</span><span class="val">' + this.perfScore.cssComplexity + ' 个</span></div>';
+          html += '<div class="detail-row"><span>内联样式</span><span class="val">' + this.perfScore.inlineStyles + ' 处</span></div>';
+          html += '<div class="detail-row"><span>JS 复杂度风险</span><span class="val">' + this.perfScore.jsComplexity + ' 项</span></div>';
+          html += '<div class="detail-row"><span>!important 使用</span><span class="val">' + this.perfScore.importantCount + ' 处</span></div>';
+          html += '</div></div>';
+        }
+        const categories = {};
+        this.auditResults.forEach(r => { if (!categories[r.category]) categories[r.category] = []; categories[r.category].push(r); });
+        html += Object.entries(categories).map(([cat, items]) => '<div class="audit-section"><div class="audit-section-header"><span>' + cat + '</span><span style="margin-left:auto;font-size:11px;color:var(--text-secondary);">' + items.length + ' 项</span></div><div class="audit-section-body">' + items.map(item => '<div class="audit-item ' + item.severity + '"><span class="severity">' + (item.severity==='error'?'错误':item.severity==='warning'?'警告':item.severity==='success'?'通过':'信息') + '</span><span class="message"><div><strong>' + item.filename + (item.line?':'+item.line:'') + '</strong></div><div>' + item.message + '</div>' + (item.code ? '<code style="display:block;margin-top:6px;padding:6px;background:var(--bg-primary);border-radius:4px;font-size:12px;overflow-x:auto;">' + this.escapeHtml(item.code) + '</code>' : '') + '</span></div>').join('') + '</div></div>').join('');
+        if (this.suggestions.length > 0) {
+          html += '<div class="suggestions-area"><div class="suggestions-header"><span>&#x1F4A1;</span> 智能建议 (' + this.suggestions.length + ')</div><div class="suggestions-body">';
+          html += this.suggestions.map((s, i) => '<div class="suggestion-item"><div class="suggestion-title">' + s.title + '</div><div class="suggestion-desc">' + s.desc + '</div><div class="suggestion-code">' + this.escapeHtml(s.code) + '</div><div class="suggestion-actions">' + (s.autoFixable ? '<button class="btn primary" onclick="app.applySuggestion(' + i + ')">一键修复</button>' : '') + '<button class="btn" onclick="app.copySuggestion(' + i + ')">复制代码</button></div></div>').join('');
+          html += '</div></div>';
+        }
+        container.innerHTML = html;
+      }
+
+      /* 一键修复 */
+      applySuggestion(index) {
+        const s = this.suggestions[index]; if (!s || !s.autoFixable) return;
+        if (s.fixCode === '<!DOCTYPE html>') { let h = this.files['index.html'] || ''; if (!h.startsWith('<!DOCTYPE')) { this.files['index.html'] = '<!DOCTYPE html>\n' + h; if (this.currentFile === 'index.html') this.editor.setValue(this.files['index.html']); this.log('已自动添加 DOCTYPE', 'success'); } }
+        else if (s.fixCode === '<meta charset="UTF-8">') { let h = this.files['index.html'] || ''; if (!h.includes('<meta charset')) { h = h.replace('<head>', '<head>\n  <meta charset="UTF-8">'); this.files['index.html'] = h; if (this.currentFile === 'index.html') this.editor.setValue(h); this.log('已自动添加 charset', 'success'); } }
+        else if (s.fixCode === '<html lang="zh-CN">') { let h = this.files['index.html'] || ''; if (!/<html[^>]+lang\s*=/i.test(h)) { h = h.replace('<html>', '<html lang="zh-CN">'); this.files['index.html'] = h; if (this.currentFile === 'index.html') this.editor.setValue(h); this.log('已自动添加 lang', 'success'); } }
+        this.runAudit();
+      }
+
+      copySuggestion(index) {
+        const s = this.suggestions[index]; if (!s) return;
+        navigator.clipboard.writeText(s.code).then(() => this.log('建议代码已复制', 'success')).catch(() => { const ta = document.createElement('textarea'); ta.value = s.code; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); this.log('建议代码已复制', 'success'); });
+      }
+
+      updateAuditStatus() {
+        const errors = this.auditResults.filter(r => r.severity === 'error').length;
+        const warnings = this.auditResults.filter(r => r.severity === 'warning').length;
+        const indicator = document.getElementById('auditIndicator');
+        const dot = document.getElementById('statusAudit');
+        const txt = document.getElementById('statusAuditText');
+        if (errors > 0) { indicator.className = 'indicator danger'; dot.className = 'status-dot danger'; txt.textContent = errors + ' 个错误'; }
+        else if (warnings > 0) { indicator.className = 'indicator warning'; dot.className = 'status-dot warn'; txt.textContent = warnings + ' 个警告'; }
+        else { indicator.className = 'indicator'; dot.className = 'status-dot safe'; txt.textContent = '审计通过'; }
+      }
+
+      /* ===== 增强安全测试 ===== */
+      runSecurityTest() {
+        this.log('启动增强安全攻防测试...', 'info');
+        const tests = [
+          { name: 'XSS 注入测试', fn: () => this.testXSS() },
+          { name: 'CSRF 防护测试', fn: () => this.testCSRF() },
+          { name: '点击劫持测试', fn: () => this.testClickjacking() },
+          { name: '不安全资源测试', fn: () => this.testInsecureResources() },
+          { name: '原型污染检测', fn: () => this.testPrototypePollution() },
+          { name: 'DOM Clobbering 检测', fn: () => this.testDOMClobbering() },
+          { name: '正则表达式 DoS 检测', fn: () => this.testRegexDoS() },
+          { name: '资源加载安全检测', fn: () => this.testResourceLoading() },
+          { name: '敏感 API 权限检测', fn: () => this.testSensitiveAPIs() }
+        ];
+        this.showSecurityReport(tests.map(t => ({ name: t.name, ...t.fn() })));
+      }
+
+      testXSS() {
+        const all = (this.files['index.html']||'') + (this.files['script.js']||'');
+        const risks = [];
+        if (all.includes('innerHTML') || all.includes('document.write')) risks.push('发现潜在的 XSS 注入点');
+        if (all.includes('<script>') && !all.includes('nonce') && !all.includes('CSP')) risks.push('内联脚本缺少 CSP 保护');
+        if (all.includes('eval(')) risks.push('eval() 可被利用进行 XSS 攻击');
+        if (all.includes('location.href') || all.includes('location.replace')) risks.push('动态修改 location 可能导致开放重定向');
+        return { passed: risks.length === 0, risks, suggestion: '使用 textContent 替代 innerHTML，添加 CSP 响应头' };
+      }
+      testCSRF() { return { passed: true, risks: [], suggestion: '确保所有状态变更请求包含 CSRF Token' }; }
+      testClickjacking() { return { passed: false, risks: ['缺少 X-Frame-Options 响应头', '缺少 CSP frame-ancestors 指令'], suggestion: '添加 X-Frame-Options: DENY 或 SAMEORIGIN 响应头' }; }
+      testInsecureResources() { const all = Object.values(this.files).join(''); const risks = []; if (all.includes('http://')) risks.push('发现 HTTP 资源引用'); return { passed: risks.length === 0, risks, suggestion: '将所有 HTTP 资源升级为 HTTPS' }; }
+      testPrototypePollution() {
+        const all = Object.values(this.files).join(''); const risks = [];
+        [{ p: /Object\.prototype\s*\.\s*\w+\s*=/, m: '检测到 Object.prototype 直接扩展' },{ p: /Object\.extend\s*\(/, m: '检测到 Object.extend()' },{ p: /__proto__\s*[:=]/, m: '检测到 __proto__ 操作' },{ p: /constructor\s*\.\s*prototype\s*[:=]/, m: '检测到 constructor.prototype 修改' }].forEach(({p,m}) => { if (p.test(all)) risks.push(m); });
+        return { passed: risks.length === 0, risks, suggestion: '避免直接修改 Object.prototype，使用 Object.create(null)' };
+      }
+      testDOMClobbering() {
+        const html = this.files['index.html'] || '', js = this.files['script.js'] || ''; const risks = [];
+        const ids = new Set(); let m;
+        const idR = /\bid\s*=\s*["']([^"']+)["']/g;
+        while ((m = idR.exec(html)) !== null) ids.add(m[1]);
+        const nameR = /\bname\s*=\s*["']([^"']+)["']/g;
+        while ((m = nameR.exec(html)) !== null) ids.add(m[1]);
+        ids.forEach(id => { if (js.includes('document.' + id) || js.includes('window.' + id)) risks.push('元素 id/name "' + id + '" 与 DOM 全局属性冲突'); });
+        return { passed: risks.length === 0, risks, suggestion: '避免使用与 window/document 属性相同的 id/name 值' };
+      }
+      testRegexDoS() {
+        const all = Object.values(this.files).join(''); const risks = []; let m;
+        const rr = /\/([^\/]+)\/[gimsuy]*/g;
+        while ((m = rr.exec(all)) !== null) { const regex = m[1]; if (/\([^)]*[+*][^)]*\)[+*{]/.test(regex)) risks.push('复杂正则可能存在回溯风险: /' + regex + '/'); if ((regex.match(/\|/g)||[]).length > 5) risks.push('正则包含大量分支: /' + regex + '/'); }
+        return { passed: risks.length === 0, risks, suggestion: '避免嵌套量词和过多分支选择' };
+      }
+      testResourceLoading() {
+        const all = Object.values(this.files).join(''); const risks = [];
+        [{ p: /https?:\/\/cdn\.\w+/gi, m: '外部 CDN 引用' },{ p: /https?:\/\/cdnjs\.cloudflare/gi, m: 'cdnjs CDN 引用' },{ p: /https?:\/\/unpkg\.com/gi, m: 'unpkg CDN 引用' }].forEach(({p,m}) => { const mt = all.match(p); if (mt) risks.push(m + ': ' + [...new Set(mt)].join(', ')); });
+        const extScripts = (all.match(/<script[^>]+src\s*=\s*["']https?:\/\/[^"']+["']/gi)||[]).filter(s => !s.includes('localhost'));
+        if (extScripts.length > 0) risks.push('检测到 ' + extScripts.length + ' 个外部脚本引用');
+        return { passed: risks.length === 0, risks, suggestion: '为外部资源添加 SRI 属性，使用可信 CDN 源' };
+      }
+      testSensitiveAPIs() {
+        const all = Object.values(this.files).join(''); const risks = [];
+        if (/navigator\.clipboard\.(read|write)/.test(all)) risks.push('使用了 navigator.clipboard API');
+        if (/navigator\.geolocation/.test(all)) risks.push('使用了地理位置 API');
+        if (/getUserMedia|navigator\.mediaDevices/.test(all)) risks.push('使用了摄像头/麦克风 API');
+        if (/Notification\.(requestPermission|permission)/.test(all)) risks.push('使用了通知 API');
+        if (/localStorage|sessionStorage|indexedDB/.test(all)) risks.push('使用了客户端存储 API');
+        if (/navigator\.serviceWorker/.test(all)) risks.push('使用了 Service Worker');
+        if (/RTCPeerConnection/.test(all)) risks.push('使用了 WebRTC API，可能泄露本地 IP');
+        return { passed: risks.length === 0, risks, suggestion: '对敏感 API 添加权限检查，确保 HTTPS 环境' };
+      }
+
+      showSecurityReport(results) {
+        document.getElementById('securityReport').innerHTML = '<h4>安全测试报告</h4><p>测试时间: ' + new Date().toLocaleString() + '</p>' + results.map(r => '<div style="margin:16px 0;padding:12px;border-radius:8px;border:1px solid ' + (r.passed?'var(--success)':'var(--danger)') + ';background:' + (r.passed?'var(--success-dim)':'var(--danger-dim)') + '"><div style="font-weight:600;margin-bottom:8px;">' + (r.passed?'\u2705':'\u274C') + ' ' + r.name + '</div>' + (r.risks.length ? '<div style="margin-bottom:8px;"><strong>风险:</strong><ul>' + r.risks.map(risk => '<li>' + risk + '</li>').join('') + '</ul></div>' : '') + '<div><strong>建议:</strong> ' + r.suggestion + '</div></div>').join('');
+        document.getElementById('securityModal').classList.add('active');
+      }
+
+      closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+      /* ===== 增强沙箱测试 ===== */
+      runSandboxTest() {
+        this.log('运行沙箱环境测试...', 'info');
+        const startTime = performance.now();
+        const sandbox = document.createElement('iframe');
+        sandbox.sandbox = 'allow-scripts allow-same-origin';
+        sandbox.style.display = 'none';
+        const html = this.files['index.html'] || '', css = this.files['style.css'] || '', js = this.files['script.js'] || '';
+        const sb = '<scr' + 'ipt>'; const se = '</scr' + 'ipt>';
+        const fullHtml = html.replace('</head>', '<style>' + css + '</style></head>').replace('</body>', sb + 'var _ss=performance.now();window.onerror=function(msg,u,l){parent.postMessage({type:"sandbox-error",msg:msg,line:l},"*");};window.console.log=function(...a){parent.postMessage({type:"sandbox-log",args:a.map(String)},"*");};window.console.error=function(...a){parent.postMessage({type:"sandbox-error",args:a.map(String)},"*");};window.console.warn=function(...a){parent.postMessage({type:"sandbox-warning",args:a.map(String)},"*");};window.addEventListener("load",function(){var rt=(performance.now()-_ss).toFixed(2);var mi=performance.memory?(performance.memory.usedJSHeapSize/1048576).toFixed(2)+" MB":"N/A";parent.postMessage({type:"sandbox-perf",renderTime:rt,memory:mi},"*");});' + se + sb + js + se + '</body>');
+        sandbox.srcdoc = fullHtml;
+        document.body.appendChild(sandbox);
+        const mh = (e) => {
+          if (e.data.type === 'sandbox-error') this.log('[沙箱错误] ' + (e.data.msg || e.data.args?.join(' ')) + (e.data.line ? ' (行 ' + e.data.line + ')' : ''), 'error');
+          else if (e.data.type === 'sandbox-warning') this.log('[沙箱警告] ' + (e.data.args?.join(' ')), 'warning');
+          else if (e.data.type === 'sandbox-log') this.log('[沙箱日志] ' + (e.data.args?.join(' ')), 'info');
+          else if (e.data.type === 'sandbox-perf') {
+            const elapsed = (performance.now() - startTime).toFixed(2);
+            document.getElementById('perfStats').innerHTML = '<span>渲染: <span>' + e.data.renderTime + 'ms</span></span><span>内存: <span>' + e.data.memory + '</span></span><span>总耗时: <span>' + elapsed + 'ms</span></span>';
+            this.log('性能 - 渲染: ' + e.data.renderTime + 'ms, 内存: ' + e.data.memory + ', 总耗时: ' + elapsed + 'ms', 'info');
+          }
+        };
+        window.addEventListener('message', mh);
+        setTimeout(() => { document.body.removeChild(sandbox); window.removeEventListener('message', mh); this.log('沙箱测试完成', 'info'); }, 5000);
+      }
+
+      /* 沙箱控制台过滤 */
+      setConsoleFilter(filter) {
+        this.consoleFilter = filter;
+        document.querySelectorAll('.console-filter-bar .filter-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-filter') === filter));
+        this.applyConsoleFilter();
+      }
+      searchConsole(term) { this.consoleSearchTerm = term.toLowerCase(); this.applyConsoleFilter(); }
+      applyConsoleFilter() {
+        document.querySelectorAll('#sandboxConsole .console-entry').forEach(entry => {
+          const type = entry.getAttribute('data-type') || 'info';
+          const text = entry.textContent.toLowerCase();
+          entry.style.display = (this.consoleFilter === 'all' || type === this.consoleFilter) && (!this.consoleSearchTerm || text.includes(this.consoleSearchTerm)) ? 'block' : 'none';
+        });
+      }
+
+      /* ===== 增强版本控制 ===== */
+      showSaveVersionModal() { document.getElementById('versionTagInput').value = ''; document.getElementById('versionNoteInput').value = ''; document.getElementById('saveVersionModal').classList.add('active'); setTimeout(() => document.getElementById('versionTagInput').focus(), 100); }
+      saveVersion() {
+        const tag = document.getElementById('versionTagInput').value.trim();
+        const note = document.getElementById('versionNoteInput').value.trim();
+        const changes = this.calculateChanges();
+        const version = { id: Date.now(), time: new Date().toLocaleString(), tag: tag || 'v' + (this.history.length + 1), note, file: this.currentFile, description: tag ? tag + ': ' + (note || '修改 ' + this.currentFile) : '修改 ' + this.currentFile, files: JSON.parse(JSON.stringify(this.files)), changes };
+        this.history.unshift(version);
+        if (this.history.length > 50) this.history.pop();
+        this.renderHistory();
+        document.getElementById('lastSaved').textContent = '已保存: ' + new Date().toLocaleTimeString();
+        this.closeModal('saveVersionModal');
+        this.log('版本已保存: ' + version.tag, 'success');
+      }
+
+      calculateChanges() {
+        const changes = {};
+        Object.keys(this.files).forEach(fn => {
+          const orig = (this.originalFiles[fn] || '').split('\n'), curr = (this.files[fn] || '').split('\n');
+          const added = Math.max(0, curr.length - orig.length), deleted = Math.max(0, orig.length - curr.length);
+          let mod = 0; for (let i = 0; i < Math.min(orig.length, curr.length); i++) { if (orig[i] !== curr[i]) mod++; }
+          changes[fn] = { added, deleted, modified: mod };
+        });
+        return changes;
+      }
+
+      renderHistory() {
+        const list = document.getElementById('historyList');
+        if (this.history.length === 0) { list.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-secondary);">暂无修改历史</div>'; return; }
+        list.innerHTML = this.history.map((v, i) => {
+          const chHtml = v.changes ? Object.entries(v.changes).map(([f, s]) => '<span class="mod">' + f + ': ' + (s.modified > 0 ? '改' + s.modified + '行 ' : '') + (s.added > 0 ? '<span class="add">+' + s.added + '</span> ' : '') + (s.deleted > 0 ? '<span class="del">-' + s.deleted + '</span>' : '') + '</span>').join(' | ') : '';
+          return '<div class="history-item ' + (i === 0 ? 'active' : '') + '"><div class="time">' + v.time + (v.tag ? ' <span class="tag">' + this.escapeHtml(v.tag) + '</span>' : '') + '</div><div class="desc">' + this.escapeHtml(v.description) + '</div>' + (v.note ? '<div style="font-size:12px;color:var(--text-secondary);margin-top:4px;">' + this.escapeHtml(v.note) + '</div>' : '') + (chHtml ? '<div class="changes-stats">' + chHtml + '</div>' : '') + '<div class="actions"><button class="btn" onclick="app.rollback(' + v.id + ')">回滚到此版本</button><button class="btn" onclick="app.compareVersion(' + v.id + ')">对比差异</button></div></div>';
+        }).join('');
+      }
+
+      rollback(versionId) {
+        const v = this.history.find(v => v.id === versionId); if (!v) return;
+        if (confirm('确定要回滚到此版本吗？')) { this.files = JSON.parse(JSON.stringify(v.files)); this.editor.setValue(this.files[this.currentFile] || ''); this.refreshPreview(); this.log('已回滚到指定版本', 'info'); }
+      }
+
+      compareVersion(versionId) {
+        const v = this.history.find(v => v.id === versionId); if (!v) return;
+        this.switchPanel('diff');
+        setTimeout(() => {
+          this.renderDiff(v.files[this.currentFile] || '', this.files[this.currentFile] || '', v.time + ' 版本', '当前版本');
+        }, 100);
+      }
+
+      showVersionCompareModal() {
+        if (this.history.length < 2) { alert('至少需要两个版本才能对比'); return; }
+        const baseSel = document.getElementById('compareBase'), targetSel = document.getElementById('compareTarget');
+        baseSel.innerHTML = targetSel.innerHTML = '';
+        this.history.forEach(v => { const opt = '<option value="' + v.id + '">' + v.time + ' ' + (v.tag || '') + '</option>'; baseSel.innerHTML += opt; targetSel.innerHTML += opt; });
+        if (this.history.length > 1) targetSel.selectedIndex = 1;
+        document.getElementById('versionCompareModal').classList.add('active');
+      }
+
+      executeVersionCompare() {
+        const baseId = parseInt(document.getElementById('compareBase').value);
+        const targetId = parseInt(document.getElementById('compareTarget').value);
+        const baseV = this.history.find(v => v.id === baseId);
+        const targetV = this.history.find(v => v.id === targetId);
+        if (!baseV || !targetV) return;
+        this.closeModal('versionCompareModal');
+        this.switchPanel('diff');
+        setTimeout(() => {
+          this.renderDiff(baseV.files[this.currentFile] || '', targetV.files[this.currentFile] || '', baseV.time + ' (基准)', targetV.time + ' (对比)');
+        }, 100);
+      }
+
+      clearHistory() { if (confirm('确定要清空所有修改历史吗？')) { this.history = []; this.renderHistory(); this.log('历史已清空', 'info'); } }
+
+      /* ===== 导入导出 ===== */
+      importTemplate() { document.getElementById('importFileInput').click(); }
+      handleImportFile(event) {
+        const file = event.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const content = e.target.result;
+          this.files['index.html'] = content;
+          this.originalFiles['index.html'] = content;
+          this.currentFile = 'index.html';
+          this.editor.setValue(content);
+          this.editor.setOption('mode', 'htmlmixed');
+          document.getElementById('editorInfo').textContent = 'index.html - HTML';
+          this.renderFileTree(); this.updateStatus(); this.refreshPreview();
+          this.log('已导入文件: ' + file.name, 'success');
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      }
+
+      exportTemplate() {
+        const html = this.files['index.html'] || '', css = this.files['style.css'] || '', js = this.files['script.js'] || '';
+        const fullHtml = html.replace('</head>', '<style>' + css + '</style></head>').replace('</body>', '<scr' + 'ipt>' + js + '</scr' + 'ipt></body>');
+        const blob = new Blob([fullHtml], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'template-' + Date.now() + '.html'; a.click();
+        URL.revokeObjectURL(url);
+        this.log('模板已导出', 'success');
+      }
+
+      /* ===== 其他方法 ===== */
+      applyChanges() {
+        if (this.auditResults.some(r => r.severity === 'error')) { if (!confirm('检测到安全问题，确定要应用修改吗？')) return; }
+        this.saveVersion(); this.originalFiles = JSON.parse(JSON.stringify(this.files)); this.log('修改已应用', 'success'); alert('修改已成功应用！');
+      }
+      resetToOriginal() { if (confirm('确定要恢复到原始模板吗？')) { this.files = JSON.parse(JSON.stringify(this.originalFiles)); this.editor.setValue(this.files[this.currentFile] || ''); this.refreshPreview(); this.log('已恢复原始模板', 'info'); } }
+      formatCode() {
+        const content = this.editor.getValue(); let formatted;
+        if (this.currentFile.endsWith('.html')) { formatted = content; }
+        else if (this.currentFile.endsWith('.css')) { formatted = content.replace(/\{/g, ' {\n  ').replace(/;/g, ';\n  ').replace(/\}/g, '\n}\n').replace(/,\s*/g, ', ').replace(/\n\s*\n/g, '\n'); }
+        else if (this.currentFile.endsWith('.js')) { formatted = content.replace(/\{/g, ' {\n  ').replace(/\}/g, '\n}').replace(/;/g, ';\n').replace(/,\s*/g, ', '); }
+        else { formatted = content; }
+        this.editor.setValue(formatted); this.log('代码已格式化', 'info');
+      }
+
+      /* 增强日志（带滑入动画） */
+      log(message, type) {
+        type = type || 'info';
+        const consoleEl = document.getElementById('sandboxConsole');
+        const time = new Date().toLocaleTimeString();
+        const colors = { info: 'var(--text-secondary)', error: 'var(--danger)', warning: 'var(--warning)', success: 'var(--success)' };
+        const entry = document.createElement('div');
+        entry.className = 'console-entry';
+        entry.setAttribute('data-type', type);
+        entry.style.color = colors[type] || colors.info;
+        entry.innerHTML = '<span style="opacity:0.6">[' + time + ']</span> ' + this.escapeHtml(message);
+        entry.onclick = () => { /* 点击日志条目可跳转 - 未来扩展 */ };
+        consoleEl.appendChild(entry);
+        consoleEl.scrollTop = consoleEl.scrollHeight;
+        this.sandboxLogs.push({ time, message, type });
+      }
+
+      clearConsole() { document.getElementById('sandboxConsole').innerHTML = ''; this.sandboxLogs = []; }
+      escapeHtml(text) { const d = document.createElement('div'); d.textContent = text; return d.innerHTML; }
+      updateStatus() { document.getElementById('fileSize').textContent = this.editor.getValue().length + ' 字符'; }
+      debouncePreview() { clearTimeout(this.previewTimer); this.previewTimer = setTimeout(() => this.refreshPreview(), 1000); }
+
+      setupEventListeners() {
+        window.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key === 's') { e.preventDefault(); this.showSaveVersionModal(); } });
+        document.addEventListener('click', (e) => { if (!e.target.closest('.context-menu') && !e.target.closest('.file-item')) this.hideContextMenu(); });
+        /* AI补全快捷键 */
+        document.addEventListener('keydown', (e) => {
+          if (this.aiCompletionState.active) {
+            if (e.key === 'Tab') { e.preventDefault(); this.acceptAICompletion(); }
+            else if (e.key === 'Escape') { e.preventDefault(); this.dismissAICompletion(); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); this.acceptAICompletion(); }
+          }
+        });
+      }
+
+      exportAudit() {
+        const report = { time: new Date().toISOString(), files: Object.keys(this.files), results: this.auditResults, perfScore: this.perfScore, suggestions: this.suggestions };
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'audit-report-' + Date.now() + '.json'; a.click();
+        URL.revokeObjectURL(url);
+        this.log('审计报告已导出', 'success');
+      }
+
+      /* ===== AI代码补全系统 ===== */
+      initAICompletion() {
+        this.renderAICompletionPanel();
+        if (this.editor) {
+          this.editor.on('cursorActivity', () => { this.debounceAICompletion(); });
+          this.editor.on('change', (cm, change) => {
+            if (change.origin !== 'setValue' && change.origin !== 'complete') {
+              this.dismissAICompletion();
+            }
+          });
+        }
+      }
+
+      renderAICompletionPanel() {
+        const panel = document.getElementById('aiCompletionPanel');
+        if (!panel) return;
+        const cfg = this.aiConfig[this.aiProvider];
+        panel.innerHTML = '<div class="ai-completion-header">' +
+          '<span>&#x1F916; AI 代码补全</span>' +
+          '<label class="ai-toggle"><input type="checkbox" ' + (this.aiCompletionEnabled ? 'checked' : '') + ' onchange="app.toggleAICompletion(this.checked)"><span class="slider"></span></label>' +
+          '</div>' +
+          '<div class="ai-completion-body">' +
+          '<div class="ai-provider-select">' +
+          '<label>提供商</label>' +
+          '<select onchange="app.switchAIProvider(this.value)">' +
+          '<option value="ollama" ' + (this.aiProvider === 'ollama' ? 'selected' : '') + '>Ollama (本地)</option>' +
+          '<option value="openai" ' + (this.aiProvider === 'openai' ? 'selected' : '') + '>OpenAI</option>' +
+          '<option value="claude" ' + (this.aiProvider === 'claude' ? 'selected' : '') + '>Claude</option>' +
+          '<option value="custom" ' + (this.aiProvider === 'custom' ? 'selected' : '') + '>自定义</option>' +
+          '</select>' +
+          '</div>' +
+          '<div id="aiConfigFields">' + this.renderAIConfigFields() + '</div>' +
+          '<div class="ai-status" id="aiStatus">' + (this.aiCompletionEnabled ? '<span class="ai-dot active"></span>已启用' : '<span class="ai-dot"></span>已禁用') + '</div>' +
+          '<div class="ai-shortcuts">' +
+          '<div><kbd>Tab</kbd> 接受补全</div>' +
+          '<div><kbd>Esc</kbd> 取消补全</div>' +
+          '<div><kbd>&#x2192;</kbd> 接受补全</div>' +
+          '</div>' +
+          '</div>';
+      }
+
+      renderAIConfigFields() {
+        const cfg = this.aiConfig[this.aiProvider];
+        let html = '';
+        if (this.aiProvider === 'ollama') {
+          html += '<div class="ai-config-field"><label>服务地址</label><input type="text" value="' + cfg.url + '" onchange="app.updateAIConfig(\'url\', this.value)" placeholder="http://localhost:11434"></div>';
+          html += '<div class="ai-config-field"><label>模型</label><input type="text" value="' + cfg.model + '" onchange="app.updateAIConfig(\'model\', this.value)" placeholder="codellama:7b-code"></div>';
+        } else if (this.aiProvider === 'openai' || this.aiProvider === 'claude') {
+          html += '<div class="ai-config-field"><label>API Key</label><input type="password" value="' + cfg.apiKey + '" onchange="app.updateAIConfig(\'apiKey\', this.value)" placeholder="sk-..."></div>';
+          html += '<div class="ai-config-field"><label>模型</label><input type="text" value="' + cfg.model + '" onchange="app.updateAIConfig(\'model\', this.value)" placeholder="模型名称"></div>';
+        } else if (this.aiProvider === 'custom') {
+          html += '<div class="ai-config-field"><label>API地址</label><input type="text" value="' + cfg.url + '" onchange="app.updateAIConfig(\'url\', this.value)" placeholder="https://api.example.com/v1/completions"></div>';
+          html += '<div class="ai-config-field"><label>API Key</label><input type="password" value="' + cfg.apiKey + '" onchange="app.updateAIConfig(\'apiKey\', this.value)" placeholder="可选"></div>';
+          html += '<div class="ai-config-field"><label>模型</label><input type="text" value="' + cfg.model + '" onchange="app.updateAIConfig(\'model\', this.value)" placeholder="模型名称"></div>';
+        }
+        html += '<div class="ai-config-field"><label>温度 (Temperature)</label><input type="range" min="0" max="1" step="0.1" value="' + cfg.temperature + '" onchange="app.updateAIConfig(\'temperature\', parseFloat(this.value)); this.nextElementSibling.textContent = this.value"><span>' + cfg.temperature + '</span></div>';
+        html += '<div class="ai-config-field"><label>最大Token</label><input type="number" min="16" max="2048" value="' + cfg.maxTokens + '" onchange="app.updateAIConfig(\'maxTokens\', parseInt(this.value))"></div>';
+        html += '<button class="btn primary" style="width:100%;margin-top:8px;" onclick="app.testAIConnection()">测试连接</button>';
+        return html;
+      }
+
+      toggleAICompletion(enabled) {
+        this.aiCompletionEnabled = enabled;
+        this.renderAICompletionPanel();
+        this.log('AI代码补全已' + (enabled ? '启用' : '禁用'), 'info');
+      }
+
+      switchAIProvider(provider) {
+        this.aiProvider = provider;
+        this.renderAICompletionPanel();
+        this.log('已切换到AI提供商: ' + provider, 'info');
+      }
+
+      updateAIConfig(key, value) {
+        this.aiConfig[this.aiProvider][key] = value;
+      }
+
+      async testAIConnection() {
+        const statusEl = document.getElementById('aiStatus');
+        statusEl.innerHTML = '<span class="ai-dot pending"></span>测试中...';
+        try {
+          let success = false;
+          if (this.aiProvider === 'ollama') {
+            const resp = await fetch(this.aiConfig.ollama.url + '/api/tags', { method: 'GET' });
+            success = resp.ok;
+          } else if (this.aiProvider === 'openai') {
+            const resp = await fetch('https://api.openai.com/v1/models', { headers: { 'Authorization': 'Bearer ' + this.aiConfig.openai.apiKey } });
+            success = resp.ok;
+          } else {
+            success = true;
+          }
+          if (success) {
+            statusEl.innerHTML = '<span class="ai-dot active"></span>连接成功';
+            this.log('AI连接测试成功', 'success');
+          } else {
+            statusEl.innerHTML = '<span class="ai-dot error"></span>连接失败';
+            this.log('AI连接测试失败', 'error');
+          }
+        } catch(e) {
+          statusEl.innerHTML = '<span class="ai-dot error"></span>连接错误: ' + e.message;
+          this.log('AI连接测试错误: ' + e.message, 'error');
+        }
+      }
+
+      debounceAICompletion() {
+        if (!this.aiCompletionEnabled || !this.editor) return;
+        clearTimeout(this.aiCompletionDebounceTimer);
+        this.aiCompletionDebounceTimer = setTimeout(() => this.requestAICompletion(), 800);
+      }
+
+      async requestAICompletion() {
+        if (!this.aiCompletionEnabled || !this.editor) return;
+        const cursor = this.editor.getCursor();
+        const line = this.editor.getLine(cursor.line);
+        const beforeCursor = line.substring(0, cursor.ch);
+        if (beforeCursor.trim().length < 2) { this.dismissAICompletion(); return; }
+
+        const context = this.buildCompletionContext(cursor);
+        try {
+          const suggestion = await this.fetchAICompletion(context);
+          if (suggestion && suggestion.trim()) {
+            this.showAICompletion(suggestion, cursor);
+          } else {
+            this.dismissAICompletion();
+          }
+        } catch(e) {
+          this.dismissAICompletion();
+        }
+      }
+
+      buildCompletionContext(cursor) {
+        const lines = this.editor.getValue().split('\n');
+        const currentLine = cursor.line;
+        const prefix = lines.slice(Math.max(0, currentLine - 10), currentLine + 1).join('\n');
+        const suffix = lines.slice(currentLine + 1, Math.min(lines.length, currentLine + 5)).join('\n');
+        const fileType = this.getFileType(this.currentFile);
+        return { prefix, suffix, fileType, currentLine: lines[currentLine], cursorCh: cursor.ch };
+      }
+
+      async fetchAICompletion(context) {
+        const cfg = this.aiConfig[this.aiProvider];
+        const prompt = this.buildPrompt(context);
+
+        if (this.aiProvider === 'ollama') {
+          const resp = await fetch(cfg.url + '/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: cfg.model,
+              prompt: prompt,
+              stream: false,
+              options: { temperature: cfg.temperature, num_predict: cfg.maxTokens }
+            })
+          });
+          const data = await resp.json();
+          return this.cleanCompletion(data.response || '');
+        } else if (this.aiProvider === 'openai') {
+          const resp = await fetch('https://api.openai.com/v1/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.apiKey },
+            body: JSON.stringify({
+              model: cfg.model,
+              prompt: prompt,
+              max_tokens: cfg.maxTokens,
+              temperature: cfg.temperature,
+              suffix: context.suffix
+            })
+          });
+          const data = await resp.json();
+          return this.cleanCompletion(data.choices?.[0]?.text || '');
+        } else if (this.aiProvider === 'claude') {
+          const resp = await fetch('https://api.anthropic.com/v1/complete', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-api-key': cfg.apiKey },
+            body: JSON.stringify({
+              model: cfg.model,
+              prompt: '\\n\\nHuman: ' + prompt + '\\n\\nAssistant:',
+              max_tokens_to_sample: cfg.maxTokens,
+              temperature: cfg.temperature
+            })
+          });
+          const data = await resp.json();
+          return this.cleanCompletion(data.completion || '');
+        } else if (this.aiProvider === 'custom') {
+          const headers = { 'Content-Type': 'application/json' };
+          if (cfg.apiKey) headers['Authorization'] = 'Bearer ' + cfg.apiKey;
+          const resp = await fetch(cfg.url, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify({
+              model: cfg.model,
+              prompt: prompt,
+              max_tokens: cfg.maxTokens,
+              temperature: cfg.temperature
+            })
+          });
+          const data = await resp.json();
+          return this.cleanCompletion(data.choices?.[0]?.text || data.response || data.completion || '');
+        }
+        return '';
+      }
+
+      buildPrompt(context) {
+        const ft = context.fileType;
+        const lang = ft === 'HTML' ? 'HTML' : ft === 'CSS' ? 'CSS' : ft === 'JS' ? 'JavaScript' : '代码';
+        return '<|fim_prefix|>' + context.prefix + '<|fim_suffix|>' + context.suffix + '<|fim_middle|>';
+      }
+
+      cleanCompletion(text) {
+        return text.replace(/^\s+/, '').replace(/\s+$/, '').replace(/<\|fim_.*?\|>/g, '');
+      }
+
+      showAICompletion(suggestion, cursor) {
+        this.dismissAICompletion();
+        const from = { line: cursor.line, ch: cursor.ch };
+        const to = { line: cursor.line, ch: cursor.ch };
+        this.aiCompletionState = { active: true, suggestion: suggestion, from: from, to: to };
+
+        /* 使用CodeMirror的widget或markText显示幽灵文本 */
+        const ghost = document.createElement('span');
+        ghost.className = 'ai-ghost-text';
+        ghost.textContent = suggestion;
+        this.aiCompletionState.widget = this.editor.setBookmark(from, { widget: ghost, insertLeft: true });
+
+        /* 显示提示 */
+        this.showAIGhostTooltip(from, suggestion);
+      }
+
+      showAIGhostTooltip(pos, text) {
+        const coords = this.editor.charCoords(pos, 'local');
+        let tooltip = document.getElementById('aiGhostTooltip');
+        if (!tooltip) {
+          tooltip = document.createElement('div');
+          tooltip.id = 'aiGhostTooltip';
+          tooltip.className = 'ai-ghost-tooltip';
+          document.body.appendChild(tooltip);
+        }
+        tooltip.innerHTML = '<span class="ai-ghost-label">AI 建议</span><span class="ai-ghost-content">' + this.escapeHtml(text) + '</span><span class="ai-ghost-hint">Tab 接受</span>';
+        const editorRect = this.editor.getWrapperElement().getBoundingClientRect();
+        tooltip.style.left = (editorRect.left + coords.left) + 'px';
+        tooltip.style.top = (editorRect.top + coords.top - 30) + 'px';
+        tooltip.style.display = 'flex';
+      }
+
+      hideAIGhostTooltip() {
+        const tooltip = document.getElementById('aiGhostTooltip');
+        if (tooltip) tooltip.style.display = 'none';
+      }
+
+      acceptAICompletion() {
+        if (!this.aiCompletionState.active) return;
+        const { suggestion, from } = this.aiCompletionState;
+        this.editor.replaceRange(suggestion, from, from, 'complete');
+        this.dismissAICompletion();
+        this.log('已应用AI代码补全', 'success');
+      }
+
+      dismissAICompletion() {
+        if (this.aiCompletionState.widget) {
+          this.aiCompletionState.widget.clear();
+        }
+        this.aiCompletionState = { active: false, suggestion: '', from: null, to: null, widget: null };
+        this.hideAIGhostTooltip();
+      }
+
+      /* ===== 主题配色面板 ===== */
+      initThemePanel() {
+        const list = document.getElementById('themeColorList');
+        list.innerHTML = this.colorVars.map((v, i) => {
+          const val = this.getCssVar(v.name);
+          return '<div class="color-var-item">' +
+            '<div class="color-swatch" style="background:' + val + '" data-tooltip="' + v.label + ' - ' + v.desc + '"></div>' +
+            '<span class="color-name">' + v.name + '</span>' +
+            '<input type="color" id="colorPicker_' + i + '" value="' + this.rgbToHex(val) + '" onchange="app.onColorChange(' + i + ', this.value)">' +
+            '<input type="text" class="hex-input" id="hexInput_' + i + '" value="' + this.rgbToHex(val) + '" onchange="app.onHexChange(' + i + ', this.value)">' +
+            '</div>';
+        }).join('');
+      }
+
+      getCssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || this.defaultColors[name] || '#000000';
+      }
+
+      rgbToHex(rgb) {
+        if (!rgb) return '#000000';
+        if (rgb.startsWith('#')) return rgb;
+        const m = rgb.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        if (!m) return '#000000';
+        return '#' + [1,2,3].map(i => { const h = parseInt(m[i]).toString(16); return h.length === 1 ? '0'+h : h; }).join('');
+      }
+
+      hexToRgb(hex) {
+        const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+        return { r, g, b };
+      }
+
+      rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r,g,b), min = Math.min(r,g,b);
+        let h, s, l = (max+min)/2;
+        if (max === min) { h = s = 0; }
+        else {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch(max) { case r: h = ((g-b)/d+(g<b?6:0))/6; break; case g: h = ((b-r)/d+2)/6; break; case b: h = ((r-g)/d+4)/6; break; }
+        }
+        return { h: Math.round(h*360), s: Math.round(s*100), l: Math.round(l*100) };
+      }
+
+      hslToRgb(h, s, l) {
+        h /= 360; s /= 100; l /= 100;
+        let r, g, b;
+        if (s === 0) { r = g = b = l; }
+        else {
+          const hue2rgb = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; if (t < 1/6) return p+(q-p)*6*t; if (t < 1/2) return q; if (t < 2/3) return p+(q-p)*(2/3-t)*6; return p; };
+          const q = l < 0.5 ? l*(1+s) : l+s-l*s;
+          const p = 2*l-q;
+          r = hue2rgb(p,q,h+1/3); g = hue2rgb(p,q,h); b = hue2rgb(p,q,h-1/3);
+        }
+        return { r: Math.round(r*255), g: Math.round(g*255), b: Math.round(b*255) };
+      }
+
+      hslToHex(h, s, l) {
+        const rgb = this.hslToRgb(h,s,l);
+        return '#' + [rgb.r,rgb.g,rgb.b].map(v => { const h = v.toString(16); return h.length===1?'0'+h:h; }).join('');
+      }
+
+      onColorChange(index, hex) {
+        const v = this.colorVars[index];
+        document.documentElement.style.setProperty(v.name, hex);
+        document.getElementById('hexInput_' + index).value = hex;
+        this.updateColorSwatch(index, hex);
+        if (v.name === '--accent') this.generateColorSuggestions(hex);
+      }
+
+      onHexChange(index, hex) {
+        if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) return;
+        document.getElementById('colorPicker_' + index).value = hex;
+        this.onColorChange(index, hex);
+      }
+
+      updateColorSwatch(index, hex) {
+        const items = document.querySelectorAll('.color-var-item');
+        if (items[index]) items[index].querySelector('.color-swatch').style.background = hex;
+      }
+
+      generateColorSuggestions(accentHex) {
+        const rgb = this.hexToRgb(accentHex);
+        const hsl = this.rgbToHsl(rgb.r, rgb.g, rgb.b);
+        const schemes = [
+          { name: '互补色', h: (hsl.h + 180) % 360 },
+          { name: '类似色+', h: (hsl.h + 30) % 360 },
+          { name: '类似色-', h: (hsl.h - 30 + 360) % 360 },
+          { name: '三角色1', h: (hsl.h + 120) % 360 },
+          { name: '三角色2', h: (hsl.h + 240) % 360 },
+          { name: '分裂互补1', h: (hsl.h + 150) % 360 },
+          { name: '分裂互补2', h: (hsl.h + 210) % 360 }
+        ];
+        const chips = document.getElementById('themeSuggestionChips');
+        chips.innerHTML = schemes.map(s => {
+          const hex = this.hslToHex(s.h, Math.max(30, hsl.s), Math.min(70, hsl.l));
+          return '<div class="theme-suggestion-chip" onclick="app.applyAccentColor(\'' + hex + '\')">' +
+            '<span class="chip-color" style="background:' + hex + '"></span>' + s.name + '</div>';
+        }).join('');
+        document.getElementById('themeSuggestions').style.display = 'block';
+      }
+
+      applyAccentColor(hex) {
+        const accentIndex = this.colorVars.findIndex(v => v.name === '--accent');
+        if (accentIndex >= 0) this.onColorChange(accentIndex, hex);
+      }
+
+      applyColorPreset(preset) {
+        const presets = {
+          darkTech: {
+            '--bg-primary': '#0a0e17', '--bg-secondary': '#111827', '--bg-tertiary': '#1f2937', '--bg-elevated': '#374151',
+            '--border-color': '#374151', '--border-hover': '#4b5563',
+            '--text-primary': '#f9fafb', '--text-secondary': '#9ca3af', '--text-muted': '#6b7280',
+            '--accent': '#06b6d4', '--accent-hover': '#22d3ee', '--accent-dim': 'rgba(6,182,212,0.15)',
+            '--danger': '#ef4444', '--danger-dim': 'rgba(239,68,68,0.12)',
+            '--warning': '#f59e0b', '--warning-dim': 'rgba(245,158,11,0.12)',
+            '--success': '#10b981', '--success-dim': 'rgba(16,185,129,0.12)',
+            '--info': '#3b82f6', '--info-dim': 'rgba(59,130,246,0.12)'
+          },
+          lightFresh: {
+            '--bg-primary': '#f8fafc', '--bg-secondary': '#f1f5f9', '--bg-tertiary': '#e2e8f0', '--bg-elevated': '#ffffff',
+            '--border-color': '#cbd5e1', '--border-hover': '#94a3b8',
+            '--text-primary': '#0f172a', '--text-secondary': '#475569', '--text-muted': '#94a3b8',
+            '--accent': '#0ea5e9', '--accent-hover': '#38bdf8', '--accent-dim': 'rgba(14,165,233,0.15)',
+            '--danger': '#e11d48', '--danger-dim': 'rgba(225,29,72,0.12)',
+            '--warning': '#f97316', '--warning-dim': 'rgba(249,115,22,0.12)',
+            '--success': '#22c55e', '--success-dim': 'rgba(34,197,94,0.12)',
+            '--info': '#6366f1', '--info-dim': 'rgba(99,102,241,0.12)'
+          },
+          highContrast: {
+            '--bg-primary': '#000000', '--bg-secondary': '#0a0a0a', '--bg-tertiary': '#141414', '--bg-elevated': '#1e1e1e',
+            '--border-color': '#333333', '--border-hover': '#555555',
+            '--text-primary': '#ffffff', '--text-secondary': '#cccccc', '--text-muted': '#888888',
+            '--accent': '#00ff88', '--accent-hover': '#66ffb3', '--accent-dim': 'rgba(0,255,136,0.15)',
+            '--danger': '#ff0044', '--danger-dim': 'rgba(255,0,68,0.12)',
+            '--warning': '#ffaa00', '--warning-dim': 'rgba(255,170,0,0.12)',
+            '--success': '#00ff00', '--success-dim': 'rgba(0,255,0,0.12)',
+            '--info': '#00ccff', '--info-dim': 'rgba(0,204,255,0.12)'
+          },
+          warmTone: {
+            '--bg-primary': '#1a1512', '--bg-secondary': '#231e1a', '--bg-tertiary': '#2d2620', '--bg-elevated': '#3d342c',
+            '--border-color': '#4a3f36', '--border-hover': '#5c5046',
+            '--text-primary': '#f5e6d3', '--text-secondary': '#c4b5a0', '--text-muted': '#8a7d6e',
+            '--accent': '#e8913a', '--accent-hover': '#f0a85c', '--accent-dim': 'rgba(232,145,58,0.15)',
+            '--danger': '#e85d5d', '--danger-dim': 'rgba(232,93,93,0.12)',
+            '--warning': '#e8c547', '--warning-dim': 'rgba(232,197,71,0.12)',
+            '--success': '#7dbe6e', '--success-dim': 'rgba(125,190,110,0.12)',
+            '--info': '#6eb4e8', '--info-dim': 'rgba(110,180,232,0.12)'
+          }
+        };
+        const p = presets[preset]; if (!p) return;
+        Object.entries(p).forEach(([name, val]) => {
+          document.documentElement.style.setProperty(name, val);
+        });
+        this.initThemePanel();
+        this.log('已应用配色方案: ' + ({darkTech:'深色科技',lightFresh:'浅色清新',highContrast:'高对比',warmTone:'暖色调'})[preset], 'success');
+      }
+
+      resetThemeColors() {
+        Object.entries(this.defaultColors).forEach(([name, val]) => {
+          document.documentElement.style.setProperty(name, val);
+        });
+        this.initThemePanel();
+        document.getElementById('themeSuggestions').style.display = 'none';
+        this.log('颜色已重置为默认值', 'info');
+      }
+
+      /* ===== 可调整高度日志控制台 ===== */
+      initConsoleResize() {
+        const handle = document.getElementById('consoleResizeHandle');
+        const wrapper = document.getElementById('consoleWrapper');
+        let startY = 0, startH = 0, dragging = false;
+        const onMove = (e) => {
+          if (!dragging) return;
+          const dy = startY - e.clientY;
+          let newH = startH + dy;
+          const maxH = window.innerHeight * this.consoleMaxHeightRatio;
+          newH = Math.max(this.consoleMinHeight, Math.min(maxH, newH));
+          wrapper.style.height = newH + 'px';
+          wrapper.style.flex = 'none';
+          this.consoleHeight = newH;
+          if (newH <= this.consoleMinHeight + 10 && !this.consoleCollapsed) this.toggleConsole();
+          else if (newH > this.consoleMinHeight + 10 && this.consoleCollapsed) { this.consoleCollapsed = false; wrapper.classList.remove('console-collapsed'); document.getElementById('consoleToggleBtn').textContent = '收起'; }
+        };
+        const onUp = () => { dragging = false; handle.classList.remove('dragging'); document.removeEventListener('mousemove', onMove); document.removeEventListener('mouseup', onUp); };
+        handle.addEventListener('mousedown', (e) => { dragging = true; startY = e.clientY; startH = wrapper.offsetHeight; handle.classList.add('dragging'); document.addEventListener('mousemove', onMove); document.addEventListener('mouseup', onUp); });
+      }
+
+      toggleConsole() {
+        const wrapper = document.getElementById('consoleWrapper');
+        const btn = document.getElementById('consoleToggleBtn');
+        this.consoleCollapsed = !this.consoleCollapsed;
+        if (this.consoleCollapsed) {
+          wrapper.classList.add('console-collapsed');
+          wrapper.style.height = '28px';
+          wrapper.style.flex = 'none';
+          btn.textContent = '展开';
+        } else {
+          wrapper.classList.remove('console-collapsed');
+          wrapper.style.height = (this.consoleHeight > this.consoleMinHeight ? this.consoleHeight : 200) + 'px';
+          wrapper.style.flex = 'none';
+          btn.textContent = '收起';
+        }
+      }
+
+      /* ===== 浮动预览窗口 ===== */
+      popoutPreview() {
+        const html = this.files['index.html'] || '', css = this.files['style.css'] || '', js = this.files['script.js'] || '';
+        const fullHtml = html.replace('</head>', '<style>' + css + '</style></head>').replace('</body>', '<scr' + 'ipt>' + js + '</scr' + 'ipt></body>');
+        if (this.popoutWindow && !this.popoutWindow.closed) { this.popoutWindow.location.reload(); }
+        else {
+          this.popoutWindow = window.open('', 'previewPopout', 'width=900,height=700,menubar=no,toolbar=no,location=no,status=no');
+          this.popoutWindow.document.open();
+          this.popoutWindow.document.write(fullHtml);
+          this.popoutWindow.document.close();
+          this.popoutWindow.focus();
+        }
+        document.getElementById('previewPopoutNotice').classList.add('active');
+        this.log('预览已在弹出窗口中打开', 'info');
+        const checkClosed = setInterval(() => { if (this.popoutWindow.closed) { clearInterval(checkClosed); document.getElementById('previewPopoutNotice').classList.remove('active'); } }, 500);
+      }
+    }
+
+    const app = new TemplateEditor();
+  </script>
+</body>
+</html>

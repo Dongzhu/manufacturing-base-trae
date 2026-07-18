@@ -1,0 +1,13 @@
+  if (action === 'receive') {
+    onPurchaseReceived(demoStore, order)
+  }
+  return order
+}
+
+export function createPurchaseOrder(body: {
+  supplier_id: string
+  remark?: string
+  project_id?: string
+  batch_id?: string
+  items: { material_id: string; quantity: number; unit_price: number; lot_no?: string }[]
+}) {

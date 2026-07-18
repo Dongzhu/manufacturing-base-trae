@@ -1,0 +1,66 @@
+console.error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+console.error: Failed to load resource: the server responded with a status of 429 (Too Many Requests)
+console.warning: [Vue warn]: Invalid prop: type check failed for prop "railStyle". Expected String | Array, got Object  
+  at <Progress percentage=75 color="#18a058" show-indicator=false  ... > 
+  at <Card title="阶段进度" class="section-card" bordered=false > 
+  at <GridItem span="3 m:3 l:2" privateSpan=2 privateOffset=0 > 
+  at <Grid cols=3 x-gap=16 y-gap=16  ... > 
+  at <FieldDeliveryDashboardView onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <LayoutContent class="app-content" > 
+  at <Layout class="app-main" > 
+  at <Layout has-sider="" class="app-layout" > 
+  at <AppShell onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <DialogProvider> 
+  at <MessageProvider> 
+  at <ConfigProvider theme= {name: dark, common: Object, Alert: Object, Anchor: Object, AutoComplete: Object} theme-overrides= {common: Object, Button: Object, Menu: Object, Tag: Object, DataTable: Object} > 
+  at <App>
+console.warning: [Vue warn]: Invalid prop: type check failed for prop "railStyle". Expected String | Array, got Object  
+  at <Progress percentage=60 color="#18a058" show-indicator=false  ... > 
+  at <Card title="阶段进度" class="section-card" bordered=false > 
+  at <GridItem span="3 m:3 l:2" privateSpan=2 privateOffset=0 > 
+  at <Grid cols=3 x-gap=16 y-gap=16  ... > 
+  at <FieldDeliveryDashboardView onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <LayoutContent class="app-content" > 
+  at <Layout class="app-main" > 
+  at <Layout has-sider="" class="app-layout" > 
+  at <AppShell onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <DialogProvider> 
+  at <MessageProvider> 
+  at <ConfigProvider theme= {name: dark, common: Object, Alert: Object, Anchor: Object, AutoComplete: Object} theme-overrides= {common: Object, Button: Object, Menu: Object, Tag: Object, DataTable: Object} > 
+  at <App>
+console.warning: [Vue warn]: Invalid prop: type check failed for prop "railStyle". Expected String | Array, got Object  
+  at <Progress percentage=40 color="#d0d0d0" show-indicator=false  ... > 
+  at <Card title="阶段进度" class="section-card" bordered=false > 
+  at <GridItem span="3 m:3 l:2" privateSpan=2 privateOffset=0 > 
+  at <Grid cols=3 x-gap=16 y-gap=16  ... > 
+  at <FieldDeliveryDashboardView onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <LayoutContent class="app-content" > 
+  at <Layout class="app-main" > 
+  at <Layout has-sider="" class="app-layout" > 
+  at <AppShell onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <DialogProvider> 
+  at <MessageProvider> 
+  at <ConfigProvider theme= {name: dark, common: Object, Alert: Object, Anchor: Object, AutoComplete: Object} theme-overrides= {common: Object, Button: Object, Menu: Object, Tag: Object, DataTable: Object} > 
+  at <App>
+console.warning: [Vue warn]: Invalid prop: type check failed for prop "railStyle". Expected String | Array, got Object  
+  at <Progress percentage=30 color="#d0d0d0" show-indicator=false  ... > 
+  at <Card title="阶段进度" class="section-card" bordered=false > 
+  at <GridItem span="3 m:3 l:2" privateSpan=2 privateOffset=0 > 
+  at <Grid cols=3 x-gap=16 y-gap=16  ... > 
+  at <FieldDeliveryDashboardView onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <LayoutContent class="app-content" > 
+  at <Layout class="app-main" > 
+  at <Layout has-sider="" class="app-layout" > 
+  at <AppShell onVnodeUnmounted=fn<onVnodeUnmounted> ref=Ref< Proxy(Object) > > 
+  at <RouterView> 
+  at <DialogProvider> 
+  at <MessageProvider> 
+  at <ConfigProvider theme= {name: dark, common: Object, Alert: Object, Anchor: Object, AutoComplete: Object} theme-overrides= {common: Object, Button: Object, Menu: Object, Tag: Object, DataTable: Object} > 
+  at <App>

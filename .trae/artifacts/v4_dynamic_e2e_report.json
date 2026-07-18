@@ -1,0 +1,122 @@
+﻿[
+    {
+        "Step":  "S1",
+        "Name":  "Login get token",
+        "Status":  "PASS",
+        "Detail":  "token len=332"
+    },
+    {
+        "Step":  "S2",
+        "Name":  "GET products",
+        "Status":  "PASS",
+        "Detail":  "items=5"
+    },
+    {
+        "Step":  "S2",
+        "Name":  "GET material categories",
+        "Status":  "PASS",
+        "Detail":  "items=13"
+    },
+    {
+        "Step":  "S2",
+        "Name":  "GET material recents",
+        "Status":  "PASS",
+        "Detail":  "items=1"
+    },
+    {
+        "Step":  "S2",
+        "Name":  "GET material favorites",
+        "Status":  "PASS",
+        "Detail":  "items=0"
+    },
+    {
+        "Step":  "S2",
+        "Name":  "GET materials",
+        "Status":  "PASS",
+        "Detail":  "items=3"
+    },
+    {
+        "Step":  "S3",
+        "Name":  "V4 dynamic integration code",
+        "Status":  "PASS",
+        "Detail":  "Dynamic dropdowns=True; Dynamic API paths=True; Material library tab=True; v4-API functions=True"
+    },
+    {
+        "Step":  "S4",
+        "Name":  "Products list loaded",
+        "Status":  "PASS",
+        "Detail":  "count=14, first=PRD-001"
+    },
+    {
+        "Step":  "S5",
+        "Name":  "BOM list loaded",
+        "Status":  "PASS",
+        "Detail":  "firstBOM=6e01c793-e906-44d3-8fe0-c4b509879fb8 all=14"
+    },
+    {
+        "Step":  "S6",
+        "Name":  "BOM detail",
+        "Status":  "PASS",
+        "Detail":  "items=2 subsystems=2"
+    },
+    {
+        "Step":  "S7",
+        "Name":  "BOM tree loaded",
+        "Status":  "PASS",
+        "Detail":  "root=精密齿轮组件 childrenCount=4"
+    },
+    {
+        "Step":  "S8",
+        "Name":  "Material search (electric)",
+        "Status":  "PASS",
+        "Detail":  "count=6"
+    },
+    {
+        "Step":  "S9",
+        "Name":  "Material category aggregation",
+        "Status":  "PASS",
+        "Detail":  "categories=13"
+    },
+    {
+        "Step":  "S10",
+        "Name":  "Record recent material",
+        "Status":  "PASS",
+        "Detail":  "material=MAT-010"
+    },
+    {
+        "Step":  "S10b",
+        "Name":  "Query recent materials",
+        "Status":  "PASS",
+        "Detail":  "recents=1"
+    },
+    {
+        "Step":  "S11",
+        "Name":  "Add favorite",
+        "Status":  "PASS",
+        "Detail":  "material=MAT-010"
+    },
+    {
+        "Step":  "S11b",
+        "Name":  "Query favorites",
+        "Status":  "PASS",
+        "Detail":  "favorites=1"
+    },
+    {
+        "Step":  "S11c",
+        "Name":  "Remove favorite",
+        "Status":  "PASS",
+        "Detail":  "material=MAT-010"
+    },
+    {
+        "Step":  "S12",
+        "Name":  "BomStudioEmbed route",
+        "Status":  "PASS",
+        "Detail":  "status=200"
+    },
+    {
+        "Step":  "S13",
+        "Name":  "useBomStudio v4.2 features",
+        "Status":  "PASS",
+        "Detail":  "all 10 features present"
+    }
+]

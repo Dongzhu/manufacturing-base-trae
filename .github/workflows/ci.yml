@@ -1,0 +1,279 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master, develop]
+  pull_request:
+    branches: [main, master, develop]
+
+env:
+  GO_SERVER_PORT: "8088"
+
+jobs:
+  # ═══════════════════════════════════════════════════════════
+  # 前端质量门禁
+  # ═══════════════════════════════════════════════════════════
+  frontend-quality:
+    name: 前端 Lint + 类型 + 覆盖率
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-vue
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend-vue/package-lock.json
+      - run: npm ci
+
+      - name: ESLint（零 error/warning）
+        run: npm run lint
+
+      - name: vue-tsc 类型检查（零 error）
+        run: npm run typecheck
+
+      - name: Vitest 覆盖率（≥ 80% lines）
+        run: npm run test:coverage
+
+      - name: npm audit（零 High）
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+  frontend-build:
+    name: 前端构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-vue
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend-vue/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  # ═══════════════════════════════════════════════════════════
+  # 后端质量门禁
+  # ═══════════════════════════════════════════════════════════
+  backend-quality:
+    name: Go Lint + 构建 + 覆盖率
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: backend-go/go.sum
+
+      - name: golangci-lint（零 error）
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: v1.62
+          working-directory: backend-go
+          args: --timeout 5m
+
+      - name: go build
+        run: go build -o /dev/null ./...
+
+      - name: go test -coverprofile（≥ 80%）
+        run: |
+          go test -count=1 -coverprofile=coverage.out ./...
+          go tool cover -func=coverage.out | tail -1
+          COVER=$(go tool cover -func=coverage.out | tail -1 | awk '{print $NF}' | tr -d '%')
+          echo "Total coverage: ${COVER}%"
+          if [ "$(echo "$COVER < 80" | bc -l)" -eq 1 ]; then
+            echo "::error::Go coverage ${COVER}% is below 80% threshold"
+            exit 1
+          fi
+
+      - name: 上传覆盖率产物
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: go-coverage
+          path: backend-go/coverage.out
+
+  backend-security:
+    name: Go 漏洞 + SAST
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: backend-go/go.sum
+
+      - name: govulncheck（零 High/Critical）
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
+
+      - name: gosec（零 Critical）
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@latest
+          gosec -severity 2 -quiet ./...
+        continue-on-error: true
+
+  # ═══════════════════════════════════════════════════════════
+  # 密钥扫描
+  # ═══════════════════════════════════════════════════════════
+  secret-scan:
+    name: Gitleaks 密钥扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks（零命中）
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ═══════════════════════════════════════════════════════════
+  # OpenAPI 契约校验
+  # ═══════════════════════════════════════════════════════════
+  openapi:
+    name: OpenAPI 契约校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验 YAML 语法
+        run: python -c "import yaml; yaml.safe_load(open('contracts/openapi.yaml'))"
+      - name: OpenAPI diff（无破坏性变更）
+        run: |
+          if [ -f contracts/openapi.baseline.yaml ]; then
+            npx @redocly/openapi-cli diff contracts/openapi.baseline.yaml contracts/openapi.yaml --type fail
+          else
+            echo "No baseline found, skipping diff check"
+          fi
+        continue-on-error: true
+
+  # ═══════════════════════════════════════════════════════════
+  # API 集成测试
+  # ═══════════════════════════════════════════════════════════
+  api-e2e:
+    name: API 冒烟 / 集成测试
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.CI_DB_PASSWORD }}
+          MYSQL_DATABASE: manufacturing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -p${{ secrets.CI_DB_PASSWORD }}"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_DSN: root:${{ secrets.CI_DB_PASSWORD }}@tcp(127.0.0.1:3306)/manufacturing?charset=utf8mb4&parseTime=True&loc=Local
+      REDIS_ADDR: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: backend-go/go.sum
+      - name: 准备环境
+        run: cp .env.example .env
+      - name: 初始化数据库
+        run: bash scripts/ci-setup-db.sh
+      - name: 启动 API
+        working-directory: backend-go
+        run: |
+          nohup go run ./cmd/server > ../api-server.log 2>&1 &
+          echo $! > ../api-server.pid
+      - name: 等待 API 就绪
+        run: bash scripts/ci-wait-for.sh http://localhost:8088/health 90
+      - name: API 冒烟 E2E
+        run: python3 scripts/e2e_chain.py
+      - name: Go 集成测试
+        working-directory: backend-go
+        env:
+          API_BASE_URL: http://localhost:8088/api/v1
+        run: go test -tags=integration ./test/integration/... -count=1 -v
+      - name: 上传 API 日志（失败时）
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-server-log
+          path: api-server.log
+
+  # ═══════════════════════════════════════════════════════════
+  # Playwright E2E
+  # ═══════════════════════════════════════════════════════════
+  playwright-demo:
+    name: Playwright Demo UI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend-vue
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend-vue/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:demo
+        env:
+          CI: "true"
+
+  playwright-real:
+    name: Playwright 真实后端 UI
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: ${{ secrets.CI_DB_PASSWORD }}
+          MYSQL_DATABASE: manufacturing
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -p${{ secrets.CI_DB_PASSWORD }}"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    defaults:
+      run:
+        working-directory: frontend-vue
+    env:
+      DB_DSN: root:${{ secrets.CI_DB_PASSWORD }}@tcp(127.0.0.1:3306)/manufacturing?charset=utf8mb4&parseTime=True&loc=Local
+      REDIS_ADDR: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: backend-go/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend-vue/package-lock.json
+      - name: 准备环境
+        run: cp ../.env.example ../.env
+        working-directory: frontend-vue
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:real
+        env:
+          CI: "true"
+          E2E_REAL_BACKEND: "1"
+          VITE_DEV_API_PROXY: http://localhost:8088

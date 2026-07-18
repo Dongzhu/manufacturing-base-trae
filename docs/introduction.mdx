@@ -1,0 +1,125 @@
+---
+title: 智造全链路管控系统
+description: 智能制造企业全链路追踪平台：采购 → 生产 → 质检 → 仓储 → 发货 → 物流 → 签收 → 财务 → 归档
+---
+
+import { Callout, Card, CardGroup, Steps, Tabs, Tab } from '@mintlify/components';
+
+# 智造全链路管控系统
+
+<Callout type="info">
+  **版本**: v1.6.0 | **最后更新**: 2026-06-21
+  
+  本系统是智能制造企业全链路追踪平台，覆盖电网/电力场景下的 采购→生产→仓储→物流→现场 全链路管控。
+</Callout>
+
+## 系统速览
+
+<CardGroup cols={3}>
+  <Card title="14 大业务域" icon="building-2" href="/06-design/01-business-flow">
+    采购/生产/质量/仓储/物流/现场/财务/合同/发票等完整业务覆盖
+  </Card>
+  <Card title="多技术栈" icon="code" href="/02-development/03-data-model">
+    Go 1.22 + Gin + Vue 3 + React 18 + MySQL 8 + Redis 7
+  </Card>
+  <Card title="全链路追溯" icon="route" href="/06-design/03-traceability-and-state-machine">
+    从采购到归档的完整追溯体系与状态机驱动
+  </Card>
+</CardGroup>
+
+## 快速开始
+
+<Steps>
+  <Step title="环境准备">
+    确保已安装 Docker Desktop、Go 1.22+、Node.js 20+
+  </Step>
+  <Step title="配置环境">
+    ```bash
+    cp .env.example .env
+    ```
+  </Step>
+  <Step title="启动基础设施">
+    ```bash
+    make dev-infra
+    # 或: docker compose -f deploy/docker-compose.dev.yml up -d
+    ```
+  </Step>
+  <Step title="数据库迁移">
+    ```bash
+    cd backend-go
+    go mod tidy
+    go run ./cmd/migrate up
+    ```
+  </Step>
+  <Step title="启动服务">
+    <Tabs>
+      <Tab title="Go 后端">
+        ```bash
+        make dev-go
+        # 健康检查: http://localhost:8088/api/v1/health
+        ```
+      </Tab>
+      <Tab title="Vue 前端">
+        ```bash
+        cd frontend-vue && npm install && npm run dev
+        # 访问: http://localhost:3000
+        ```
+      </Tab>
+    </Tabs>
+  </Step>
+</Steps>
+
+## 技术栈概览
+
+| 层级 | 技术 |
+|------|------|
+| 主前端 | Vue 3 + Vite + Pinia + Naive UI（响应式多端适配） |
+| 大屏 | React 18 完整管理端（与 Vue 功能对齐） |
+| 流程 | Angular 17（Phase 2） |
+| 主后端 | Go 1.22 + Gin |
+| 契约 | OpenAPI 3.1 (`contracts/openapi.yaml`) |
+| 数据库 | MySQL 8 + Redis + Kafka + MinIO |
+
+## 三端入口
+
+| 端 | 端口 | 命令 |
+|----|------|------|
+| Vue 管理端 | 3000 | `make dev-vue` / `.\scripts\dev.ps1 vue` |
+| React 大屏 | 3001 | `make dev-react` / `.\scripts\dev.ps1 react` |
+| Angular 流程 | 4200 | `make dev-angular` / `.\scripts\dev.ps1 angular` |
+
+## 核心能力
+
+<CardGroup cols={2}>
+  <Card title="模板与报告引擎" icon="file-text" href="/01-architecture/03-report-template-engine">
+    业务-模板 binding 体系，支持 HTML/PDF 报告生成与预览
+  </Card>
+  <Card title="API 帮助中心" icon="book-open" href="/03-api/00-overview">
+    OpenAPI 深化 + 端点搜索 + 试一试 + SDK 生成
+  </Card>
+  <Card title="多语言后端" icon="globe" href="/02-development/04-backend-modules">
+    Go 主导后端 + Python 微服务(OCR/AI/报告)
+  </Card>
+  <Card title="响应式多端适配" icon="smartphone" href="/02-development/05-frontend-modules">
+    桌面/平板/手机全端覆盖
+  </Card>
+</CardGroup>
+
+---
+
+## 阅读路径建议
+
+<CardGroup cols={2}>
+  <Card title="新加入开发者" icon="user-plus">
+    [系统架构](/01-architecture/01-system-overview) → [快速开始](/02-development/01-quickstart) → [编码规范](/02-development/02-coding-standards)
+  </Card>
+  <Card title="前端开发" icon="palette">
+    [SDK 概览](/04-sdk/01-overview) → [模板 SDK](/04-sdk/02-frontend-template-sdk) → [API 文档](/03-api/00-overview)
+  </Card>
+  <Card title="后端开发" icon="server">
+    [后端模块](/02-development/04-backend-modules) → [API 文档](/03-api/00-overview) → [扩展指南](/02-development/06-extension-guide)
+  </Card>
+  <Card title="运维/SRE" icon="shield">
+    [部署拓扑](/05-operations/01-deployment) → [监控告警](/05-operations/02-monitoring) → [故障排查](/05-operations/04-troubleshooting)
+  </Card>
+</CardGroup>

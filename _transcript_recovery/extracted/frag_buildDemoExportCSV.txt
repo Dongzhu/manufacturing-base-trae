@@ -1,0 +1,24 @@
+      if (exportMatch) {
+        return { content: buildDemoExportCSV(exportMatch[1]), content_type: 'text/csv' }
+      }
+      const previewInsp = path.match(/^quality\/inspections\/([^/]+)\/preview-report$/)
+      if (previewInsp) return buildDemoPreviewReportHTML(previewInsp[1])
+      const previewPo = path.match(/^purchase\/orders\/([^/]+)\/preview-report$/)
+      if (previewPo) {
+        const po = demoStore.purchaseOrders.find((o) => o.id === previewPo[1])
+        if (!po) throw new Error('采购单不存在')
+        return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${po.order_no}</title></head><body><h1>采购单 ${po.order_no}</h1><p>状态：${po.status}</p></body></html>`
+      }
+      const previewSh = path.match(/^logistics\/shipments\/([^/]+)\/preview-report$/)
+      if (previewSh) {
+        const sh = demoStore.shipments.find((s) => s.id === previewSh[1])
+        if (!sh) throw new Error('发货单不存在')
+        return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${sh.shipment_no}</title></head><body><h1>发货单 ${sh.shipment_no}</h1><p>承运商：${sh.carrier ?? '-'} · 运单号：${sh.tracking_no ?? '-'}</p></body></html>`
+      }
+      const previewAcc = path.match(/^field\/acceptances\/([^/]+)\/preview-report$/)
+      if (previewAcc) {
+        const doc = demoStore.acceptances.find((a) => a.id === previewAcc[1])
+        if (!doc) throw new Error('验收单不存在')
+        return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${doc.doc_no}</title></head><body><h1>验收报告 ${doc.doc_no}</h1><p>状态：${doc.status}</p></body></html>`
+      }
+      for (const mod of Object.values(FIELD_MODULES)) {

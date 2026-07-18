@@ -1,0 +1,4 @@
+2026/07/11 16:45:41 AutoMigrate 已跳过（默认关闭）。如需开发环境自动迁移：传入 --auto-migrate 或设置 AUTO_MIGRATE=1；生产环境请使用 cmd/migrate
+2026/07/11 16:45:41 cache: Redis 已连接
+[bomguard] sandbox init warn: 连接 BOM 沙箱库失败: Error 1049 (42000): Unknown database 'manufacturing_sandbox'
+2026/07/11 16:45:41 智造系统 Go 服务启动于 http://localhost:15055

@@ -1,0 +1,92 @@
+---
+title: API 参考
+openapi: /contracts/openapi.yaml
+---
+
+import { Callout, Card, CardGroup } from '@mintlify/components';
+
+# API 参考
+
+<Callout type="tip">
+  本页面由 Mintlify 自动从 OpenAPI 契约生成，包含所有端点、请求/响应模型和示例代码。
+</Callout>
+
+## 认证
+
+所有 API 请求需要在 Header 中包含认证信息：
+
+```bash
+Authorization: Bearer <your-jwt-token>
+```
+
+## 基础 URL
+
+<CardGroup cols={3}>
+  <Card title="开发环境" icon="code">
+    ```
+    http://localhost:8088/api/v1
+    ```
+  </Card>
+  <Card title="测试环境" icon="test-tube">
+    ```
+    https://api-staging.manufacturing.example.com/api/v1
+    ```
+  </Card>
+  <Card title="生产环境" icon="rocket">
+    ```
+    https://api.manufacturing.example.com/api/v1
+    ```
+  </Card>
+</CardGroup>
+
+## 核心端点
+
+<Callout type="info">
+  使用下方搜索框或左侧导航浏览所有 API 端点。每个端点都包含：
+  - 请求/响应 Schema
+  - 代码示例（curl、JavaScript、Python、Go）
+  - 在线测试功能
+</Callout>
+
+---
+
+### 全链路业务流程
+
+| 工序 | 核心端点 | 描述 |
+|------|----------|------|
+| 采购 | `GET /purchase/orders` | 采购订单 CRUD |
+| 生产 | `POST /production/orders` | 生产工单创建 |
+| 质检 | `POST /quality/inspections` | IQC/FQC 检验提交 |
+| 仓储 | `GET /warehouse/inventory` | 库存查询与操作 |
+| 物流 | `POST /logistics/shipments` | 发货状态流转 |
+| 签收 | `POST /logistics/receipts` | 签收确认 |
+| 财务 | `POST /finance/invoices` | 开票与付款 |
+| 追溯 | `GET /traceability/graph` | 动态追溯图谱 |
+
+---
+
+## SDK 与工具
+
+- **Go SDK**: `backend-go/pkg/sdk`
+- **JavaScript SDK**: `frontend-vue/src/api/sdk`
+- **Python SDK**: `backend-python/app/sdk`
+
+---
+
+## 错误码速查
+
+| 状态码 | 说明 | 处理方式 |
+|--------|------|----------|
+| 200 | 成功 | - |
+| 400 | 请求参数错误 | 检查请求体与 Schema |
+| 401 | 未认证 | 检查 JWT Token |
+| 403 | 无权限 | 检查 RBAC 角色 |
+| 404 | 资源不存在 | 检查资源 ID |
+| 429 | 限流 | 降低请求频率 |
+| 500 | 服务器错误 | 联系运维团队 |
+
+---
+
+<Callout type="warning">
+  **API 变更日志**: 所有接口变更记录请查看 [CHANGELOG](../CHANGELOG.md)
+</Callout>

@@ -1,0 +1,83 @@
+{
+  "phases": {
+    "p1": {
+      "token_obtained": true,
+      "token_length": 332,
+      "v4_loaded": true
+    },
+    "p2": {
+      "scope": 3,
+      "product": 15,
+      "bom": 1,
+      "productFirstValue": ""
+    },
+    "p3": {
+      "category": 14,
+      "recent": 1,
+      "favorite": 1,
+      "material": 19,
+      "v4MaterialsCacheLen": 19,
+      "v4CategoriesCacheLen": 13
+    },
+    "p4": {
+      "product_select_ok": true,
+      "bom_options_after_product": 5,
+      "bom_id": "6e01c793-e906-44d3-8fe0-c4b509879fb8",
+      "tree": {
+        "treeNodes": 5,
+        "v4ComponentLibSize": 2
+      }
+    },
+    "p5": {
+      "materials_tab_active": true
+    },
+    "p6": {
+      "search_keyword": "电",
+      "search_count": 19
+    },
+    "p7": {
+      "clicked": {
+        "id": "MAT-010",
+        "source": "lib-used-in-bom"
+      },
+      "sync_highlights": 1
+    },
+    "p8": {
+      "node_clicked": null,
+      "left_highlight_count": 0
+    },
+    "p9": {
+      "tree_clicked": "2eff50e2-64ed-4656-b869-3433972c9378",
+      "props": {
+        "inputs": 14,
+        "sections": 4
+      },
+      "edit": {
+        "ok": true,
+        "orig": "Elec subsystem",
+        "newVal": "Elec subsystem [E2E]"
+      }
+    },
+    "p10": {
+      "save_btn": {
+        "found": true,
+        "text": "💾 保存BOM到后端"
+      }
+    },
+    "p11": {
+      "no_token_state": {
+        "productSelectExists": true,
+        "productOptionsCount": 1,
+        "v4Token": null
+      },
+      "page2_errors": []
+    }
+  },
+  "console_errors": [],
+  "console_error_count": 0,
+  "console_logs_count": 9,
+  "recent_logs": [
+    "[error] Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+    "[error] [V4] 保存BOM失败: Error: HTTP 500: {\"code\":500,\"message\":\"Error 3140 (22032): Invalid JSON text: \\\"The document is empty.\\\" at position 0 in value for column 'materials.custom_fields'.; Error 3140 (22032)"
+  ]
+}

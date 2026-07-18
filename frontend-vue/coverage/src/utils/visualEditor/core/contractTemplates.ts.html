@@ -1,0 +1,1678 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Code coverage report for src/utils/visualEditor/core/contractTemplates.ts</title>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="../../../../prettify.css" />
+    <link rel="stylesheet" href="../../../../base.css" />
+    <link rel="shortcut icon" type="image/x-icon" href="../../../../favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type='text/css'>
+        .coverage-summary .sorter {
+            background-image: url(../../../../sort-arrow-sprite.png);
+        }
+    </style>
+</head>
+    
+<body>
+<div class='wrapper'>
+    <div class='pad1'>
+        <h1><a href="../../../../index.html">All files</a> / <a href="index.html">src/utils/visualEditor/core</a> contractTemplates.ts</h1>
+        <div class='clearfix'>
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Statements</span>
+                <span class='fraction'>6/6</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Branches</span>
+                <span class='fraction'>0/0</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Functions</span>
+                <span class='fraction'>5/5</span>
+            </div>
+        
+            
+            <div class='fl pad1y space-right2'>
+                <span class="strong">100% </span>
+                <span class="quiet">Lines</span>
+                <span class='fraction'>4/4</span>
+            </div>
+        
+            
+        </div>
+        <p class="quiet">
+            Press <em>n</em> or <em>j</em> to go to the next uncovered block, <em>b</em>, <em>p</em> or <em>k</em> for the previous block.
+        </p>
+        <template id="filterTemplate">
+            <div class="quiet">
+                Filter:
+                <input type="search" id="fileSearch">
+            </div>
+        </template>
+    </div>
+    <div class='status-line high'></div>
+    <pre><table class="coverage">
+<tr><td class="line-count quiet"><a name='L1'></a><a href='#L1'>1</a>
+<a name='L2'></a><a href='#L2'>2</a>
+<a name='L3'></a><a href='#L3'>3</a>
+<a name='L4'></a><a href='#L4'>4</a>
+<a name='L5'></a><a href='#L5'>5</a>
+<a name='L6'></a><a href='#L6'>6</a>
+<a name='L7'></a><a href='#L7'>7</a>
+<a name='L8'></a><a href='#L8'>8</a>
+<a name='L9'></a><a href='#L9'>9</a>
+<a name='L10'></a><a href='#L10'>10</a>
+<a name='L11'></a><a href='#L11'>11</a>
+<a name='L12'></a><a href='#L12'>12</a>
+<a name='L13'></a><a href='#L13'>13</a>
+<a name='L14'></a><a href='#L14'>14</a>
+<a name='L15'></a><a href='#L15'>15</a>
+<a name='L16'></a><a href='#L16'>16</a>
+<a name='L17'></a><a href='#L17'>17</a>
+<a name='L18'></a><a href='#L18'>18</a>
+<a name='L19'></a><a href='#L19'>19</a>
+<a name='L20'></a><a href='#L20'>20</a>
+<a name='L21'></a><a href='#L21'>21</a>
+<a name='L22'></a><a href='#L22'>22</a>
+<a name='L23'></a><a href='#L23'>23</a>
+<a name='L24'></a><a href='#L24'>24</a>
+<a name='L25'></a><a href='#L25'>25</a>
+<a name='L26'></a><a href='#L26'>26</a>
+<a name='L27'></a><a href='#L27'>27</a>
+<a name='L28'></a><a href='#L28'>28</a>
+<a name='L29'></a><a href='#L29'>29</a>
+<a name='L30'></a><a href='#L30'>30</a>
+<a name='L31'></a><a href='#L31'>31</a>
+<a name='L32'></a><a href='#L32'>32</a>
+<a name='L33'></a><a href='#L33'>33</a>
+<a name='L34'></a><a href='#L34'>34</a>
+<a name='L35'></a><a href='#L35'>35</a>
+<a name='L36'></a><a href='#L36'>36</a>
+<a name='L37'></a><a href='#L37'>37</a>
+<a name='L38'></a><a href='#L38'>38</a>
+<a name='L39'></a><a href='#L39'>39</a>
+<a name='L40'></a><a href='#L40'>40</a>
+<a name='L41'></a><a href='#L41'>41</a>
+<a name='L42'></a><a href='#L42'>42</a>
+<a name='L43'></a><a href='#L43'>43</a>
+<a name='L44'></a><a href='#L44'>44</a>
+<a name='L45'></a><a href='#L45'>45</a>
+<a name='L46'></a><a href='#L46'>46</a>
+<a name='L47'></a><a href='#L47'>47</a>
+<a name='L48'></a><a href='#L48'>48</a>
+<a name='L49'></a><a href='#L49'>49</a>
+<a name='L50'></a><a href='#L50'>50</a>
+<a name='L51'></a><a href='#L51'>51</a>
+<a name='L52'></a><a href='#L52'>52</a>
+<a name='L53'></a><a href='#L53'>53</a>
+<a name='L54'></a><a href='#L54'>54</a>
+<a name='L55'></a><a href='#L55'>55</a>
+<a name='L56'></a><a href='#L56'>56</a>
+<a name='L57'></a><a href='#L57'>57</a>
+<a name='L58'></a><a href='#L58'>58</a>
+<a name='L59'></a><a href='#L59'>59</a>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a>
+<a name='L72'></a><a href='#L72'>72</a>
+<a name='L73'></a><a href='#L73'>73</a>
+<a name='L74'></a><a href='#L74'>74</a>
+<a name='L75'></a><a href='#L75'>75</a>
+<a name='L76'></a><a href='#L76'>76</a>
+<a name='L77'></a><a href='#L77'>77</a>
+<a name='L78'></a><a href='#L78'>78</a>
+<a name='L79'></a><a href='#L79'>79</a>
+<a name='L80'></a><a href='#L80'>80</a>
+<a name='L81'></a><a href='#L81'>81</a>
+<a name='L82'></a><a href='#L82'>82</a>
+<a name='L83'></a><a href='#L83'>83</a>
+<a name='L84'></a><a href='#L84'>84</a>
+<a name='L85'></a><a href='#L85'>85</a>
+<a name='L86'></a><a href='#L86'>86</a>
+<a name='L87'></a><a href='#L87'>87</a>
+<a name='L88'></a><a href='#L88'>88</a>
+<a name='L89'></a><a href='#L89'>89</a>
+<a name='L90'></a><a href='#L90'>90</a>
+<a name='L91'></a><a href='#L91'>91</a>
+<a name='L92'></a><a href='#L92'>92</a>
+<a name='L93'></a><a href='#L93'>93</a>
+<a name='L94'></a><a href='#L94'>94</a>
+<a name='L95'></a><a href='#L95'>95</a>
+<a name='L96'></a><a href='#L96'>96</a>
+<a name='L97'></a><a href='#L97'>97</a>
+<a name='L98'></a><a href='#L98'>98</a>
+<a name='L99'></a><a href='#L99'>99</a>
+<a name='L100'></a><a href='#L100'>100</a>
+<a name='L101'></a><a href='#L101'>101</a>
+<a name='L102'></a><a href='#L102'>102</a>
+<a name='L103'></a><a href='#L103'>103</a>
+<a name='L104'></a><a href='#L104'>104</a>
+<a name='L105'></a><a href='#L105'>105</a>
+<a name='L106'></a><a href='#L106'>106</a>
+<a name='L107'></a><a href='#L107'>107</a>
+<a name='L108'></a><a href='#L108'>108</a>
+<a name='L109'></a><a href='#L109'>109</a>
+<a name='L110'></a><a href='#L110'>110</a>
+<a name='L111'></a><a href='#L111'>111</a>
+<a name='L112'></a><a href='#L112'>112</a>
+<a name='L113'></a><a href='#L113'>113</a>
+<a name='L114'></a><a href='#L114'>114</a>
+<a name='L115'></a><a href='#L115'>115</a>
+<a name='L116'></a><a href='#L116'>116</a>
+<a name='L117'></a><a href='#L117'>117</a>
+<a name='L118'></a><a href='#L118'>118</a>
+<a name='L119'></a><a href='#L119'>119</a>
+<a name='L120'></a><a href='#L120'>120</a>
+<a name='L121'></a><a href='#L121'>121</a>
+<a name='L122'></a><a href='#L122'>122</a>
+<a name='L123'></a><a href='#L123'>123</a>
+<a name='L124'></a><a href='#L124'>124</a>
+<a name='L125'></a><a href='#L125'>125</a>
+<a name='L126'></a><a href='#L126'>126</a>
+<a name='L127'></a><a href='#L127'>127</a>
+<a name='L128'></a><a href='#L128'>128</a>
+<a name='L129'></a><a href='#L129'>129</a>
+<a name='L130'></a><a href='#L130'>130</a>
+<a name='L131'></a><a href='#L131'>131</a>
+<a name='L132'></a><a href='#L132'>132</a>
+<a name='L133'></a><a href='#L133'>133</a>
+<a name='L134'></a><a href='#L134'>134</a>
+<a name='L135'></a><a href='#L135'>135</a>
+<a name='L136'></a><a href='#L136'>136</a>
+<a name='L137'></a><a href='#L137'>137</a>
+<a name='L138'></a><a href='#L138'>138</a>
+<a name='L139'></a><a href='#L139'>139</a>
+<a name='L140'></a><a href='#L140'>140</a>
+<a name='L141'></a><a href='#L141'>141</a>
+<a name='L142'></a><a href='#L142'>142</a>
+<a name='L143'></a><a href='#L143'>143</a>
+<a name='L144'></a><a href='#L144'>144</a>
+<a name='L145'></a><a href='#L145'>145</a>
+<a name='L146'></a><a href='#L146'>146</a>
+<a name='L147'></a><a href='#L147'>147</a>
+<a name='L148'></a><a href='#L148'>148</a>
+<a name='L149'></a><a href='#L149'>149</a>
+<a name='L150'></a><a href='#L150'>150</a>
+<a name='L151'></a><a href='#L151'>151</a>
+<a name='L152'></a><a href='#L152'>152</a>
+<a name='L153'></a><a href='#L153'>153</a>
+<a name='L154'></a><a href='#L154'>154</a>
+<a name='L155'></a><a href='#L155'>155</a>
+<a name='L156'></a><a href='#L156'>156</a>
+<a name='L157'></a><a href='#L157'>157</a>
+<a name='L158'></a><a href='#L158'>158</a>
+<a name='L159'></a><a href='#L159'>159</a>
+<a name='L160'></a><a href='#L160'>160</a>
+<a name='L161'></a><a href='#L161'>161</a>
+<a name='L162'></a><a href='#L162'>162</a>
+<a name='L163'></a><a href='#L163'>163</a>
+<a name='L164'></a><a href='#L164'>164</a>
+<a name='L165'></a><a href='#L165'>165</a>
+<a name='L166'></a><a href='#L166'>166</a>
+<a name='L167'></a><a href='#L167'>167</a>
+<a name='L168'></a><a href='#L168'>168</a>
+<a name='L169'></a><a href='#L169'>169</a>
+<a name='L170'></a><a href='#L170'>170</a>
+<a name='L171'></a><a href='#L171'>171</a>
+<a name='L172'></a><a href='#L172'>172</a>
+<a name='L173'></a><a href='#L173'>173</a>
+<a name='L174'></a><a href='#L174'>174</a>
+<a name='L175'></a><a href='#L175'>175</a>
+<a name='L176'></a><a href='#L176'>176</a>
+<a name='L177'></a><a href='#L177'>177</a>
+<a name='L178'></a><a href='#L178'>178</a>
+<a name='L179'></a><a href='#L179'>179</a>
+<a name='L180'></a><a href='#L180'>180</a>
+<a name='L181'></a><a href='#L181'>181</a>
+<a name='L182'></a><a href='#L182'>182</a>
+<a name='L183'></a><a href='#L183'>183</a>
+<a name='L184'></a><a href='#L184'>184</a>
+<a name='L185'></a><a href='#L185'>185</a>
+<a name='L186'></a><a href='#L186'>186</a>
+<a name='L187'></a><a href='#L187'>187</a>
+<a name='L188'></a><a href='#L188'>188</a>
+<a name='L189'></a><a href='#L189'>189</a>
+<a name='L190'></a><a href='#L190'>190</a>
+<a name='L191'></a><a href='#L191'>191</a>
+<a name='L192'></a><a href='#L192'>192</a>
+<a name='L193'></a><a href='#L193'>193</a>
+<a name='L194'></a><a href='#L194'>194</a>
+<a name='L195'></a><a href='#L195'>195</a>
+<a name='L196'></a><a href='#L196'>196</a>
+<a name='L197'></a><a href='#L197'>197</a>
+<a name='L198'></a><a href='#L198'>198</a>
+<a name='L199'></a><a href='#L199'>199</a>
+<a name='L200'></a><a href='#L200'>200</a>
+<a name='L201'></a><a href='#L201'>201</a>
+<a name='L202'></a><a href='#L202'>202</a>
+<a name='L203'></a><a href='#L203'>203</a>
+<a name='L204'></a><a href='#L204'>204</a>
+<a name='L205'></a><a href='#L205'>205</a>
+<a name='L206'></a><a href='#L206'>206</a>
+<a name='L207'></a><a href='#L207'>207</a>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a>
+<a name='L221'></a><a href='#L221'>221</a>
+<a name='L222'></a><a href='#L222'>222</a>
+<a name='L223'></a><a href='#L223'>223</a>
+<a name='L224'></a><a href='#L224'>224</a>
+<a name='L225'></a><a href='#L225'>225</a>
+<a name='L226'></a><a href='#L226'>226</a>
+<a name='L227'></a><a href='#L227'>227</a>
+<a name='L228'></a><a href='#L228'>228</a>
+<a name='L229'></a><a href='#L229'>229</a>
+<a name='L230'></a><a href='#L230'>230</a>
+<a name='L231'></a><a href='#L231'>231</a>
+<a name='L232'></a><a href='#L232'>232</a>
+<a name='L233'></a><a href='#L233'>233</a>
+<a name='L234'></a><a href='#L234'>234</a>
+<a name='L235'></a><a href='#L235'>235</a>
+<a name='L236'></a><a href='#L236'>236</a>
+<a name='L237'></a><a href='#L237'>237</a>
+<a name='L238'></a><a href='#L238'>238</a>
+<a name='L239'></a><a href='#L239'>239</a>
+<a name='L240'></a><a href='#L240'>240</a>
+<a name='L241'></a><a href='#L241'>241</a>
+<a name='L242'></a><a href='#L242'>242</a>
+<a name='L243'></a><a href='#L243'>243</a>
+<a name='L244'></a><a href='#L244'>244</a>
+<a name='L245'></a><a href='#L245'>245</a>
+<a name='L246'></a><a href='#L246'>246</a>
+<a name='L247'></a><a href='#L247'>247</a>
+<a name='L248'></a><a href='#L248'>248</a>
+<a name='L249'></a><a href='#L249'>249</a>
+<a name='L250'></a><a href='#L250'>250</a>
+<a name='L251'></a><a href='#L251'>251</a>
+<a name='L252'></a><a href='#L252'>252</a>
+<a name='L253'></a><a href='#L253'>253</a>
+<a name='L254'></a><a href='#L254'>254</a>
+<a name='L255'></a><a href='#L255'>255</a>
+<a name='L256'></a><a href='#L256'>256</a>
+<a name='L257'></a><a href='#L257'>257</a>
+<a name='L258'></a><a href='#L258'>258</a>
+<a name='L259'></a><a href='#L259'>259</a>
+<a name='L260'></a><a href='#L260'>260</a>
+<a name='L261'></a><a href='#L261'>261</a>
+<a name='L262'></a><a href='#L262'>262</a>
+<a name='L263'></a><a href='#L263'>263</a>
+<a name='L264'></a><a href='#L264'>264</a>
+<a name='L265'></a><a href='#L265'>265</a>
+<a name='L266'></a><a href='#L266'>266</a>
+<a name='L267'></a><a href='#L267'>267</a>
+<a name='L268'></a><a href='#L268'>268</a>
+<a name='L269'></a><a href='#L269'>269</a>
+<a name='L270'></a><a href='#L270'>270</a>
+<a name='L271'></a><a href='#L271'>271</a>
+<a name='L272'></a><a href='#L272'>272</a>
+<a name='L273'></a><a href='#L273'>273</a>
+<a name='L274'></a><a href='#L274'>274</a>
+<a name='L275'></a><a href='#L275'>275</a>
+<a name='L276'></a><a href='#L276'>276</a>
+<a name='L277'></a><a href='#L277'>277</a>
+<a name='L278'></a><a href='#L278'>278</a>
+<a name='L279'></a><a href='#L279'>279</a>
+<a name='L280'></a><a href='#L280'>280</a>
+<a name='L281'></a><a href='#L281'>281</a>
+<a name='L282'></a><a href='#L282'>282</a>
+<a name='L283'></a><a href='#L283'>283</a>
+<a name='L284'></a><a href='#L284'>284</a>
+<a name='L285'></a><a href='#L285'>285</a>
+<a name='L286'></a><a href='#L286'>286</a>
+<a name='L287'></a><a href='#L287'>287</a>
+<a name='L288'></a><a href='#L288'>288</a>
+<a name='L289'></a><a href='#L289'>289</a>
+<a name='L290'></a><a href='#L290'>290</a>
+<a name='L291'></a><a href='#L291'>291</a>
+<a name='L292'></a><a href='#L292'>292</a>
+<a name='L293'></a><a href='#L293'>293</a>
+<a name='L294'></a><a href='#L294'>294</a>
+<a name='L295'></a><a href='#L295'>295</a>
+<a name='L296'></a><a href='#L296'>296</a>
+<a name='L297'></a><a href='#L297'>297</a>
+<a name='L298'></a><a href='#L298'>298</a>
+<a name='L299'></a><a href='#L299'>299</a>
+<a name='L300'></a><a href='#L300'>300</a>
+<a name='L301'></a><a href='#L301'>301</a>
+<a name='L302'></a><a href='#L302'>302</a>
+<a name='L303'></a><a href='#L303'>303</a>
+<a name='L304'></a><a href='#L304'>304</a>
+<a name='L305'></a><a href='#L305'>305</a>
+<a name='L306'></a><a href='#L306'>306</a>
+<a name='L307'></a><a href='#L307'>307</a>
+<a name='L308'></a><a href='#L308'>308</a>
+<a name='L309'></a><a href='#L309'>309</a>
+<a name='L310'></a><a href='#L310'>310</a>
+<a name='L311'></a><a href='#L311'>311</a>
+<a name='L312'></a><a href='#L312'>312</a>
+<a name='L313'></a><a href='#L313'>313</a>
+<a name='L314'></a><a href='#L314'>314</a>
+<a name='L315'></a><a href='#L315'>315</a>
+<a name='L316'></a><a href='#L316'>316</a>
+<a name='L317'></a><a href='#L317'>317</a>
+<a name='L318'></a><a href='#L318'>318</a>
+<a name='L319'></a><a href='#L319'>319</a>
+<a name='L320'></a><a href='#L320'>320</a>
+<a name='L321'></a><a href='#L321'>321</a>
+<a name='L322'></a><a href='#L322'>322</a>
+<a name='L323'></a><a href='#L323'>323</a>
+<a name='L324'></a><a href='#L324'>324</a>
+<a name='L325'></a><a href='#L325'>325</a>
+<a name='L326'></a><a href='#L326'>326</a>
+<a name='L327'></a><a href='#L327'>327</a>
+<a name='L328'></a><a href='#L328'>328</a>
+<a name='L329'></a><a href='#L329'>329</a>
+<a name='L330'></a><a href='#L330'>330</a>
+<a name='L331'></a><a href='#L331'>331</a>
+<a name='L332'></a><a href='#L332'>332</a>
+<a name='L333'></a><a href='#L333'>333</a>
+<a name='L334'></a><a href='#L334'>334</a>
+<a name='L335'></a><a href='#L335'>335</a>
+<a name='L336'></a><a href='#L336'>336</a>
+<a name='L337'></a><a href='#L337'>337</a>
+<a name='L338'></a><a href='#L338'>338</a>
+<a name='L339'></a><a href='#L339'>339</a>
+<a name='L340'></a><a href='#L340'>340</a>
+<a name='L341'></a><a href='#L341'>341</a>
+<a name='L342'></a><a href='#L342'>342</a>
+<a name='L343'></a><a href='#L343'>343</a>
+<a name='L344'></a><a href='#L344'>344</a>
+<a name='L345'></a><a href='#L345'>345</a>
+<a name='L346'></a><a href='#L346'>346</a>
+<a name='L347'></a><a href='#L347'>347</a>
+<a name='L348'></a><a href='#L348'>348</a>
+<a name='L349'></a><a href='#L349'>349</a>
+<a name='L350'></a><a href='#L350'>350</a>
+<a name='L351'></a><a href='#L351'>351</a>
+<a name='L352'></a><a href='#L352'>352</a>
+<a name='L353'></a><a href='#L353'>353</a>
+<a name='L354'></a><a href='#L354'>354</a>
+<a name='L355'></a><a href='#L355'>355</a>
+<a name='L356'></a><a href='#L356'>356</a>
+<a name='L357'></a><a href='#L357'>357</a>
+<a name='L358'></a><a href='#L358'>358</a>
+<a name='L359'></a><a href='#L359'>359</a>
+<a name='L360'></a><a href='#L360'>360</a>
+<a name='L361'></a><a href='#L361'>361</a>
+<a name='L362'></a><a href='#L362'>362</a>
+<a name='L363'></a><a href='#L363'>363</a>
+<a name='L364'></a><a href='#L364'>364</a>
+<a name='L365'></a><a href='#L365'>365</a>
+<a name='L366'></a><a href='#L366'>366</a>
+<a name='L367'></a><a href='#L367'>367</a>
+<a name='L368'></a><a href='#L368'>368</a>
+<a name='L369'></a><a href='#L369'>369</a>
+<a name='L370'></a><a href='#L370'>370</a>
+<a name='L371'></a><a href='#L371'>371</a>
+<a name='L372'></a><a href='#L372'>372</a>
+<a name='L373'></a><a href='#L373'>373</a>
+<a name='L374'></a><a href='#L374'>374</a>
+<a name='L375'></a><a href='#L375'>375</a>
+<a name='L376'></a><a href='#L376'>376</a>
+<a name='L377'></a><a href='#L377'>377</a>
+<a name='L378'></a><a href='#L378'>378</a>
+<a name='L379'></a><a href='#L379'>379</a>
+<a name='L380'></a><a href='#L380'>380</a>
+<a name='L381'></a><a href='#L381'>381</a>
+<a name='L382'></a><a href='#L382'>382</a>
+<a name='L383'></a><a href='#L383'>383</a>
+<a name='L384'></a><a href='#L384'>384</a>
+<a name='L385'></a><a href='#L385'>385</a>
+<a name='L386'></a><a href='#L386'>386</a>
+<a name='L387'></a><a href='#L387'>387</a>
+<a name='L388'></a><a href='#L388'>388</a>
+<a name='L389'></a><a href='#L389'>389</a>
+<a name='L390'></a><a href='#L390'>390</a>
+<a name='L391'></a><a href='#L391'>391</a>
+<a name='L392'></a><a href='#L392'>392</a>
+<a name='L393'></a><a href='#L393'>393</a>
+<a name='L394'></a><a href='#L394'>394</a>
+<a name='L395'></a><a href='#L395'>395</a>
+<a name='L396'></a><a href='#L396'>396</a>
+<a name='L397'></a><a href='#L397'>397</a>
+<a name='L398'></a><a href='#L398'>398</a>
+<a name='L399'></a><a href='#L399'>399</a>
+<a name='L400'></a><a href='#L400'>400</a>
+<a name='L401'></a><a href='#L401'>401</a>
+<a name='L402'></a><a href='#L402'>402</a>
+<a name='L403'></a><a href='#L403'>403</a>
+<a name='L404'></a><a href='#L404'>404</a>
+<a name='L405'></a><a href='#L405'>405</a>
+<a name='L406'></a><a href='#L406'>406</a>
+<a name='L407'></a><a href='#L407'>407</a>
+<a name='L408'></a><a href='#L408'>408</a>
+<a name='L409'></a><a href='#L409'>409</a>
+<a name='L410'></a><a href='#L410'>410</a>
+<a name='L411'></a><a href='#L411'>411</a>
+<a name='L412'></a><a href='#L412'>412</a>
+<a name='L413'></a><a href='#L413'>413</a>
+<a name='L414'></a><a href='#L414'>414</a>
+<a name='L415'></a><a href='#L415'>415</a>
+<a name='L416'></a><a href='#L416'>416</a>
+<a name='L417'></a><a href='#L417'>417</a>
+<a name='L418'></a><a href='#L418'>418</a>
+<a name='L419'></a><a href='#L419'>419</a>
+<a name='L420'></a><a href='#L420'>420</a>
+<a name='L421'></a><a href='#L421'>421</a>
+<a name='L422'></a><a href='#L422'>422</a>
+<a name='L423'></a><a href='#L423'>423</a>
+<a name='L424'></a><a href='#L424'>424</a>
+<a name='L425'></a><a href='#L425'>425</a>
+<a name='L426'></a><a href='#L426'>426</a>
+<a name='L427'></a><a href='#L427'>427</a>
+<a name='L428'></a><a href='#L428'>428</a>
+<a name='L429'></a><a href='#L429'>429</a>
+<a name='L430'></a><a href='#L430'>430</a>
+<a name='L431'></a><a href='#L431'>431</a>
+<a name='L432'></a><a href='#L432'>432</a>
+<a name='L433'></a><a href='#L433'>433</a>
+<a name='L434'></a><a href='#L434'>434</a>
+<a name='L435'></a><a href='#L435'>435</a>
+<a name='L436'></a><a href='#L436'>436</a>
+<a name='L437'></a><a href='#L437'>437</a>
+<a name='L438'></a><a href='#L438'>438</a>
+<a name='L439'></a><a href='#L439'>439</a>
+<a name='L440'></a><a href='#L440'>440</a>
+<a name='L441'></a><a href='#L441'>441</a>
+<a name='L442'></a><a href='#L442'>442</a>
+<a name='L443'></a><a href='#L443'>443</a>
+<a name='L444'></a><a href='#L444'>444</a>
+<a name='L445'></a><a href='#L445'>445</a>
+<a name='L446'></a><a href='#L446'>446</a>
+<a name='L447'></a><a href='#L447'>447</a>
+<a name='L448'></a><a href='#L448'>448</a>
+<a name='L449'></a><a href='#L449'>449</a>
+<a name='L450'></a><a href='#L450'>450</a>
+<a name='L451'></a><a href='#L451'>451</a>
+<a name='L452'></a><a href='#L452'>452</a>
+<a name='L453'></a><a href='#L453'>453</a>
+<a name='L454'></a><a href='#L454'>454</a>
+<a name='L455'></a><a href='#L455'>455</a>
+<a name='L456'></a><a href='#L456'>456</a>
+<a name='L457'></a><a href='#L457'>457</a>
+<a name='L458'></a><a href='#L458'>458</a>
+<a name='L459'></a><a href='#L459'>459</a>
+<a name='L460'></a><a href='#L460'>460</a>
+<a name='L461'></a><a href='#L461'>461</a>
+<a name='L462'></a><a href='#L462'>462</a>
+<a name='L463'></a><a href='#L463'>463</a>
+<a name='L464'></a><a href='#L464'>464</a>
+<a name='L465'></a><a href='#L465'>465</a>
+<a name='L466'></a><a href='#L466'>466</a>
+<a name='L467'></a><a href='#L467'>467</a>
+<a name='L468'></a><a href='#L468'>468</a>
+<a name='L469'></a><a href='#L469'>469</a>
+<a name='L470'></a><a href='#L470'>470</a>
+<a name='L471'></a><a href='#L471'>471</a>
+<a name='L472'></a><a href='#L472'>472</a>
+<a name='L473'></a><a href='#L473'>473</a>
+<a name='L474'></a><a href='#L474'>474</a>
+<a name='L475'></a><a href='#L475'>475</a>
+<a name='L476'></a><a href='#L476'>476</a>
+<a name='L477'></a><a href='#L477'>477</a>
+<a name='L478'></a><a href='#L478'>478</a>
+<a name='L479'></a><a href='#L479'>479</a>
+<a name='L480'></a><a href='#L480'>480</a>
+<a name='L481'></a><a href='#L481'>481</a>
+<a name='L482'></a><a href='#L482'>482</a>
+<a name='L483'></a><a href='#L483'>483</a>
+<a name='L484'></a><a href='#L484'>484</a>
+<a name='L485'></a><a href='#L485'>485</a>
+<a name='L486'></a><a href='#L486'>486</a>
+<a name='L487'></a><a href='#L487'>487</a>
+<a name='L488'></a><a href='#L488'>488</a>
+<a name='L489'></a><a href='#L489'>489</a>
+<a name='L490'></a><a href='#L490'>490</a>
+<a name='L491'></a><a href='#L491'>491</a>
+<a name='L492'></a><a href='#L492'>492</a>
+<a name='L493'></a><a href='#L493'>493</a>
+<a name='L494'></a><a href='#L494'>494</a>
+<a name='L495'></a><a href='#L495'>495</a>
+<a name='L496'></a><a href='#L496'>496</a>
+<a name='L497'></a><a href='#L497'>497</a>
+<a name='L498'></a><a href='#L498'>498</a>
+<a name='L499'></a><a href='#L499'>499</a>
+<a name='L500'></a><a href='#L500'>500</a>
+<a name='L501'></a><a href='#L501'>501</a>
+<a name='L502'></a><a href='#L502'>502</a>
+<a name='L503'></a><a href='#L503'>503</a>
+<a name='L504'></a><a href='#L504'>504</a>
+<a name='L505'></a><a href='#L505'>505</a>
+<a name='L506'></a><a href='#L506'>506</a>
+<a name='L507'></a><a href='#L507'>507</a>
+<a name='L508'></a><a href='#L508'>508</a>
+<a name='L509'></a><a href='#L509'>509</a>
+<a name='L510'></a><a href='#L510'>510</a>
+<a name='L511'></a><a href='#L511'>511</a>
+<a name='L512'></a><a href='#L512'>512</a>
+<a name='L513'></a><a href='#L513'>513</a>
+<a name='L514'></a><a href='#L514'>514</a>
+<a name='L515'></a><a href='#L515'>515</a>
+<a name='L516'></a><a href='#L516'>516</a>
+<a name='L517'></a><a href='#L517'>517</a>
+<a name='L518'></a><a href='#L518'>518</a>
+<a name='L519'></a><a href='#L519'>519</a>
+<a name='L520'></a><a href='#L520'>520</a>
+<a name='L521'></a><a href='#L521'>521</a>
+<a name='L522'></a><a href='#L522'>522</a>
+<a name='L523'></a><a href='#L523'>523</a>
+<a name='L524'></a><a href='#L524'>524</a>
+<a name='L525'></a><a href='#L525'>525</a>
+<a name='L526'></a><a href='#L526'>526</a>
+<a name='L527'></a><a href='#L527'>527</a>
+<a name='L528'></a><a href='#L528'>528</a>
+<a name='L529'></a><a href='#L529'>529</a>
+<a name='L530'></a><a href='#L530'>530</a>
+<a name='L531'></a><a href='#L531'>531</a>
+<a name='L532'></a><a href='#L532'>532</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">export interface ContractTemplate {
+  id: string
+  type: string
+  name: string
+  description: string
+  category: string
+  htmlContent: string
+  fieldConfig: string
+  isStandard: boolean
+  createdAt: string
+}
+&nbsp;
+export const standardContractTemplates: ContractTemplate[] = [
+  {
+    id: 'contract-standard-purchase',
+    type: 'contract.purchase',
+    name: '采购合同（标准）',
+    description: '符合《民法典》规定的标准采购合同模板，包含必备法律条款',
+    category: '合同',
+    isStandard: true,
+    createdAt: '2024-01-01T00:00:00Z',
+    fieldConfig: JSON.stringify([
+      { key: 'ContractNo', label: '合同编号', type: 'string', required: true, group: '合同信息'},
+      { key: 'Title', label: '合同名称', type: 'string', required: true, group: '合同信息'},
+      { key: 'SignLocation', label: '签订地点', type: 'string', required: true, group: '合同信息'},
+      { key: 'SignDate', label: '签订日期', type: 'date', required: true, group: '合同信息'},
+      { key: 'ProjectName', label: '项目名称', type: 'string', group: '项目信息'},
+      { key: 'PartyAName', label: '甲方（采购方）全称', type: 'string', required: true, group: '甲方信息'},
+      { key: 'PartyATaxNo', label: '甲方税号', type: 'string', group: '甲方信息'},
+      { key: 'PartyALegalRep', label: '甲方法定代表人', type: 'string', group: '甲方信息'},
+      { key: 'PartyAAgent', label: '甲方授权代表', type: 'string', group: '甲方信息'},
+      { key: 'PartyABankName', label: '甲方开户银行', type: 'string', group: '甲方信息'},
+      { key: 'PartyABankAccount', label: '甲方银行账号', type: 'string', group: '甲方信息'},
+      { key: 'PartyAAddress', label: '甲方地址', type: 'string', group: '甲方信息'},
+      { key: 'PartyAPhone', label: '甲方电话', type: 'string', group: '甲方信息'},
+      { key: 'PartyBName', label: '乙方（供应方）全称', type: 'string', required: true, group: '乙方信息'},
+      { key: 'PartyBTaxNo', label: '乙方税号', type: 'string', group: '乙方信息'},
+      { key: 'PartyBLegalRep', label: '乙方法定代表人', type: 'string', group: '乙方信息'},
+      { key: 'PartyBAgent', label: '乙方授权代表', type: 'string', group: '乙方信息'},
+      { key: 'PartyBBankName', label: '乙方开户银行', type: 'string', group: '乙方信息'},
+      { key: 'PartyBBankAccount', label: '乙方银行账号', type: 'string', group: '乙方信息'},
+      { key: 'PartyBAddress', label: '乙方地址', type: 'string', group: '乙方信息'},
+      { key: 'PartyBPhone', label: '乙方电话', type: 'string', group: '乙方信息'},
+      { key: 'TotalAmount', label: '合同总金额', type: 'currency', required: true, group: '金额信息'},
+      { key: 'TaxRate', label: '税率(%)', type: 'number', group: '金额信息', default: 13 },
+      { key: 'EffectiveDate', label: '生效日期', type: 'date', required: true, group: '日期信息'},
+      { key: 'ExpiryDate', label: '终止日期', type: 'date', group: '日期信息'},
+      { key: 'DeliveryAddress', label: '交付地址', type: 'string', required: true, group: '交付条款'},
+      { key: 'DeliveryDate', label: '交付日期', type: 'date', required: true, group: '交付条款'},
+      { key: 'DeliveryMethod', label: '交付方式', type: 'string', group: '交付条款'},
+      { key: 'ShippingFee', label: '运费承担方', type: 'enum', group: '交付条款', options: [{ label: '甲方承担', value: 'party_a' }, { label: '乙方承担', value: 'party_b' }], default: 'party_b' },
+      { key: 'PaymentTerm', label: '付款条件', type: 'text', required: true, group: '付款条款'},
+      { key: 'QualityStandard', label: '质量标准', type: 'text', group: '质量条款', default: '国家及行业现行有效标准'},
+      { key: 'WarrantyPeriod', label: '质保期(月)', type: 'number', group: '质量条款', default: 12 },
+      { key: 'InspectionPeriod', label: '验收期限(天)', type: 'number', group: '验收条款', default: 7 },
+      { key: 'ConfidentialityTerm', label: '保密期限(年)', type: 'number', group: '保密条款', default: 3 },
+      { key: 'IntellectualProperty', label: '知识产权归属', type: 'enum', group: '知识产权', options: [{ label: '甲方所有', value: 'party_a' }, { label: '乙方所有', value: 'party_b' }, { label: '双方共有', value: 'both' }], default: 'party_b' },
+      { key: 'LiabilityClause', label: '违约责任', type: 'text', group: '违约条款'},
+      { key: 'DisputeResolution', label: '争议解决方式', type: 'enum', group: '争议条款', options: [{ label: '协商解决', value: 'negotiation' }, { label: '仲裁', value: 'arbitration' }, { label: '诉讼', value: 'lawsuit' }], default: 'lawsuit' },
+      { key: 'ArbitrationInstitution', label: '仲裁机构', type: 'string', group: '争议条款'},
+      { key: 'GoverningLaw', label: '适用法律', type: 'string', group: '争议条款', default: '中华人民共和国法律'},
+    ]),
+    htmlContent: `
+&lt;h1 style="text-align:center;font-size:22px;font-weight:bold;"&gt;{{Title}}&lt;/h1&gt;
+&lt;p style="text-align:center;"&gt;合同编号：{{ContractNo}}&lt;/p&gt;
+&lt;p style="text-align:center;"&gt;签订地点：{{SignLocation}}&lt;/p&gt;
+&lt;p style="text-align:center;"&gt;签订日期：{{SignDate}}&lt;/p&gt;
+&nbsp;
+&lt;p style="text-indent:2em;"&gt;采购方（甲方）：&lt;/strong&gt;{{PartyAName}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;法定代表人：{{PartyALegalRep}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;授权代表：{{PartyAAgent}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;地址：{{PartyAAddress}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;电话：{{PartyAPhone}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;税号：{{PartyATaxNo}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;开户银行：{{PartyABankName}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;银行账号：{{PartyABankAccount}}&lt;/p&gt;
+&nbsp;
+&lt;p style="text-indent:2em;"&gt;供应方（乙方）：&lt;/strong&gt;{{PartyBName}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;法定代表人：{{PartyBLegalRep}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;授权代表：{{PartyBAgent}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;地址：{{PartyBAddress}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;电话：{{PartyBPhone}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;税号：{{PartyBTaxNo}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;开户银行：{{PartyBBankName}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;银行账号：{{PartyBBankAccount}}&lt;/p&gt;
+&nbsp;
+&lt;p style="font-weight:bold;"&gt;鉴于：&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;1. 甲方因&lt;/strong&gt;{{ProjectName || '生产经营'}}&lt;/strong&gt;需要，拟向乙方采购货物；&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2. 乙方具备供应甲方所需货物的能力和资质；&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3. 甲乙双方本着平等互利、协商一致的原则，根据《中华人民共和国民法典》及相关法律法规的规定，就采购事宜达成如下协议，以兹共同遵守。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第一条 采购标的&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;1.1 甲方同意向乙方采购，乙方同意向甲方供应本合同附件所列的货物。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;1.2 详细货物清单及技术要求详见本合同&lt;/strong&gt;附件一《采购货物清单》&lt;/strong&gt;。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第二条 合同金额&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;2.1 本合同总金额（含税）为人民币&lt;/strong&gt;{{TotalAmount}}元&lt;/strong&gt;（大写：&lt;/strong&gt;{{formatAmountToChinese(TotalAmount)}}元整&lt;/strong&gt;）。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2.2 税率：{{TaxRate}}%，税额：人民币{{(TotalAmount * TaxRate / 100).toFixed(2)}}元。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第三条 交付条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;3.1 交付日期：乙方应于&lt;/strong&gt;{{DeliveryDate}}&lt;/strong&gt;前将货物交付至指定地点。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3.2 交付地址：&lt;/strong&gt;{{DeliveryAddress}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3.3 交付方式：{{DeliveryMethod || '送货上门'}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3.4 运输费用：由{{ShippingFee === 'party_a' ? '甲方': '乙方'}}承担。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第四条 质量标准&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;4.1 乙方所供货物应符合&lt;/strong&gt;{{QualityStandard}}&lt;/strong&gt;标准。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;4.2 乙方应提供产品合格证、质检报告等相关证明文件。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第五条 验收条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;5.1 甲方应在收到货物后{{InspectionPeriod}}日内进行验收。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;5.2 验收内容包括货物的数量、外观、型号码格、性能等是否符合合同要求。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;5.3 如发现质量问题，甲方有权拒收并要求乙方更换或退货。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第六条 付款条件&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;6.1 {{PaymentTerm}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第七条 质保期&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;7.1 本合同项下货物的质保期为&lt;/strong&gt;{{WarrantyPeriod}}&lt;/strong&gt;个月，自验收合格之日起计算。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;7.2 质保期内，非因甲方使用不当导致的质量问题，乙方负责免费维修或更换。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第八条 知识产权&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;8.1 本合同项下货物的知识产权归{{IntellectualProperty === 'party_a' ? '甲方': IntellectualProperty === 'party_b' ? '乙方': '双方共有'}}所有。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第九条 保密条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;9.1 双方应对本合同内容及履行过程中知悉的对方商业秘密承担保密义务。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;9.2 保密期限为{{ConfidentialityTerm}}年，自合同签订之日起计算。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十条 违约责任&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;10.1 {{LiabilityClause || '若乙方未按照合同约定的时间交付货物，每逾期1天，应按照合同总价的0.05%向甲方支付违约金。若甲方未按照合同约定的时间付款，每逾期1天，应按照未付款项的0.05%向乙方支付违约金。'}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十一条 风险转移与所有权保留&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;11.1 风险转移：货物毁损、灭失的风险，在货物交付给甲方并经甲方验收合格之前由乙方承担，验收合格之后由甲方承担。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;11.2 所有权保留：甲方付清全部合同价款后，货物所有权转移给甲方。在甲方付清全部价款之前，乙方保留货物所有权。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十二条 不可选力&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;12.1 不可选力是指不能预见、不能避免且不能克服的客观情况，包括但不限于自然灾害（如地震、洪水、台风）、战争、政府行为、公共卫生事件等。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;12.2 因不可选力导致合同无法履行或延期履行的，受影响方应及时通知对方，并在合理期限内提供证明。双方可协商延期履行或解除合同，互不承担违约责任。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;12.3 不可选力事件发生后，双方应采取合理措施减少损失。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十三条 合同解除&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;13.1 合同解除条件：&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（1）双方协商一致解除；&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（2）一方严重违约，另一方有权解除；&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（3）因不可选力导致合同无法履行；&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（4）法律法规规定的其他解除情形。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;13.2 解合程序：解除合同应书面通知对方，并说明解除原因。合同解除后，双方应按约定处理已交付货物和已支付款项。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十四条 通知与送达&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;14.1 双方之间的一切通知、文件、资料等，均可通过专人送达、邮寄、电子邮件等方式进行。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;14.2 甲方送达地址：{{PartyAAddress}}，联系电话：{{PartyAPhone}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;14.3 乙方送达地址：{{PartyBAddress}}，联系电话：{{PartyBPhone}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;14.4 任何一方变更送达地址或联系方式，应及时书面通知对方，否则按原地址送达视为有效送达。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十五条 反商业贿赂&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;15.1 双方承诺严格遵守《反不正当竞争法》等法律法规，不得有任何形式的商业贿赂行为。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.2 乙方不得向甲方工作人员提供回扣、礼品、现金、有价证券等不正当利益，不得宴请甲方工作人员或提供娱乐活动。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.3 如乙方存在商业贿赂行为，甲方有权立即解除合同，不予支付任何款项，并要求乙方支付合同总金额10%的违约金。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.4 甲方工作人员索要财物的，乙方应立即向甲方举报。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十六条 争议解决&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;16.1 本合同在履行过程中发生的争议，由双方协商解决；协商不成的，{{DisputeResolution === 'arbitration' ? '提交' + ArbitrationInstitution + '仲裁': '可向有管辖权的人民法院提起诉讼'}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;16.2 本合同适用{{GoverningLaw}}。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十七条 其他条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;17.1 本合同自双方签字盖章之日起生效{{ExpiryDate ? '，至' + ExpiryDate + '终止' : ''}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.2 本合同一式四份，甲乙双方各执两份，具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.3 本合同未尽事宜，双方可另行签订补充协议，补充协议与本合同具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.4 本合同附件为本合同不可分割的组成部分，与本合同具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.5 本合同任何条款的修改，须经双方书面同意方为有效。&lt;/p&gt;
+&nbsp;
+&lt;p style="font-weight:bold;margin-top:20px;"&gt;附件：&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;附件一：《采购货物清单》&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;附件二：《技术协议》&lt;/p&gt;
+&nbsp;
+&lt;div style="margin-top:60px;display:flex;justify-content:space-between;"&gt;
+  &lt;div style="width:45%;"&gt;
+    &lt;p style="text-align:left;"&gt;采购方（盖章）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;法定代表人（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;授权代表（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;日期：{{SignDate}}&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div style="width:45%;"&gt;
+    &lt;p style="text-align:left;"&gt;供应方（盖章）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;法定代表人（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;授权代表（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;日期：{{SignDate}}&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+`,
+  },
+  {
+    id: 'contract-standard-sales',
+    type: 'contract.sales',
+    name: '销售合同（标准）',
+    description: '符合《民法典》规定的标准销售合同模板，包含必备法律条款',
+    category: '合同',
+    isStandard: true,
+    createdAt: '2024-01-01T00:00:00Z',
+    fieldConfig: JSON.stringify([
+      { key: 'ContractNo', label: '合同编号', type: 'string', required: true, group: '合同信息'},
+      { key: 'Title', label: '合同名称', type: 'string', required: true, group: '合同信息'},
+      { key: 'SignLocation', label: '签订地点', type: 'string', required: true, group: '合同信息'},
+      { key: 'SignDate', label: '签订日期', type: 'date', required: true, group: '合同信息'},
+      { key: 'ProjectName', label: '项目名称', type: 'string', group: '项目信息'},
+      { key: 'PartyAName', label: '甲方（卖方）全称', type: 'string', required: true, group: '甲方信息'},
+      { key: 'PartyATaxNo', label: '甲方税号', type: 'string', group: '甲方信息'},
+      { key: 'PartyALegalRep', label: '甲方法定代表人', type: 'string', group: '甲方信息'},
+      { key: 'PartyAAgent', label: '甲方授权代表', type: 'string', group: '甲方信息'},
+      { key: 'PartyABankName', label: '甲方开户银行', type: 'string', group: '甲方信息'},
+      { key: 'PartyABankAccount', label: '甲方银行账号', type: 'string', group: '甲方信息'},
+      { key: 'PartyAAddress', label: '甲方地址', type: 'string', group: '甲方信息'},
+      { key: 'PartyAPhone', label: '甲方电话', type: 'string', group: '甲方信息'},
+      { key: 'PartyBName', label: '乙方（买方）全称', type: 'string', required: true, group: '乙方信息'},
+      { key: 'PartyBTaxNo', label: '乙方税号', type: 'string', group: '乙方信息'},
+      { key: 'PartyBLegalRep', label: '乙方法定代表人', type: 'string', group: '乙方信息'},
+      { key: 'PartyBAgent', label: '乙方授权代表', type: 'string', group: '乙方信息'},
+      { key: 'PartyBBankName', label: '乙方开户银行', type: 'string', group: '乙方信息'},
+      { key: 'PartyBBankAccount', label: '乙方银行账号', type: 'string', group: '乙方信息'},
+      { key: 'PartyBAddress', label: '乙方地址', type: 'string', group: '乙方信息'},
+      { key: 'PartyBPhone', label: '乙方电话', type: 'string', group: '乙方信息'},
+      { key: 'TotalAmount', label: '合同总金额', type: 'currency', required: true, group: '金额信息'},
+      { key: 'TaxRate', label: '税率(%)', type: 'number', group: '金额信息', default: 13 },
+      { key: 'EffectiveDate', label: '生效日期', type: 'date', required: true, group: '日期信息'},
+      { key: 'DeliveryDate', label: '交付日期', type: 'date', required: true, group: '交付条款'},
+      { key: 'DeliveryAddress', label: '交付地址', type: 'string', required: true, group: '交付条款'},
+      { key: 'ShippingMethod', label: '运输方式', type: 'enum', group: '交付条款', options: [{ label: '快递', value: 'express' }, { label: '物流', value: 'logistics' }, { label: '自提', value: 'self_pickup' }], default: 'logistics' },
+      { key: 'PaymentTerm', label: '付款条件', type: 'text', required: true, group: '付款条款'},
+      { key: 'PaymentMethod', label: '付款方式', type: 'enum', group: '付款条款', options: [{ label: '银行转账', value: 'bank_transfer' }, { label: '承兑汇票', value: 'acceptance' }, { label: '电汇', value: 'wire_transfer' }], default: 'bank_transfer' },
+      { key: 'DepositAmount', label: '预付款金额', type: 'currency', group: '付款条款'},
+      { key: 'DepositRatio', label: '预付款比例(%)', type: 'number', group: '付款条款', default: 30 },
+      { key: 'WarrantyPeriod', label: '质保期(月)', type: 'number', group: '售后条款', default: 12 },
+      { key: 'AfterSalesService', label: '售后服务内容', type: 'text', group: '售后条款'},
+      { key: 'ServiceResponseTime', label: '服务响应时间(小时)', type: 'number', group: '售后条款', default: 24 },
+      { key: 'QualityStandard', label: '质量标准', type: 'text', group: '质量条款', default: '国家及行业现行有效标准'},
+      { key: 'InspectionPeriod', label: '验收期限(天)', type: 'number', group: '验收条款', default: 7 },
+      { key: 'ConfidentialityTerm', label: '保密期限(年)', type: 'number', group: '保密条款', default: 3 },
+      { key: 'IntellectualProperty', label: '知识产权归属', type: 'enum', group: '知识产权', options: [{ label: '甲方所有', value: 'party_a' }, { label: '乙方所有', value: 'party_b' }, { label: '双方共有', value: 'both' }], default: 'party_a' },
+      { key: 'LiabilityClause', label: '违约责任', type: 'text', group: '违约条款'},
+      { key: 'DisputeResolution', label: '争议解决方式', type: 'enum', group: '争议条款', options: [{ label: '协商解决', value: 'negotiation' }, { label: '仲裁', value: 'arbitration' }, { label: '诉讼', value: 'lawsuit' }], default: 'lawsuit' },
+      { key: 'ArbitrationInstitution', label: '仲裁机构', type: 'string', group: '争议条款'},
+    ]),
+    htmlContent: `
+&lt;h1 style="text-align:center;font-size:22px;font-weight:bold;"&gt;{{Title}}&lt;/h1&gt;
+&lt;p style="text-align:center;"&gt;合同编号：{{ContractNo}}&lt;/p&gt;
+&lt;p style="text-align:center;"&gt;签订地点：{{SignLocation}}&lt;/p&gt;
+&lt;p style="text-align:center;"&gt;签订日期：{{SignDate}}&lt;/p&gt;
+&nbsp;
+&lt;p style="text-indent:2em;"&gt;卖方（甲方）：&lt;/strong&gt;{{PartyAName}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;法定代表人：{{PartyALegalRep}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;授权代表：{{PartyAAgent}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;地址：{{PartyAAddress}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;电话：{{PartyAPhone}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;税号：{{PartyATaxNo}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;开户银行：{{PartyABankName}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;银行账号：{{PartyABankAccount}}&lt;/p&gt;
+&nbsp;
+&lt;p style="text-indent:2em;"&gt;买方（乙方）：&lt;/strong&gt;{{PartyBName}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;法定代表人：{{PartyBLegalRep}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;授权代表：{{PartyBAgent}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;地址：{{PartyBAddress}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;电话：{{PartyBPhone}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;税号：{{PartyBTaxNo}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;开户银行：{{PartyBBankName}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;银行账号：{{PartyBBankAccount}}&lt;/p&gt;
+&nbsp;
+&lt;p style="font-weight:bold;"&gt;鉴于：&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;1. 甲方具有销售本合同项下产品的合法资质和能力；&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2. 乙方因&lt;/strong&gt;{{ProjectName || '生产经营'}}&lt;/strong&gt;需要，拟向甲方购买产品；&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3. 甲乙双方本着平等互利、协商一致的原则，根据《中华人民共和国民法典》及相关法律法规的规定，就销售事宜达成如下协议，以兹共同遵守。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第一条 销售标的&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;1.1 甲方同意向乙方出售，乙方同意向甲方购买本合同附件所列的产品。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;1.2 详细产品清单及技术要求详见本合同&lt;/strong&gt;附件一《销售产品清单》&lt;/strong&gt;。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第二条 合同金额&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;2.1 本合同总金额（含税）为人民币&lt;/strong&gt;{{TotalAmount}}元&lt;/strong&gt;（大写：&lt;/strong&gt;{{formatAmountToChinese(TotalAmount)}}元整&lt;/strong&gt;）。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2.2 税率：{{TaxRate}}%，税额：人民币{{(TotalAmount * TaxRate / 100).toFixed(2)}}元。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第三条 交付条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;3.1 交付日期：甲方应于&lt;/strong&gt;{{DeliveryDate}}&lt;/strong&gt;前将产品交付至指定地点。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3.2 交付地址：&lt;/strong&gt;{{DeliveryAddress}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3.3 运输方式：{{ShippingMethod === 'express' ? '快递': ShippingMethod === 'logistics' ? '物流': '自提'}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第四条 付款条件&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;4.1 付款方式：{{PaymentMethod === 'bank_transfer' ? '银行转账': PaymentMethod === 'acceptance' ? '承兑汇票': '电汇'}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;4.2 {{PaymentTerm}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;4.3 {{DepositAmount ? '预付款金额为人民币' + DepositAmount + '元（大写：' + DepositAmount + '元整）' : ''}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第五条 质量标准&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;5.1 甲方所售产品应符合&lt;/strong&gt;{{QualityStandard}}&lt;/strong&gt;标准。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;5.2 甲方应提供产品合格证、质检报告等相关证明文件。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第六条 验收条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;6.1 乙方应在收到产品后{{InspectionPeriod}}日内进行验收。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;6.2 验收内容包括产品的数量、外观、型号码格、性能等是否符合合同要求。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第七条 售后服务&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;7.1 本合同项下产品的质保期为&lt;/strong&gt;{{WarrantyPeriod}}&lt;/strong&gt;个月，自验收合格之日起计算。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;7.2 {{AfterSalesService || '质保期内，非因乙方使用不当导致的质量问题，甲方负责免费维修或更换。'}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;7.3 服务响应时间：甲方应在接到乙方报修通知后{{ServiceResponseTime}}小时内响应。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第八条 知识产权&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;8.1 本合同项下产品的知识产权归{{IntellectualProperty === 'party_a' ? '甲方': IntellectualProperty === 'party_b' ? '乙方': '双方共有'}}所有。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第九条 保密条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;9.1 双方应对本合同内容及履行过程中知悉的对方商业秘密承担保密义务。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;9.2 保密期限为{{ConfidentialityTerm}}年，自合同签订之日起计算。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十条 违约责任&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;10.1 {{LiabilityClause || '若甲方未按照合同约定的时间交付产品，每逾期1天，应按照合同总价的0.05%向乙方支付违约金。若乙方未按照合同约定的时间付款，每逾期1天，应按照未付款项的0.05%向甲方支付违约金。'}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十一条 风险转移与所有权保留&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;11.1 风险转移：货物毁损、灭失的风险，在货物交付给乙方并经乙方验收合格之前由甲方承担，验收合格之后由乙方承担。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;11.2 所有权保留：乙方付清全部合同价款后，货物所有权转移给乙方。在乙方付清全部价款之前，甲方保留货物所有权。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十二条 不可选力&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;12.1 不可选力是指不能预见、不能避免且不能克服的客观情况，包括但不限于自然灾害（如地震、洪水、台风）、战争、政府行为、公共卫生事件等。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;12.2 因不可选力导致合同无法履行或延期履行的，受影响方应及时通知对方，并在合理期限内提供证明。双方可协商延期履行或解除合同，互不承担违约责任。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;12.3 不可选力事件发生后，双方应采取合理措施减少损失。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十三条 合同解除&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;13.1 合同解除条件：&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（1）双方协商一致解除；&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（2）一方严重违约，另一方有权解除；&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（3）因不可选力导致合同无法履行；&lt;/p&gt;
+&lt;p style="text-indent:4em;"&gt;（4）法律法规规定的其他解除情形。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;13.2 解合程序：解除合同应书面通知对方，并说明解除原因。合同解除后，双方应按约定处理已交付货物和已支付款项。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十四条 通知与送达&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;14.1 双方之间的一切通知、文件、资料等，均可通过专人送达、邮寄、电子邮件等方式进行。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;14.2 甲方送达地址：{{PartyAAddress}}，联系电话：{{PartyAPhone}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;14.3 乙方送达地址：{{PartyBAddress}}，联系电话：{{PartyBPhone}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;14.4 任何一方变更送达地址或联系方式，应及时书面通知对方，否则按原地址送达视为有效送达。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十五条 反商业贿赂&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;15.1 双方承诺严格遵守《反不正当竞争法》等法律法规，不得有任何形式的商业贿赂行为。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.2 乙方不得向甲方工作人员提供回扣、礼品、现金、有价证券等不正当利益，不得宴请甲方工作人员或提供娱乐活动。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.3 如存在商业贿赂行为，另一方有权立即解除合同，不予支付任何款项，并要求违约方支付合同总金额10%的违约金。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.4 任何一方工作人员索要财物的，另一方应立即向对方举报。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十六条 争议解决&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;16.1 本合同在履行过程中发生的争议，由双方协商解决；协商不成的，{{DisputeResolution === 'arbitration' ? '提交' + ArbitrationInstitution + '仲裁': '可向有管辖权的人民法院提起诉讼'}}。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十七条 其他条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;17.1 本合同自双方签字盖章之日起生效。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.2 本合同一式四份，甲乙双方各执两份，具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.3 本合同未尽事宜，双方可另行签订补充协议，补充协议与本合同具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.4 本合同附件为本合同不可分割的组成部分，与本合同具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.5 本合同任何条款的修改，须经双方书面同意方为有效。&lt;/p&gt;
+&nbsp;
+&lt;p style="font-weight:bold;margin-top:20px;"&gt;附件：&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;附件一：《销售产品清单》&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;附件二：《技术协议》&lt;/p&gt;
+&nbsp;
+&lt;div style="margin-top:60px;display:flex;justify-content:space-between;"&gt;
+  &lt;div style="width:45%;"&gt;
+    &lt;p style="text-align:left;"&gt;卖方（盖章）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;法定代表人（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;授权代表（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;日期：{{SignDate}}&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div style="width:45%;"&gt;
+    &lt;p style="text-align:left;"&gt;买方（盖章）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;法定代表人（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;授权代表（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;日期：{{SignDate}}&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+`,
+  },
+  {
+    id: 'contract-standard-service',
+    type: 'contract.service',
+    name: '服务合同（标准）',
+    description: '符合《民法典》规定的标准服务合同模板，包含必备法律条款',
+    category: '合同',
+    isStandard: true,
+    createdAt: '2024-01-01T00:00:00Z',
+    fieldConfig: JSON.stringify([
+      { key: 'ContractNo', label: '合同编号', type: 'string', required: true, group: '合同信息'},
+      { key: 'Title', label: '合同名称', type: 'string', required: true, group: '合同信息'},
+      { key: 'SignLocation', label: '签订地点', type: 'string', group: '合同信息'},
+      { key: 'PartyAName', label: '甲方名称', type: 'string', required: true, group: '甲方信息'},
+      { key: 'PartyATaxNo', label: '甲方税号', type: 'string', group: '甲方信息'},
+      { key: 'PartyALegalRep', label: '甲方法定代表人', type: 'string', group: '甲方信息'},
+      { key: 'PartyAAgent', label: '甲方授权代表', type: 'string', group: '甲方信息'},
+      { key: 'PartyBName', label: '乙方名称', type: 'string', required: true, group: '乙方信息'},
+      { key: 'PartyBTaxNo', label: '乙方税号', type: 'string', group: '乙方信息'},
+      { key: 'PartyBLegalRep', label: '乙方法定代表人', type: 'string', group: '乙方信息'},
+      { key: 'PartyBAgent', label: '乙方授权代表', type: 'string', group: '乙方信息'},
+      { key: 'ServiceScope', label: '服务范围', type: 'text', required: true, group: '服务条款'},
+      { key: 'ServiceContent', label: '服务内容', type: 'text', required: true, group: '服务条款'},
+      { key: 'ServiceStandard', label: '服务标准', type: 'text', required: true, group: '服务条款'},
+      { key: 'ServiceMethod', label: '服务方式', type: 'enum', group: '服务条款', options: [{ label: '现场服务', value: 'on_site' }, { label: '远程服务', value: 'remote' }, { label: '混合服务', value: 'hybrid' }] },
+      { key: 'ServiceLocation', label: '服务地点', type: 'string', group: '服务条款'},
+      { key: 'ServicePersonnel', label: '服务人员', type: 'string', group: '服务条款'},
+      { key: 'ServiceFee', label: '服务费用', type: 'currency', required: true, group: '金额信息'},
+      { key: 'Currency', label: '货币类型', type: 'enum', group: '金额信息', options: [{ label: '人民币', value: 'CNY' }, { label: '美元', value: 'USD' }] },
+      { key: 'TaxRate', label: '税率(%)', type: 'number', group: '金额信息', default: 6 },
+      { key: 'PaymentTerm', label: '付款条件', type: 'text', required: true, group: '付款条款'},
+      { key: 'SignDate', label: '签订日期', type: 'date', required: true, group: '日期信息'},
+      { key: 'EffectiveDate', label: '生效日期', type: 'date', required: true, group: '日期信息'},
+      { key: 'ExpiryDate', label: '终止日期', type: 'date', required: true, group: '日期信息'},
+      { key: 'ServiceStartDate', label: '服务开始日期', type: 'date', group: '日期信息'},
+      { key: 'ServiceEndDate', label: '服务结束日期', type: 'date', group: '日期信息'},
+      { key: 'AcceptanceStandard', label: '验收标准', type: 'text', required: true, group: '验收条款'},
+      { key: 'AcceptanceMethod', label: '验收方式', type: 'text', group: '验收条款'},
+      { key: 'AcceptanceDeadline', label: '验收期限(天)', type: 'number', group: '验收条款'},
+      { key: 'LiabilityClause', label: '违约责任', type: 'text', group: '违约条款'},
+      { key: 'DisputeResolution', label: '争议解决方式', type: 'enum', group: '争议条款', options: [{ label: '协商解决', value: 'negotiation' }, { label: '仲裁', value: 'arbitration' }, { label: '诉讼', value: 'lawsuit' }] },
+      { key: 'ConfidentialityTerm', label: '保密期限(年)', type: 'number', group: '保密条款', default: 3 },
+      { key: 'ConfidentialScope', label: '保密范围', type: 'text', group: '保密条款'},
+      { key: 'IntellectualProperty', label: '知识产权归属', type: 'enum', group: '知识产权', options: [{ label: '甲方所有', value: 'party_a' }, { label: '乙方所有', value: 'party_b' }, { label: '双方共有', value: 'both' }] },
+      { key: 'ForceMajeure', label: '不可选力条款', type: 'text', group: '其他条款'},
+      { key: 'TerminationClause', label: '合同终止条款', type: 'text', group: '其他条款'},
+    ]),
+    htmlContent: `
+&lt;h1 style="text-align:center;font-size:22px;font-weight:bold;"&gt;{{Title}}&lt;/h1&gt;
+&lt;p style="text-align:center;"&gt;合同编号：{{ContractNo}}&lt;/p&gt;
+&lt;p style="text-align:center;"&gt;签订地点：{{SignLocation}}&lt;/p&gt;
+&lt;p style="text-align:center;"&gt;签订日期：{{SignDate}}&lt;/p&gt;
+&nbsp;
+&lt;p style="text-indent:2em;"&gt;委托方（甲方）：&lt;/strong&gt;{{PartyAName}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;法定代表人：{{PartyALegalRep}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;授权代表：{{PartyAAgent}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;税号：{{PartyATaxNo}}&lt;/p&gt;
+&nbsp;
+&lt;p style="text-indent:2em;"&gt;服务方（乙方）：&lt;/strong&gt;{{PartyBName}}&lt;/strong&gt;&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;法定代表人：{{PartyBLegalRep}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;授权代表：{{PartyBAgent}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;税号：{{PartyBTaxNo}}&lt;/p&gt;
+&nbsp;
+&lt;p style="font-weight:bold;"&gt;鉴于：&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;1. 甲方因业务发展需要，拟委托乙方提供专业服务；&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2. 乙方具备提供本合同项下服务的资质和能力，愿意接受甲方委托；&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3. 甲乙双方本着平等互利、协商一致的原则，根据《中华人民共和国民法典》及相关法律法规的规定，就服务事宜达成如下协议，以兹共同遵守。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第一条 服务范围&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;1.1 乙方同意按照本合同约定，为甲方提供以下服务：&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;{{ServiceScope}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第二条 服务内容与标准&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;2.1 服务内容：{{ServiceContent}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2.2 服务标准：{{ServiceStandard}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2.3 服务方式：{{ServiceMethod === 'on_site' ? '现场服务': ServiceMethod === 'remote' ? '远程服务': '混合服务'}}{{ServiceLocation ? '，服务地点：' + ServiceLocation: ''}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;2.4 服务人员：{{ServicePersonnel}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第三条 服务期限&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;3.1 本合同服务期限自&lt;/strong&gt;{{ServiceStartDate || EffectiveDate}}&lt;/strong&gt;起至&lt;/strong&gt;{{ServiceEndDate || ExpiryDate}}&lt;/strong&gt;止。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;3.2 本合同自&lt;/strong&gt;{{EffectiveDate}}&lt;/strong&gt;起生效，至&lt;/strong&gt;{{ExpiryDate}}&lt;/strong&gt;终止。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第四条 服务费用&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;4.1 本合同服务费用（含税）为&lt;/strong&gt;{{Currency === 'CNY' ? '人民币': '美元'}}{{ServiceFee}}元&lt;/strong&gt;（大写：&lt;/strong&gt;{{formatAmountToChinese(ServiceFee)}}元整&lt;/strong&gt;）。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;4.2 税率：{{TaxRate}}%，税额：{{Currency === 'CNY' ? '人民币': '美元'}}{{(ServiceFee * TaxRate / 100).toFixed(2)}}元。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第五条 付款条件&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;5.1 {{PaymentTerm}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第六条 验收条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;6.1 验收标准：{{AcceptanceStandard}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;6.2 验收方式：{{AcceptanceMethod}}&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;6.3 验收期限：甲方应在乙方完成服务后{{AcceptanceDeadline || 7}}日内进行验收。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;6.4 验收合格后，双方应签署验收合格确认书。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第七条 保密条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;7.1 双方应对本合同内容及履行过程中知悉的对方商业秘密承担保密义务。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;7.2 保密范围：{{ConfidentialScope || '包括但不限于技术资料、经营信息、客户信息等'}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;7.3 保密期限为{{ConfidentialityTerm}}年，自合同签订之日起计算。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第八条 知识产权&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;8.1 本合同项下服务所产生的知识产权归{{IntellectualProperty === 'party_a' ? '甲方': IntellectualProperty === 'party_b' ? '乙方': '双方共有'}}所有。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第九条 违约责任&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;9.1 {{LiabilityClause || '若乙方未按照合同约定提供服务或服务质量不符合标准，甲方有权要求乙方整改或退还相应服务费用。若甲方未按照合同约定支付服务费用，每逾期1天，应按照未付款项的0.05%向乙方支付违约金。'}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十条 不可选力&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;10.1 {{ForceMajeure || '因不可选力导致合同无法履行的，受影响方应及时通知对方，并在合理期限内提供证明。双方可协商延期履行或解除合同，互不承担违约责任。'}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十一条 合同终止&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;11.1 {{TerminationClause || '合同期满自动终止。一方违约导致合同无法继续履行的，另一方有权解除合同，并要求违约方承担相应责任。'}}&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十四条 争议解决&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;14.1 本合同在履行过程中发生的争议，由双方协商解决；协商不成的，{{DisputeResolution === 'arbitration' ? '提交' + ArbitrationInstitution + '仲裁': '可向有管辖权的人民法院提起诉讼'}}。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十五条 通知与送达&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;15.1 双方之间的一切通知、文件、资料等，均可通过专人送达、邮寄、电子邮件等方式进行。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.2 委托方送达地址：{{PartyAAddress}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.3 服务方送达地址：{{PartyBAddress}}。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;15.4 任何一方变更送达地址或联系方式，应及时书面通知对方，否则按原地址送达视为有效送达。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十六条 反商业贿赂&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;16.1 双方承诺严格遵守《反不正当竞争法》等法律法规，不得有任何形式的商业贿赂行为。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;16.2 服务方不得向委托方工作人员提供回扣、礼品、现金、有价证券等不正当利益，不得宴请委托方工作人员或提供娱乐活动。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;16.3 如存在商业贿赂行为，另一方有权立即解除合同，不予支付任何款项，并要求违约方支付合同总金额10%的违约金。&lt;/p&gt;
+&nbsp;
+&lt;h2 style="font-size:16px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;"&gt;第十七条 其他条款&lt;/h2&gt;
+&lt;p style="text-indent:2em;"&gt;17.1 本合同自双方签字盖章之日起生效。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.2 本合同一式四份，甲乙双方各执两份，具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.3 本合同未尽事宜，双方可另行签订补充协议，补充协议与本合同具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.4 本合同附件为本合同不可分割的组成部分，与本合同具有同等法律效力。&lt;/p&gt;
+&lt;p style="text-indent:2em;"&gt;17.5 本合同任何条款的修改，须经双方书面同意方为有效。&lt;/p&gt;
+&nbsp;
+&lt;div style="margin-top:60px;display:flex;justify-content:space-between;"&gt;
+  &lt;div style="width:45%;"&gt;
+    &lt;p style="text-align:left;"&gt;委托方（盖章）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;法定代表人（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;授权代表（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;日期：{{SignDate}}&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div style="width:45%;"&gt;
+    &lt;p style="text-align:left;"&gt;服务方（盖章）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;法定代表人（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;授权代表（签字）：______________________&lt;/p&gt;
+    &lt;p style="text-align:left;"&gt;日期：{{SignDate}}&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+`,
+  },
+]
+&nbsp;
+export function getStandardTemplatesByType(type: string): ContractTemplate[] {
+  return standardContractTemplates.filter((t) =&gt; t.type === type)
+}
+&nbsp;
+export function getStandardTemplateById(id: string): ContractTemplate | undefined {
+  return standardContractTemplates.find((t) =&gt; t.id === id)
+}
+&nbsp;
+export function getAllStandardTemplates(): ContractTemplate[] {
+  return standardContractTemplates
+}</pre></td></tr></table></pre>
+
+                <div class='push'></div><!-- for sticky footer -->
+            </div><!-- /wrapper -->
+            <div class='footer quiet pad2 space-top1 center small'>
+                Code coverage generated by
+                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
+                at 2026-07-06T02:21:52.983Z
+            </div>
+        <script src="../../../../prettify.js"></script>
+        <script>
+            window.onload = function () {
+                prettyPrint();
+            };
+        </script>
+        <script src="../../../../sorter.js"></script>
+        <script src="../../../../block-navigation.js"></script>
+    </body>
+</html>
+    
