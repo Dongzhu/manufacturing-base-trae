@@ -12,6 +12,8 @@ package auditlog
 import (
 	"context"
 	"encoding/json"
+	"log"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -20,14 +22,72 @@ import (
 	"github.com/manufacturing-base/backend-go/internal/model"
 )
 
+const (
+	// asyncBufferSize 异步队列缓冲大小; 当写入速率持续超过消费速率时,
+	// 超过此缓冲的 RecordAsync 调用会降级为同步写并打印警告日志, 避免无限创建 goroutine 导致 OOM。
+	asyncBufferSize = 1000
+	// asyncWorkerNum 异步消费 worker 数量; 单 worker 串行写入即可满足审计场景(写入吞吐要求不高, 顺序性更重要)。
+	asyncWorkerNum = 2
+	// asyncWriteTimeout 单条异步写入的 context 超时时间。
+	asyncWriteTimeout = 5 * time.Second
+)
+
 // Service 通用审计日志服务
 type Service struct {
-	db *gorm.DB
+	db        *gorm.DB
+	ch        chan RecordInput  // 异步投递通道
+	wg        sync.WaitGroup    // 等待 worker 退出
+	closeOnce sync.Once         // 保证 Close 幂等
+	closed    chan struct{}     // Close 调用后关闭, 用于安全退出
 }
 
-// NewService 构造审计日志服务实例
+// NewService 构造审计日志服务实例, 启动后台 worker goroutine 消费异步队列
 func NewService(db *gorm.DB) *Service {
-	return &Service{db: db}
+	s := &Service{
+		db:     db,
+		ch:     make(chan RecordInput, asyncBufferSize),
+		closed: make(chan struct{}),
+	}
+	for i := 0; i < asyncWorkerNum; i++ {
+		s.wg.Add(1)
+		go s.worker(i)
+	}
+	return s
+}
+
+// Close 优雅关闭: 停止接收新的异步事件, 等待队列中已有的事件处理完毕后返回。
+// 可重复调用, 第二次及之后的调用直接返回。
+func (s *Service) Close() {
+	s.closeOnce.Do(func() {
+		close(s.closed) // 通知 worker 停止接收
+		close(s.ch)     // 关闭通道, worker 消费完剩余数据后退出
+		s.wg.Wait()     // 等待所有 worker 结束
+	})
+}
+
+// worker 从 channel 消费审计事件并落库
+func (s *Service) worker(id int) {
+	defer s.wg.Done()
+	for in := range s.ch {
+		s.writeOne(in, id)
+	}
+}
+
+// writeOne 同步写入一条审计日志, 供 worker 与降级同步路径复用
+func (s *Service) writeOne(in RecordInput, workerID int) {
+	defer func() {
+		if r := recover(); r != nil {
+			log.Printf("[auditlog] worker-%d panic recovered: %v, resourceType=%s, action=%s",
+				workerID, r, in.ResourceType, in.Action)
+		}
+	}()
+	ctx, cancel := context.WithTimeout(context.Background(), asyncWriteTimeout)
+	defer cancel()
+	entry := s.buildLog(in)
+	if err := s.db.WithContext(ctx).Create(&entry).Error; err != nil {
+		log.Printf("[auditlog] worker-%d record failed: %v, resourceType=%s, action=%s",
+			workerID, err, in.ResourceType, in.Action)
+	}
 }
 
 // RecordInput 一次审计日志的输入参数
@@ -52,26 +112,41 @@ type RecordInput struct {
 
 // Record 同步落库(不推荐,会阻塞业务; 建议使用 RecordAsync)
 func (s *Service) Record(ctx context.Context, in RecordInput) error {
-	log := s.buildLog(in)
-	return s.db.WithContext(ctx).Create(&log).Error
+	entry := s.buildLog(in)
+	return s.db.WithContext(ctx).Create(&entry).Error
 }
 
-// RecordAsync 异步落库(5s 超时); 不影响业务响应延迟
+// RecordAsync 异步落库; 不影响业务响应延迟。
+//
+// 实现策略:
+//  1. 优先将事件投递到带缓冲 channel, 由后台 worker 批量串行写入;
+//  2. 若 channel 已满(缓冲=1000), 降级为当前 goroutine 同步写入, 打印警告日志,
+//     避免无限创建 goroutine 导致内存暴涨;
+//  3. 若服务已 Close, 直接丢弃并告警, 避免向已关闭 channel 发送引发 panic。
 func (s *Service) RecordAsync(in RecordInput) {
-	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		if err := s.Record(ctx, in); err != nil {
-			// 审计失败仅打印, 不向上抛
-			println("[auditlog] record failed:", err.Error(),
-				" resourceType=", in.ResourceType, " action=", in.Action)
-		}
-	}()
+	// 服务已关闭: 直接丢弃
+	select {
+	case <-s.closed:
+		log.Printf("[auditlog] RecordAsync called after Close, dropping event: resourceType=%s, action=%s",
+			in.ResourceType, in.Action)
+		return
+	default:
+	}
+
+	select {
+	case s.ch <- in:
+		// 正常投递到队列
+	default:
+		// 队列已满: 降级为同步写入(在新的 goroutine 中执行, 避免阻塞业务请求 goroutine)
+		log.Printf("[auditlog] async queue full (buffer=%d), falling back to sync write: resourceType=%s, action=%s",
+			asyncBufferSize, in.ResourceType, in.Action)
+		go s.writeOne(in, -1) // workerID=-1 表示降级路径
+	}
 }
 
 // buildLog 构造 AuditLog 实体
 func (s *Service) buildLog(in RecordInput) model.AuditLog {
-	log := model.AuditLog{
+	entry := model.AuditLog{
 		ID:           uuid.NewString(),
 		UserID:       in.UserID,
 		Action:       in.Action,
@@ -89,15 +164,15 @@ func (s *Service) buildLog(in RecordInput) model.AuditLog {
 	}
 	if in.Before != nil {
 		if b, err := json.Marshal(in.Before); err == nil {
-			log.BeforeData = b
+			entry.BeforeData = b
 		}
 	}
 	if in.After != nil {
 		if b, err := json.Marshal(in.After); err == nil {
-			log.AfterData = b
+			entry.AfterData = b
 		}
 	}
-	return log
+	return entry
 }
 
 // ListFilter 审计日志查询过滤条件
@@ -187,11 +262,11 @@ func (s *Service) List(ctx context.Context, f ListFilter) (*ListResult, error) {
 
 // GetByID 获取单条审计日志
 func (s *Service) GetByID(ctx context.Context, id string) (*model.AuditLog, error) {
-	var log model.AuditLog
-	if err := s.db.WithContext(ctx).Where("id = ?", id).First(&log).Error; err != nil {
+	var entry model.AuditLog
+	if err := s.db.WithContext(ctx).Where("id = ?", id).First(&entry).Error; err != nil {
 		return nil, err
 	}
-	return &log, nil
+	return &entry, nil
 }
 
 // StatsByResource 按资源类型统计审计日志数量

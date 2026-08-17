@@ -399,7 +399,7 @@ func TestOnProductionStart_Success(t *testing.T) {
 	f := seedWorkflowData(t, db)
 	ctx := context.Background()
 
-	bom := model.BOM{ID: model.NewUUID(), ProductID: f.prod.ID, Version: "1.0", IsActive: true, BomType: "mbom"}
+	bom := model.BOM{ID: model.NewUUID(), ProductID: &f.prod.ID, Version: "1.0", IsActive: true, BomType: "mbom"}
 	mustCreate(t, db, &bom)
 	bomItem := model.BOMItem{ID: model.NewUUID(), BOMID: bom.ID, MaterialID: f.mat.ID, Quantity: 2, Unit: "pcs"}
 	mustCreate(t, db, &bomItem)
@@ -463,7 +463,7 @@ func TestOnProductionStart_IssueFailure(t *testing.T) {
 	f := seedWorkflowData(t, db)
 	ctx := context.Background()
 
-	bom := model.BOM{ID: model.NewUUID(), ProductID: f.prod.ID, Version: "1.0", IsActive: true, BomType: "mbom"}
+	bom := model.BOM{ID: model.NewUUID(), ProductID: &f.prod.ID, Version: "1.0", IsActive: true, BomType: "mbom"}
 	mustCreate(t, db, &bom)
 	bomItem := model.BOMItem{ID: model.NewUUID(), BOMID: bom.ID, MaterialID: f.mat.ID, Quantity: 5, Unit: "pcs"}
 	mustCreate(t, db, &bomItem)
@@ -1201,7 +1201,7 @@ func TestOnDeliveryReceiptConfirmed_WithExtraQty(t *testing.T) {
 		Status: "confirmed",
 		Extra: map[string]interface{}{"received_qty": float64(15)},
 	}
-	_ = doc.BeforeSave()
+	_ = doc.BeforeSave(nil)
 	mustCreate(t, db, &doc)
 
 	err := svc.OnDeliveryReceiptConfirmed(ctx, &doc, f.userID)

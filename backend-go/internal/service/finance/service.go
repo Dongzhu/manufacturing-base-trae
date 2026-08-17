@@ -355,3 +355,379 @@ func (s *Service) listPaymentsDB(ctx context.Context, q query.Page) (*query.Resu
 	}
 	return &query.Result[model.Payment]{Items: items, Total: total, Page: q.Page, PageSize: q.PageSize}, nil
 }
+
+// ==================== 货品结算 GoodsSettlement ====================
+
+// CreateGoodsSettlementInput 创建货品结算入参
+type CreateGoodsSettlementInput struct {
+	SettlementNo string
+	GoodsName    string
+	Amount       float64
+	Status       string
+	ProjectID    *model.ID
+	BatchID      *model.ID
+	CorrelationID *model.ID
+	Remark       string
+	UserID       model.ID
+}
+
+// UpdateGoodsSettlementInput 更新货品结算入参
+type UpdateGoodsSettlementInput struct {
+	GoodsName    *string
+	Amount       *float64
+	Status       *string
+	ProjectID    *model.ID
+	BatchID      *model.ID
+	CorrelationID *model.ID
+	Remark       *string
+	UserID       model.ID
+}
+
+func (s *Service) ListGoodsSettlements(ctx context.Context, q query.Page) (*query.Result[model.GoodsSettlement], error) {
+	query.NormalizePage(&q)
+	dbq := s.db.WithContext(ctx).Model(&model.GoodsSettlement{})
+	if q.Status != "" {
+		dbq = dbq.Where("status = ?", q.Status)
+	}
+	if q.ProjectID != "" {
+		dbq = dbq.Where("project_id = ?", q.ProjectID)
+	}
+	kw := q.Keyword
+	if kw == "" {
+		kw = q.Search
+	}
+	if kw != "" {
+		dbq = dbq.Where("goods_name LIKE ?", "%"+kw+"%")
+	}
+	var total int64
+	if err := dbq.Count(&total).Error; err != nil {
+		return nil, err
+	}
+	var items []model.GoodsSettlement
+	offset := (q.Page - 1) * q.PageSize
+	if err := dbq.Order("created_at DESC").Offset(offset).Limit(q.PageSize).Find(&items).Error; err != nil {
+		return nil, err
+	}
+	return &query.Result[model.GoodsSettlement]{Items: items, Total: total, Page: q.Page, PageSize: q.PageSize}, nil
+}
+
+func (s *Service) GetGoodsSettlement(ctx context.Context, id model.ID) (*model.GoodsSettlement, error) {
+	var gs model.GoodsSettlement
+	err := s.db.WithContext(ctx).First(&gs, "id = ?", id).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return &gs, nil
+}
+
+func (s *Service) CreateGoodsSettlement(ctx context.Context, in CreateGoodsSettlementInput) (*model.GoodsSettlement, error) {
+	if in.GoodsName == "" {
+		return nil, errors.New("货品名称不能为空")
+	}
+	status := in.Status
+	if status == "" {
+		status = "draft"
+	}
+	no := in.SettlementNo
+	if no == "" {
+		var err error
+		no, err = docno.Sequential(ctx, s.db, "GS-", &model.GoodsSettlement{}, "settlement_no")
+		if err != nil {
+			return nil, err
+		}
+	}
+	var userID *model.ID
+	if in.UserID != "" {
+		uid := in.UserID
+		userID = &uid
+	}
+	gs := model.GoodsSettlement{
+		ID:            model.NewUUID(),
+		SettlementNo:  no,
+		GoodsName:     in.GoodsName,
+		Amount:        in.Amount,
+		Status:        status,
+		ProjectID:     in.ProjectID,
+		BatchID:       in.BatchID,
+		CorrelationID: in.CorrelationID,
+		Remark:        in.Remark,
+		CreatedBy:     userID,
+	}
+	if err := s.db.WithContext(ctx).Create(&gs).Error; err != nil {
+		return nil, err
+	}
+	s.invalidateFinanceCache(ctx)
+	return s.GetGoodsSettlement(ctx, gs.ID)
+}
+
+func (s *Service) UpdateGoodsSettlement(ctx context.Context, id model.ID, in UpdateGoodsSettlementInput) (*model.GoodsSettlement, error) {
+	gs, err := s.GetGoodsSettlement(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if gs.Status == "settled" {
+		return nil, errors.New("已结算的货品结算单不可编辑")
+	}
+	updates := map[string]interface{}{}
+	if in.GoodsName != nil {
+		if *in.GoodsName == "" {
+			return nil, errors.New("货品名称不能为空")
+		}
+		updates["goods_name"] = *in.GoodsName
+	}
+	if in.Amount != nil {
+		updates["amount"] = *in.Amount
+	}
+	if in.Status != nil {
+		updates["status"] = *in.Status
+	}
+	if in.ProjectID != nil {
+		updates["project_id"] = in.ProjectID
+	}
+	if in.BatchID != nil {
+		updates["batch_id"] = in.BatchID
+	}
+	if in.CorrelationID != nil {
+		updates["correlation_id"] = in.CorrelationID
+	}
+	if in.Remark != nil {
+		updates["remark"] = *in.Remark
+	}
+	if len(updates) == 0 {
+		return gs, nil
+	}
+	if err := s.db.WithContext(ctx).Model(gs).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+	s.invalidateFinanceCache(ctx)
+	return s.GetGoodsSettlement(ctx, id)
+}
+
+func (s *Service) DeleteGoodsSettlement(ctx context.Context, id model.ID) error {
+	gs, err := s.GetGoodsSettlement(ctx, id)
+	if err != nil {
+		return err
+	}
+	if gs.Status == "settled" {
+		return errors.New("已结算的货品结算单不可删除")
+	}
+	res := s.db.WithContext(ctx).Delete(&model.GoodsSettlement{}, "id = ?", id)
+	if res.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	if res.Error == nil {
+		s.invalidateFinanceCache(ctx)
+	}
+	return res.Error
+}
+
+// SettleGoodsSettlement 将货品结算单状态置为已结算，并记录结算时间
+func (s *Service) SettleGoodsSettlement(ctx context.Context, id model.ID) (*model.GoodsSettlement, error) {
+	gs, err := s.GetGoodsSettlement(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if gs.Status == "settled" {
+		return nil, errors.New("货品结算单已结算")
+	}
+	if gs.Status == "cancelled" {
+		return nil, errors.New("已取消的货品结算单不可结算")
+	}
+	now := time.Now()
+	if err := s.db.WithContext(ctx).Model(gs).Updates(map[string]interface{}{
+		"status":          "settled",
+		"settlement_date": now,
+	}).Error; err != nil {
+		return nil, err
+	}
+	s.invalidateFinanceCache(ctx)
+	return s.GetGoodsSettlement(ctx, id)
+}
+
+// ==================== 项目结算 ProjectSettlement ====================
+
+// CreateProjectSettlementInput 创建项目结算入参
+type CreateProjectSettlementInput struct {
+	SettlementNo string
+	ProjectName  string
+	ProjectID    *model.ID
+	Amount       float64
+	Status       string
+	CorrelationID *model.ID
+	Remark       string
+	UserID       model.ID
+}
+
+// UpdateProjectSettlementInput 更新项目结算入参
+type UpdateProjectSettlementInput struct {
+	ProjectName   *string
+	ProjectID     *model.ID
+	Amount        *float64
+	Status        *string
+	CorrelationID *model.ID
+	Remark        *string
+	UserID        model.ID
+}
+
+func (s *Service) ListProjectSettlements(ctx context.Context, q query.Page) (*query.Result[model.ProjectSettlement], error) {
+	query.NormalizePage(&q)
+	dbq := s.db.WithContext(ctx).Model(&model.ProjectSettlement{})
+	if q.Status != "" {
+		dbq = dbq.Where("status = ?", q.Status)
+	}
+	if q.ProjectID != "" {
+		dbq = dbq.Where("project_id = ?", q.ProjectID)
+	}
+	kw := q.Keyword
+	if kw == "" {
+		kw = q.Search
+	}
+	if kw != "" {
+		dbq = dbq.Where("project_name LIKE ?", "%"+kw+"%")
+	}
+	var total int64
+	if err := dbq.Count(&total).Error; err != nil {
+		return nil, err
+	}
+	var items []model.ProjectSettlement
+	offset := (q.Page - 1) * q.PageSize
+	if err := dbq.Order("created_at DESC").Offset(offset).Limit(q.PageSize).Find(&items).Error; err != nil {
+		return nil, err
+	}
+	return &query.Result[model.ProjectSettlement]{Items: items, Total: total, Page: q.Page, PageSize: q.PageSize}, nil
+}
+
+func (s *Service) GetProjectSettlement(ctx context.Context, id model.ID) (*model.ProjectSettlement, error) {
+	var ps model.ProjectSettlement
+	err := s.db.WithContext(ctx).First(&ps, "id = ?", id).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, ErrNotFound
+		}
+		return nil, err
+	}
+	return &ps, nil
+}
+
+func (s *Service) CreateProjectSettlement(ctx context.Context, in CreateProjectSettlementInput) (*model.ProjectSettlement, error) {
+	if in.ProjectName == "" {
+		return nil, errors.New("项目名称不能为空")
+	}
+	status := in.Status
+	if status == "" {
+		status = "draft"
+	}
+	no := in.SettlementNo
+	if no == "" {
+		var err error
+		no, err = docno.Sequential(ctx, s.db, "PS-", &model.ProjectSettlement{}, "settlement_no")
+		if err != nil {
+			return nil, err
+		}
+	}
+	var userID *model.ID
+	if in.UserID != "" {
+		uid := in.UserID
+		userID = &uid
+	}
+	ps := model.ProjectSettlement{
+		ID:            model.NewUUID(),
+		SettlementNo:  no,
+		ProjectName:   in.ProjectName,
+		ProjectID:     in.ProjectID,
+		Amount:        in.Amount,
+		Status:        status,
+		CorrelationID: in.CorrelationID,
+		Remark:        in.Remark,
+		CreatedBy:     userID,
+	}
+	if err := s.db.WithContext(ctx).Create(&ps).Error; err != nil {
+		return nil, err
+	}
+	s.invalidateFinanceCache(ctx)
+	return s.GetProjectSettlement(ctx, ps.ID)
+}
+
+func (s *Service) UpdateProjectSettlement(ctx context.Context, id model.ID, in UpdateProjectSettlementInput) (*model.ProjectSettlement, error) {
+	ps, err := s.GetProjectSettlement(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if ps.Status == "settled" {
+		return nil, errors.New("已结算的项目结算单不可编辑")
+	}
+	updates := map[string]interface{}{}
+	if in.ProjectName != nil {
+		if *in.ProjectName == "" {
+			return nil, errors.New("项目名称不能为空")
+		}
+		updates["project_name"] = *in.ProjectName
+	}
+	if in.ProjectID != nil {
+		updates["project_id"] = in.ProjectID
+	}
+	if in.Amount != nil {
+		updates["amount"] = *in.Amount
+	}
+	if in.Status != nil {
+		updates["status"] = *in.Status
+	}
+	if in.CorrelationID != nil {
+		updates["correlation_id"] = in.CorrelationID
+	}
+	if in.Remark != nil {
+		updates["remark"] = *in.Remark
+	}
+	if len(updates) == 0 {
+		return ps, nil
+	}
+	if err := s.db.WithContext(ctx).Model(ps).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+	s.invalidateFinanceCache(ctx)
+	return s.GetProjectSettlement(ctx, id)
+}
+
+func (s *Service) DeleteProjectSettlement(ctx context.Context, id model.ID) error {
+	ps, err := s.GetProjectSettlement(ctx, id)
+	if err != nil {
+		return err
+	}
+	if ps.Status == "settled" {
+		return errors.New("已结算的项目结算单不可删除")
+	}
+	res := s.db.WithContext(ctx).Delete(&model.ProjectSettlement{}, "id = ?", id)
+	if res.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	if res.Error == nil {
+		s.invalidateFinanceCache(ctx)
+	}
+	return res.Error
+}
+
+// SettleProjectSettlement 将项目结算单状态置为已结算，并记录结算时间
+func (s *Service) SettleProjectSettlement(ctx context.Context, id model.ID) (*model.ProjectSettlement, error) {
+	ps, err := s.GetProjectSettlement(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if ps.Status == "settled" {
+		return nil, errors.New("项目结算单已结算")
+	}
+	if ps.Status == "cancelled" {
+		return nil, errors.New("已取消的项目结算单不可结算")
+	}
+	now := time.Now()
+	if err := s.db.WithContext(ctx).Model(ps).Updates(map[string]interface{}{
+		"status":          "settled",
+		"settlement_date": now,
+	}).Error; err != nil {
+		return nil, err
+	}
+	s.invalidateFinanceCache(ctx)
+	return s.GetProjectSettlement(ctx, id)
+}

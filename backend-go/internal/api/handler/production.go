@@ -15,15 +15,22 @@ import (
 	"github.com/manufacturing-base/backend-go/internal/pkg/query"
 	bomvisual "github.com/manufacturing-base/backend-go/internal/service/bom_visual"
 	prodsvc "github.com/manufacturing-base/backend-go/internal/service/production"
+	"gorm.io/gorm"
 )
 
 type ProductionHandler struct {
 	svc *prodsvc.Service
 	vis *bomvisual.Service
+	db  *gorm.DB
 }
 
 func NewProductionHandler(svc *prodsvc.Service) *ProductionHandler {
 	return &ProductionHandler{svc: svc}
+}
+
+// SetDB 注入 gorm.DB 以支持报工记录等需要直接数据库访问的端点
+func (h *ProductionHandler) SetDB(db *gorm.DB) {
+	h.db = db
 }
 
 func pageFromCtx(c *gin.Context) query.Page {
@@ -835,4 +842,104 @@ func GetBOMWorkHours(c *gin.Context) {
 		return
 	}
 	response.OK(c, summary)
+}
+
+// =============================================================================
+// v8.x 报工记录 REST API
+// =============================================================================
+
+// ListWorkReports GET /production/work-reports
+func (h *ProductionHandler) ListWorkReports(c *gin.Context) {
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
+	if page < 1 {
+		page = 1
+	}
+	if pageSize <= 0 || pageSize > 200 {
+		pageSize = 20
+	}
+
+	var (
+		reports []model.WorkReport
+		total   int64
+	)
+	db := h.db
+	if db == nil {
+		response.Error(c, http.StatusInternalServerError, 500, "production handler db not initialized")
+		return
+	}
+	q := db.WithContext(c.Request.Context()).Model(&model.WorkReport{})
+	if orderID := c.Query("order_id"); orderID != "" {
+		q = q.Where("order_id = ?", orderID)
+	}
+	if operator := c.Query("operator_id"); operator != "" {
+		q = q.Where("reported_by = ?", operator)
+	}
+	if status := c.Query("status"); status != "" {
+		q = q.Where("status = ?", status)
+	}
+	if err := q.Count(&total).Error; err != nil {
+		response.Error(c, http.StatusInternalServerError, 500, err.Error())
+		return
+	}
+	if err := q.Order("reported_at DESC").
+		Offset((page - 1) * pageSize).
+		Limit(pageSize).
+		Find(&reports).Error; err != nil {
+		response.Error(c, http.StatusInternalServerError, 500, err.Error())
+		return
+	}
+	response.OK(c, gin.H{
+		"items": reports,
+		"total": total,
+		"page":  page,
+		"page_size": pageSize,
+	})
+}
+
+// CreateWorkReport POST /production/work-reports
+func (h *ProductionHandler) CreateWorkReport(c *gin.Context) {
+	var req struct {
+		OrderID      string `json:"order_id" binding:"required"`
+		OperationSeq int    `json:"operation_seq"`
+		Qty          int    `json:"qty" binding:"required"`
+		Remark       string `json:"remark"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, err.Error())
+		return
+	}
+	uid, _ := middleware.GetUserID(c)
+	var uidModel model.ID
+	if uid != "" {
+		uidModel = model.ID(uid)
+	}
+	report, err := h.svc.ReportWork(c.Request.Context(), prodsvc.WorkReportInput{
+		OrderID:      model.ID(req.OrderID),
+		OperationSeq: req.OperationSeq,
+		Qty:          req.Qty,
+		Remark:       req.Remark,
+		UserID:       uidModel,
+	})
+	if err != nil {
+		writeProdErr(c, err)
+		return
+	}
+	response.OK(c, report)
+}
+
+// GetWorkReport GET /production/work-reports/:id
+func (h *ProductionHandler) GetWorkReport(c *gin.Context) {
+	id := c.Param("id")
+	var report model.WorkReport
+	db := h.db
+	if db == nil {
+		response.Error(c, http.StatusInternalServerError, 500, "production handler db not initialized")
+		return
+	}
+	if err := db.WithContext(c.Request.Context()).First(&report, "id = ?", id).Error; err != nil {
+		response.Error(c, http.StatusNotFound, 404, "work report not found")
+		return
+	}
+	response.OK(c, report)
 }

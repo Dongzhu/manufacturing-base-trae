@@ -21,7 +21,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("查询 boms 表结构失败: %v", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	fmt.Println("boms 表字段:")
 	for rows.Next() {

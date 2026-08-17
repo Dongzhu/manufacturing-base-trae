@@ -39,6 +39,31 @@ func (s *AuditLogService) Record(ctx context.Context, in RecordInput) error {
 	return s.RecordTx(ctx, s.db, in)
 }
 
+// RecordWithTx 在指定事务中记录审计日志
+// 用于确保审计日志与业务操作在同一事务中
+func (s *AuditLogService) RecordWithTx(tx *gorm.DB, in RecordInput) error {
+	log := model.BOMGuardOperationLog{
+		ID:         string(model.NewUUID()),
+		SessionID:  in.SessionID,
+		ActorID:    in.ActorID,
+		Action:     in.Action,
+		EntityType: in.EntityType,
+		EntityID:   in.EntityID,
+		BOMID:      in.BOMID,
+		BOMScope:   in.BOMScope,
+		Result:     in.Result,
+		ErrorMsg:   in.ErrorMsg,
+		IP:         in.IP,
+		UserAgent:  in.UserAgent,
+		CreatedAt:  nowUTC(),
+	}
+	if in.Payload != nil {
+		b, _ := json.Marshal(in.Payload)
+		log.Payload = b
+	}
+	return tx.Create(&log).Error
+}
+
 // RecordTx
 func (s *AuditLogService) RecordTx(ctx context.Context, tx *gorm.DB, in RecordInput) error {
 	log := model.BOMGuardOperationLog{

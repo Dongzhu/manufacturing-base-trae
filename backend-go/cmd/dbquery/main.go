@@ -46,7 +46,7 @@ func main() {
 		fmt.Printf("Exec OK, rows affected: %d\n", affected)
 		return
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	columns, _ := rows.Columns()
 	if len(columns) == 0 {

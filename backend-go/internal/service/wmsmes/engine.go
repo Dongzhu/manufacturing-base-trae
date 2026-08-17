@@ -1360,48 +1360,187 @@ func (e *Engine) GetProductionStats(lineCode string, days int) ([]ProductionDail
 	var results []ProductionDailyStats
 	now := time.Now()
 
+	// 一次性预聚合 SN 过站记录（按日期、操作类型、状态分组），避免对每天重复查询
+	type snAggRow struct {
+		Day         time.Time
+		OperationCode string
+		PassStatus  string
+		Count       int64
+	}
+	var snAgg []snAggRow
+	snStart := now.AddDate(0, 0, -days+1)
+	snStart = time.Date(snStart.Year(), snStart.Month(), snStart.Day(), 0, 0, 0, 0, snStart.Location())
+	snEnd := time.Date(now.Year(), now.Month(), now.Day(), 23, 59, 59, 999999999, now.Location())
+
+	snBase := e.db.Model(&model.SNPassingRecord{}).
+		Select("DATE(created_at) as day, operation_code, pass_status, COUNT(*) as count").
+		Where("created_at >= ? AND created_at <= ?", snStart, snEnd).
+		Group("DATE(created_at), operation_code, pass_status")
+	if lineCode != "" {
+		snBase = snBase.Where("line_code = ?", lineCode)
+	}
+	if err := snBase.Scan(&snAgg).Error; err != nil {
+		return nil, err
+	}
+
+	// SN 过站记录按"日期+操作类型"分组缓存：方便后续 O(1) 查询
+	type snDayOpKey struct {
+		Day           time.Time
+		OperationCode string
+	}
+	snByDayOp := make(map[snDayOpKey][]snAggRow)
+	for _, r := range snAgg {
+		snByDayOp[snDayOpKey{Day: r.Day, OperationCode: r.OperationCode}] = append(
+			snByDayOp[snDayOpKey{Day: r.Day, OperationCode: r.OperationCode}], r)
+	}
+
+	// 一次性预聚合生产工单（按 created_at 聚合），用于 SN 过站为空时回退
+	// 注：生产工单的 start_date 经常是计划日期，可能与实际开工日不一致；用 created_at 更贴近"近期生产统计"的真实业务语义
+	type poAggRow struct {
+		Day         time.Time
+		PlannedQty  int64
+		ActualQty   int64
+		Status      string
+	}
+	var poAgg []poAggRow
+	poBase := e.db.Model(&model.ProductionOrder{}).
+		Select("DATE(created_at) as day, SUM(planned_qty) as planned_qty, SUM(actual_qty) as actual_qty, status").
+		Where("created_at IS NOT NULL AND created_at >= ? AND created_at <= ?", snStart, snEnd).
+		Group("DATE(created_at), status")
+	// 注：production_orders 表在生产环境中可能没有 line_code 字段，因此暂不按产线过滤
+	_ = poBase.Scan(&poAgg).Error // 允许回退失败不影响主流程
+
+	// 一次性预聚合质检记录（按日期分组）
+	type qiAggRow struct {
+		Day         time.Time
+		Result      string
+		DefectCount int64
+	}
+	var qiAgg []qiAggRow
+	// 注：production_orders 没有 line_code 字段，暂不按产线过滤质检记录
+	qiBase := e.db.Model(&model.QualityInspection{}).
+		Select("DATE(inspection_date) as day, result, SUM(COALESCE(defect_count,0)) as defect_count").
+		Where("inspection_date IS NOT NULL AND inspection_date >= ? AND inspection_date <= ?", snStart, snEnd).
+		Group("DATE(inspection_date), result")
+	_ = qiBase.Scan(&qiAgg).Error
+
+	// 一次性预聚合设备报警
+	type alarmAggRow struct {
+		Day   time.Time
+		Count int64
+	}
+	var alarmAgg []alarmAggRow
+	alarmBase := e.db.Model(&model.EquipmentRecord{}).
+		Select("DATE(collected_at) as day, COUNT(*) as count").
+		Where("status = ? AND collected_at >= ? AND collected_at <= ?", model.EquipmentStatusAlarm, snStart, snEnd).
+		Group("DATE(collected_at)")
+	// 注：equipment_records 通过 workstations 关联 line_code（若产线过滤生效）
+	if lineCode != "" {
+		alarmBase = alarmBase.Where("workstation IN (SELECT workstation FROM workstations WHERE line_code = ?)", lineCode)
+	}
+	_ = alarmBase.Scan(&alarmAgg).Error
+
+	// 查询首末工序编码（用于按工序编码匹配"投入/产出"）
+	firstOp := e.getFirstRequiredOperation()
+	lastOp := e.getLastRequiredOperation()
+
+	// 判断是否使用 SN 过站记录：当总记录数 > 0 时认为 SN 链路已启用
+	useSN := len(snAgg) > 0
+
 	for i := days - 1; i >= 0; i-- {
 		dayStart := time.Date(now.Year(), now.Month(), now.Day()-i, 0, 0, 0, 0, now.Location())
-		dayEnd := dayStart.Add(24 * time.Hour)
 
 		stat := ProductionDailyStats{
 			Date:     dayStart.Format("2006-01-02"),
 			LineCode: lineCode,
 		}
 
-		passQ := e.db.Model(&model.SNPassingRecord{}).Where("pass_status = ? AND created_at >= ? AND created_at < ?", model.PassStatusPass, dayStart, dayEnd)
-		failQ := e.db.Model(&model.SNPassingRecord{}).Where("pass_status IN ? AND created_at >= ? AND created_at < ?", []string{model.PassStatusFail, model.PassStatusRework}, dayStart, dayEnd)
-		scrapQ := e.db.Model(&model.SNPassingRecord{}).Where("pass_status = ? AND created_at >= ? AND created_at < ?", model.PassStatusScrap, dayStart, dayEnd)
+		if useSN {
+			// 真实过站数据：按首末工序统计
+			if firstOp != nil {
+				for _, r := range snByDayOp[snDayOpKey{Day: dayStart, OperationCode: firstOp.OperationCode}] {
+					if r.PassStatus == model.PassStatusPass {
+						stat.InputCount += r.Count
+					}
+				}
+			} else {
+				// 无工序配置时，按所有 pass 记录汇总
+				for _, r := range snAgg {
+					if !r.Day.Equal(dayStart) {
+						continue
+					}
+					if r.PassStatus == model.PassStatusPass {
+						stat.InputCount += r.Count
+					}
+				}
+			}
+			if lastOp != nil {
+				for _, r := range snByDayOp[snDayOpKey{Day: dayStart, OperationCode: lastOp.OperationCode}] {
+					if r.PassStatus == model.PassStatusPass {
+						stat.OutputCount += r.Count
+					}
+				}
+			} else if firstOp == nil {
+				for _, r := range snAgg {
+					if !r.Day.Equal(dayStart) {
+						continue
+					}
+					if r.PassStatus == model.PassStatusPass {
+						stat.OutputCount += r.Count
+					}
+				}
+			}
 
-		if lineCode != "" {
-			passQ = passQ.Where("line_code = ?", lineCode)
-			failQ = failQ.Where("line_code = ?", lineCode)
-			scrapQ = scrapQ.Where("line_code = ?", lineCode)
+			// 不良 / 返修 / 报废
+			for _, r := range snAgg {
+				if !r.Day.Equal(dayStart) {
+					continue
+				}
+				switch r.PassStatus {
+				case model.PassStatusFail:
+					stat.DefectCount += r.Count
+				case model.PassStatusRework:
+					stat.ReworkCount += r.Count
+					stat.DefectCount += r.Count
+				case model.PassStatusScrap:
+					stat.ScrapCount += r.Count
+				}
+			}
 		}
 
-		firstOp := e.getFirstRequiredOperation()
-		lastOp := e.getLastRequiredOperation()
-		if firstOp != nil {
-			passQ.Where("operation_code = ?", firstOp.OperationCode).Count(&stat.InputCount)
-		}
-		if lastOp != nil {
-			e.db.Model(&model.SNPassingRecord{}).Where("pass_status = ? AND operation_code = ? AND created_at >= ? AND created_at < ?",
-				model.PassStatusPass, lastOp.OperationCode, dayStart, dayEnd).Count(&stat.OutputCount)
+		// 回退方案：当 SN 过站数据为空时，从生产工单的实际量统计投入/产出
+		if !useSN || (stat.InputCount == 0 && stat.OutputCount == 0) {
+			for _, r := range poAgg {
+				if !r.Day.Equal(dayStart) {
+					continue
+				}
+				stat.InputCount += r.PlannedQty
+				stat.OutputCount += r.ActualQty
+			}
 		}
 
-		failQ.Count(&stat.DefectCount)
-		failQ.Where("pass_status = ?", model.PassStatusRework).Count(&stat.ReworkCount)
-		scrapQ.Count(&stat.ScrapCount)
+		// 不良 / 返修 / 报废的二级回退：从质检记录统计
+		if !useSN && stat.DefectCount == 0 {
+			for _, r := range qiAgg {
+				if !r.Day.Equal(dayStart) {
+					continue
+				}
+				if r.Result == "fail" || r.Result == "failed" {
+					stat.DefectCount += r.DefectCount
+				}
+			}
+		}
 
 		if stat.InputCount > 0 {
 			stat.FirstPassYield = float64(stat.InputCount-stat.DefectCount) / float64(stat.InputCount) * 100
 		}
 
-		alarmQ := e.db.Model(&model.EquipmentRecord{}).Where("status = ? AND collected_at >= ? AND collected_at < ?", model.EquipmentStatusAlarm, dayStart, dayEnd)
-		if lineCode != "" {
-			alarmQ = alarmQ.Where("production_line_id = ?", lineCode)
+		// 设备报警：直接取预聚合结果
+		for _, r := range alarmAgg {
+			if r.Day.Equal(dayStart) {
+				stat.EquipmentAlarmCount += r.Count
+			}
 		}
-		alarmQ.Count(&stat.EquipmentAlarmCount)
 
 		results = append(results, stat)
 	}

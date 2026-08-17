@@ -236,15 +236,15 @@ func (s *TemplateService) GenerateContractFromTemplate(ctx context.Context, temp
 		UserID:        input.CreatedBy,
 	}
 
-	contract, err := s.contractSvc.Create(ctx, contractInput)
+	contractResp, err := s.contractSvc.Create(ctx, contractInput)
 	if err != nil {
 		return nil, err
 	}
 
 	// 创建初始版本记录
 	version := model.ContractVersion{
-		ID:             model.ID(fmt.Sprintf("%s-V%d", contract.ID, 1)),
-		ContractID:     contract.ID,
+		ID:             model.ID(fmt.Sprintf("%s-V%d", contractResp.ID, 1)),
+		ContractID:     contractResp.ID,
 		VersionNumber:  1,
 		VersionContent: content,
 		ChangeSummary:  "从模板生成",
@@ -258,7 +258,7 @@ func (s *TemplateService) GenerateContractFromTemplate(ctx context.Context, temp
 		return nil, err
 	}
 
-	return contract, nil
+	return &contractResp.Contract, nil
 }
 
 // VersionService 合同版本管理服务

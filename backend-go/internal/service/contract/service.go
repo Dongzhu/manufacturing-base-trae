@@ -23,6 +23,18 @@ import (
 var ErrNotFound = errors.New("记录不存在")
 var ErrInvalidTransition = errors.New("状态流转不合法")
 
+// ContractResponse 增强的合同响应结构
+type ContractResponse struct {
+	model.Contract
+	// 预填充的可读字段名称
+	ProjectName   string `json:"project_name,omitempty"`    // 项目名称
+	BatchName     string `json:"batch_name,omitempty"`      // 批次名称
+	CreatorName   string `json:"creator_name,omitempty"`    // 创建人名称
+	PartyName     string `json:"party_name,omitempty"`     // 签约方名称
+	MaterialName  string `json:"material_name,omitempty"`   // 物料名称
+	ReferenceName string `json:"reference_name,omitempty"` // 关联对象名称
+}
+
 type Service struct {
 	db          *gorm.DB
 	trace       *trace.Service
@@ -33,6 +45,80 @@ type Service struct {
 
 func NewService(db *gorm.DB, traceSvc *trace.Service, c *cache.Cache) *Service {
 	return &Service{db: db, trace: traceSvc, cache: c}
+}
+
+// EnrichContractResponse 将 Contract 转换为 ContractResponse，填充可读字段
+func (s *Service) EnrichContractResponse(c *model.Contract) *ContractResponse {
+	resp := &ContractResponse{Contract: *c}
+
+	// 填充项目名称
+	if c.ProjectID != nil {
+		var project model.Project
+		if err := s.db.Select("name").First(&project, "id = ?", c.ProjectID).Error; err == nil {
+			resp.ProjectName = project.Name
+		}
+	}
+
+	// 填充批次名称
+	if c.BatchID != nil {
+		var batch model.GoodsBatch
+		if err := s.db.Select("lot_no").First(&batch, "id = ?", c.BatchID).Error; err == nil {
+			resp.BatchName = batch.LotNo
+		}
+	}
+
+	// 填充创建人名称
+	if c.CreatedBy != nil {
+		var user model.User
+		if err := s.db.Select("display_name").First(&user, "id = ?", c.CreatedBy).Error; err == nil {
+			resp.CreatorName = user.DisplayName
+		}
+	}
+
+	// 填充签约方名称（从关联表获取）
+	if len(c.Parties) > 0 {
+		resp.PartyName = c.Parties[0].PartyName
+	}
+
+	// 填充物料名称
+	if c.MaterialID != nil {
+		var material model.Material
+		if err := s.db.Select("name").First(&material, "id = ?", c.MaterialID).Error; err == nil {
+			resp.MaterialName = material.Name
+		}
+	}
+
+	// 填充关联对象名称
+	if c.ReferenceID != nil && c.ReferenceType != "" {
+		switch c.ReferenceType {
+		case "project":
+			var project model.Project
+			if err := s.db.Select("name").First(&project, "id = ?", c.ReferenceID).Error; err == nil {
+				resp.ReferenceName = project.Name
+			}
+		case "purchase_order":
+			var po model.PurchaseOrder
+			if err := s.db.Select("purchase_order_no").First(&po, "id = ?", c.ReferenceID).Error; err == nil {
+				resp.ReferenceName = po.PurchaseOrderNo
+			}
+		case "sales_order":
+			var so model.SalesOrder
+			if err := s.db.Select("sales_order_no").First(&so, "id = ?", c.ReferenceID).Error; err == nil {
+				resp.ReferenceName = so.SalesOrderNo
+			}
+		}
+	}
+
+	return resp
+}
+
+// EnrichContracts 批量填充合同的可读字段
+func (s *Service) EnrichContracts(contracts []model.Contract) []ContractResponse {
+	responses := make([]ContractResponse, len(contracts))
+	for i := range contracts {
+		responses[i] = *s.EnrichContractResponse(&contracts[i])
+	}
+	return responses
 }
 
 type ListQuery struct {
@@ -67,7 +153,7 @@ func (s *Service) invalidateCache(ctx context.Context) {
 	s.cache.InvalidatePrefixes(ctx, "contracts:", cachekeys.Prefix+"dashboard:summary:")
 }
 
-func (s *Service) List(ctx context.Context, q ListQuery) (*query.Result[model.Contract], error) {
+func (s *Service) List(ctx context.Context, q ListQuery) (*query.Result[ContractResponse], error) {
 	query.NormalizePage(&q.Page)
 	dbq := s.db.WithContext(ctx).Model(&model.Contract{})
 	if q.Status != "" {
@@ -94,10 +180,12 @@ func (s *Service) List(ctx context.Context, q ListQuery) (*query.Result[model.Co
 	}
 	var items []model.Contract
 	offset := (q.Page.Page - 1) * q.Page.PageSize
-	if err := dbq.Order("created_at DESC").Offset(offset).Limit(q.Page.PageSize).Find(&items).Error; err != nil {
+	if err := dbq.Preload("Parties").Order("created_at DESC").Offset(offset).Limit(q.Page.PageSize).Find(&items).Error; err != nil {
 		return nil, err
 	}
-	return &query.Result[model.Contract]{Items: items, Total: total, Page: q.Page.Page, PageSize: q.Page.PageSize}, nil
+	// 填充可读字段
+	responses := s.EnrichContracts(items)
+	return &query.Result[ContractResponse]{Items: responses, Total: total, Page: q.Page.Page, PageSize: q.Page.PageSize}, nil
 }
 
 // applyContractSearch 在合同列表上应用搜索条件，覆盖：
@@ -176,16 +264,16 @@ func (s *Service) applyViewFilter(dbq *gorm.DB, view string) *gorm.DB {
 	}
 }
 
-func (s *Service) Get(ctx context.Context, id model.ID) (*model.Contract, error) {
+func (s *Service) Get(ctx context.Context, id model.ID) (*ContractResponse, error) {
 	var c model.Contract
-	err := s.db.WithContext(ctx).First(&c, "id = ?", id).Error
+	err := s.db.WithContext(ctx).Preload("Parties").First(&c, "id = ?", id).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, ErrNotFound
 		}
 		return nil, err
 	}
-	return &c, nil
+	return s.EnrichContractResponse(&c), nil
 }
 
 type CreateInput struct {
@@ -208,7 +296,7 @@ type CreateInput struct {
 	UserID        model.ID
 }
 
-func (s *Service) Create(ctx context.Context, in CreateInput) (*model.Contract, error) {
+func (s *Service) Create(ctx context.Context, in CreateInput) (*ContractResponse, error) {
 	currency := in.Currency
 	if currency == "" {
 		currency = "CNY"
@@ -255,7 +343,8 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (*model.Contract, 
 		},
 	})
 	s.invalidateCache(ctx)
-	return &c, nil
+	// 填充可读字段后返回
+	return s.EnrichContractResponse(&c), nil
 }
 
 type UpdateInput struct {
@@ -266,7 +355,7 @@ type UpdateInput struct {
 	Remark        *string
 }
 
-func (s *Service) Update(ctx context.Context, id model.ID, in UpdateInput) (*model.Contract, error) {
+func (s *Service) Update(ctx context.Context, id model.ID, in UpdateInput) (*ContractResponse, error) {
 	c, err := s.Get(ctx, id)
 	if err != nil {
 		return nil, err
@@ -315,7 +404,7 @@ func (s *Service) Delete(ctx context.Context, id model.ID) error {
 	return nil
 }
 
-func (s *Service) Transition(ctx context.Context, id model.ID, action string, userID model.ID) (*model.Contract, error) {
+func (s *Service) Transition(ctx context.Context, id model.ID, action string, userID model.ID) (*ContractResponse, error) {
 	newStatus, ok := contractdomain.ActionToStatus(action)
 	if !ok {
 		return nil, errors.New("未知操作")

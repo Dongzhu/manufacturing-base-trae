@@ -29,8 +29,21 @@ var bomBackupTables = []string{
 	"bom_items",
 	"bom_subsystems",
 	"bom_item_substitutes",
+	"bom_item_processes",
+	"bom_versions",
 	"bom_inheritances",
 	"bom_assemblies",
+	"bom_overrides",
+	"bom_routes",
+	"bom_route_operations",
+	"bom_operation_materials",
+	"bom_changes",
+	"bom_change_items",
+	"bom_installation_points",
+	"bom_point_devices",
+	"bom_where_used",
+	"bom_cost_breakdown",
+	"bom_item_models",
 }
 
 // CreateBackupInput

@@ -28,7 +28,7 @@ func main() {
 		fmt.Printf("查询失败: %v\n", err)
 		return
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	for rows.Next() {
 		var contractID, projectID, projectCode, projectName sql.NullString
@@ -52,7 +52,7 @@ func main() {
 		fmt.Printf("查询失败: %v\n", err)
 		return
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	for rows.Next() {
 		var count int
 		rows.Scan(&count)

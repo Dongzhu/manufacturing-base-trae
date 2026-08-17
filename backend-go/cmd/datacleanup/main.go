@@ -44,7 +44,7 @@ func cleanupSuppliers() {
 		log.Printf("查询suppliers失败: %v", err)
 		return
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var garbageIDs []string
 	var validDeletedIDs []string

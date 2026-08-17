@@ -27,6 +27,38 @@ import (
 var ErrNotFound = errors.New("记录不存在")
 var ErrInvalidTransition = errors.New("状态流转不合法")
 
+// SalesOrderResponse 增强的销售订单响应结构
+type SalesOrderResponse struct {
+	model.SalesOrder
+	// 预填充的可读字段名称
+	CustomerName   string `json:"customer_name,omitempty"`   // 客户名称
+	ProjectName   string `json:"project_name,omitempty"`   // 项目名称
+	BatchName     string `json:"batch_name,omitempty"`    // 批次名称
+	CreatorName   string `json:"creator_name,omitempty"`  // 创建人名称
+	MaterialNames string `json:"material_names,omitempty"` // 物料名称列表
+}
+
+// ShipmentResponse 增强的发货单响应结构
+type ShipmentResponse struct {
+	model.Shipment
+	// 预填充的可读字段名称
+	SalesOrderNo    string `json:"sales_order_no,omitempty"`    // 销售订单号
+	CustomerName    string `json:"customer_name,omitempty"`     // 客户名称
+	ProjectName     string `json:"project_name,omitempty"`     // 项目名称
+	CreatorName     string `json:"creator_name,omitempty"`     // 创建人名称
+}
+
+// DeliveryReceiptResponse 增强的收货单响应结构
+type DeliveryReceiptResponse struct {
+	model.DeliveryReceipt
+	// 预填充的可读字段名称
+	ShipmentNo     string `json:"shipment_no,omitempty"`     // 发货单号
+	CustomerName   string `json:"customer_name,omitempty"`   // 客户名称
+	ProjectName    string `json:"project_name,omitempty"`    // 项目名称
+	ReceiverName   string `json:"receiver_name,omitempty"`   // 收货人名称
+	CreatorName    string `json:"creator_name,omitempty"`    // 创建人名称
+}
+
 var transitions = map[string][]string{
 	"created":    {"picking", "shipped", "cancelled"},
 	"picking":    {"shipped", "cancelled"},
@@ -67,6 +99,152 @@ func (s *Service) SetContractService(cs *contract.Service) {
 
 func (s *Service) SetStateGuard(g *stateguard.Guard) {
 	s.states = g
+}
+
+// EnrichSalesOrderResponse 填充销售订单的可读字段
+func (s *Service) EnrichSalesOrderResponse(so *model.SalesOrder) *SalesOrderResponse {
+	resp := &SalesOrderResponse{SalesOrder: *so}
+
+	// 填充客户名称
+	if so.CustomerID != "" {
+		var customer model.Customer
+		if err := s.db.Select("name").First(&customer, "id = ?", so.CustomerID).Error; err == nil {
+			resp.CustomerName = customer.Name
+		}
+	}
+
+	// 填充项目名称
+	if so.ProjectID != nil && *so.ProjectID != "" {
+		var project model.Project
+		if err := s.db.Select("name").First(&project, "id = ?", so.ProjectID).Error; err == nil {
+			resp.ProjectName = project.Name
+		}
+	}
+
+	// 填充批次名称
+	if so.BatchID != nil {
+		var batch model.GoodsBatch
+		if err := s.db.Select("lot_no").First(&batch, "id = ?", so.BatchID).Error; err == nil {
+			resp.BatchName = batch.LotNo
+		}
+	}
+
+	// 填充创建人名称
+	if so.CreatedBy != nil {
+		var user model.User
+		if err := s.db.Select("display_name").First(&user, "id = ?", so.CreatedBy).Error; err == nil {
+			resp.CreatorName = user.DisplayName
+		}
+	}
+
+	return resp
+}
+
+// EnrichShipmentResponse 填充发货单的可读字段
+func (s *Service) EnrichShipmentResponse(sh *model.Shipment) *ShipmentResponse {
+	resp := &ShipmentResponse{Shipment: *sh}
+
+	// 填充销售订单号
+	if sh.SalesOrderID != nil {
+		var so model.SalesOrder
+		if err := s.db.Select("sales_order_no").First(&so, "id = ?", sh.SalesOrderID).Error; err == nil {
+			resp.SalesOrderNo = so.SalesOrderNo
+		}
+	}
+
+	// 填充客户名称（从销售订单获取）
+	if sh.SalesOrderID != nil {
+		var so model.SalesOrder
+		if err := s.db.Select("customer_id").First(&so, "id = ?", sh.SalesOrderID).Error; err == nil {
+			if so.CustomerID != "" {
+				var customer model.Customer
+				if err := s.db.Select("name").First(&customer, "id = ?", so.CustomerID).Error; err == nil {
+					resp.CustomerName = customer.Name
+				}
+			}
+		}
+	}
+
+	// 填充项目名称
+	if sh.ProjectID != nil {
+		var project model.Project
+		if err := s.db.Select("name").First(&project, "id = ?", sh.ProjectID).Error; err == nil {
+			resp.ProjectName = project.Name
+		}
+	}
+
+	// 填充创建人名称
+	if sh.CreatedBy != nil {
+		var user model.User
+		if err := s.db.Select("display_name").First(&user, "id = ?", sh.CreatedBy).Error; err == nil {
+			resp.CreatorName = user.DisplayName
+		}
+	}
+
+	return resp
+}
+
+// EnrichDeliveryReceiptResponse 填充收货单的可读字段
+func (s *Service) EnrichDeliveryReceiptResponse(dr *model.DeliveryReceipt) *DeliveryReceiptResponse {
+	resp := &DeliveryReceiptResponse{DeliveryReceipt: *dr}
+
+	// 填充发货单号
+	if dr.ShipmentID != "" {
+		var shipment model.Shipment
+		if err := s.db.Select("tracking_no").First(&shipment, "id = ?", dr.ShipmentID).Error; err == nil {
+			resp.ShipmentNo = shipment.TrackingNo
+		}
+	}
+
+	// 填充客户名称
+	if dr.CustomerID != nil && *dr.CustomerID != "" {
+		var customer model.Customer
+		if err := s.db.Select("name").First(&customer, "id = ?", *dr.CustomerID).Error; err == nil {
+			resp.CustomerName = customer.Name
+		}
+	}
+
+	// 填充项目名称
+	if dr.ProjectID != nil && *dr.ProjectID != "" {
+		var project model.Project
+		if err := s.db.Select("name").First(&project, "id = ?", dr.ProjectID).Error; err == nil {
+			resp.ProjectName = project.Name
+		}
+	}
+
+	// 填充收货人名称（签收回单使用 SignerName）
+	if dr.SignerName != "" {
+		resp.ReceiverName = dr.SignerName
+	}
+
+	return resp
+}
+
+// EnrichSalesOrders 批量填充销售订单
+func (s *Service) EnrichSalesOrders(orders []model.SalesOrder) []SalesOrderResponse {
+	responses := make([]SalesOrderResponse, len(orders))
+	for i := range orders {
+		responses[i] = *s.EnrichSalesOrderResponse(&orders[i])
+	}
+	return responses
+}
+
+// EnrichShipments 批量填充发货单
+func (s *Service) EnrichShipments(shipments []model.Shipment) []ShipmentResponse {
+	responses := make([]ShipmentResponse, len(shipments))
+	for i := range shipments {
+		responses[i] = *s.EnrichShipmentResponse(&shipments[i])
+	}
+	return responses
+}
+
+// EnrichDeliveryReceipts 批量填充收货单
+func (s *Service) EnrichDeliveryReceipts(receipts []model.DeliveryReceipt) []DeliveryReceiptResponse {
+	responses := make([]DeliveryReceiptResponse, len(receipts))
+	for i := range receipts {
+		responses[i] = *s.EnrichDeliveryReceiptResponse(&receipts[i])
+	}
+	return responses
 }
 
 func (s *Service) invalidateLogisticsCache(ctx context.Context) {
@@ -728,12 +906,12 @@ func (s *Service) CreateSalesOrder(ctx context.Context, in CreateSalesOrderInput
 	return &result, nil
 }
 
-func (s *Service) ListSalesOrders(ctx context.Context, q query.Page) (*query.Result[model.SalesOrder], error) {
+func (s *Service) ListSalesOrders(ctx context.Context, q query.Page) (*query.Result[SalesOrderResponse], error) {
 	if s.cache == nil {
 		return s.listSalesOrdersDB(ctx, q)
 	}
 	key := cachekeys.SalesOrdersList(q.Page, q.PageSize, q.Status, q.Search, q.ProjectID, q.BatchID, q.CorrelationID)
-	var result query.Result[model.SalesOrder]
+	var result query.Result[SalesOrderResponse]
 	err := s.cache.GetJSON(ctx, key, &result, cache.TTLList, func() ([]byte, error) {
 		r, err := s.listSalesOrdersDB(ctx, q)
 		if err != nil {
@@ -747,7 +925,7 @@ func (s *Service) ListSalesOrders(ctx context.Context, q query.Page) (*query.Res
 	return &result, nil
 }
 
-func (s *Service) listSalesOrdersDB(ctx context.Context, q query.Page) (*query.Result[model.SalesOrder], error) {
+func (s *Service) listSalesOrdersDB(ctx context.Context, q query.Page) (*query.Result[SalesOrderResponse], error) {
 	query.NormalizePage(&q)
 	dbq := s.db.WithContext(ctx).Model(&model.SalesOrder{}).Preload("Customer")
 	if q.Status != "" {
@@ -763,7 +941,9 @@ func (s *Service) listSalesOrdersDB(ctx context.Context, q query.Page) (*query.R
 	if err := dbq.Order("created_at DESC").Offset(offset).Limit(q.PageSize).Find(&items).Error; err != nil {
 		return nil, err
 	}
-	return &query.Result[model.SalesOrder]{Items: items, Total: total, Page: q.Page, PageSize: q.PageSize}, nil
+	// 填充可读字段
+	responses := s.EnrichSalesOrders(items)
+	return &query.Result[SalesOrderResponse]{Items: responses, Total: total, Page: q.Page, PageSize: q.PageSize}, nil
 }
 
 type UpdateSalesOrderInput struct {
@@ -775,7 +955,7 @@ type UpdateSalesOrderInput struct {
 	}
 }
 
-func (s *Service) UpdateSalesOrder(ctx context.Context, orderID model.ID, in UpdateSalesOrderInput) (*model.SalesOrder, error) {
+func (s *Service) UpdateSalesOrder(ctx context.Context, orderID model.ID, in UpdateSalesOrderInput) (*SalesOrderResponse, error) {
 	order, err := s.GetSalesOrder(ctx, orderID)
 	if err != nil {
 		return nil, err
@@ -838,7 +1018,7 @@ func (s *Service) DeleteSalesOrder(ctx context.Context, orderID model.ID) error 
 	return nil
 }
 
-func (s *Service) GetSalesOrder(ctx context.Context, id model.ID) (*model.SalesOrder, error) {
+func (s *Service) GetSalesOrder(ctx context.Context, id model.ID) (*SalesOrderResponse, error) {
 	var order model.SalesOrder
 	err := s.db.WithContext(ctx).
 		Preload("Customer").
@@ -851,10 +1031,10 @@ func (s *Service) GetSalesOrder(ctx context.Context, id model.ID) (*model.SalesO
 		}
 		return nil, err
 	}
-	return &order, nil
+	return s.EnrichSalesOrderResponse(&order), nil
 }
 
-func (s *Service) TransitionSalesOrder(ctx context.Context, orderID model.ID, action string, userID model.ID) (*model.SalesOrder, error) {
+func (s *Service) TransitionSalesOrder(ctx context.Context, orderID model.ID, action string, userID model.ID) (*SalesOrderResponse, error) {
 	newStatus, ok := salesorder.ActionToStatus(action)
 	if !ok {
 		return nil, errors.New("未知操作")
@@ -894,7 +1074,7 @@ func (s *Service) TransitionSalesOrder(ctx context.Context, orderID model.ID, ac
 	s.invalidateLogisticsCache(ctx)
 	if newStatus == "confirmed" && s.contract != nil {
 		if fullOrder, err := s.GetSalesOrder(ctx, orderID); err == nil {
-			_ = s.contract.EnsureFromSalesOrder(ctx, fullOrder, userID)
+			_ = s.contract.EnsureFromSalesOrder(ctx, &fullOrder.SalesOrder, userID)
 		}
 	}
 	return s.GetSalesOrder(ctx, orderID)

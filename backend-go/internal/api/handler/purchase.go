@@ -530,3 +530,104 @@ func (h *PurchaseHandler) SplitOrder(c *gin.Context) {
 	}
 	response.OK(c, order)
 }
+
+// =============== Order Item 独立 CRUD ===============
+
+func (h *PurchaseHandler) ListOrderItems(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效订单 ID")
+		return
+	}
+	items, err := h.svc.ListOrderItems(c.Request.Context(), id)
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, 500, err.Error())
+		return
+	}
+	response.OK(c, items)
+}
+
+func (h *PurchaseHandler) GetOrderItem(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效明细 ID")
+		return
+	}
+	item, err := h.svc.GetOrderItem(c.Request.Context(), id)
+	if err != nil {
+		writePurchaseErr(c, err)
+		return
+	}
+	response.OK(c, item)
+}
+
+func (h *PurchaseHandler) CreateOrderItem(c *gin.Context) {
+	var req model.PurchaseOrderItem
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, "请求参数无效")
+		return
+	}
+	if err := h.svc.CreateOrderItem(c.Request.Context(), &req); err != nil {
+		writePurchaseErr(c, err)
+		return
+	}
+	response.OK(c, req)
+}
+
+func (h *PurchaseHandler) UpdateOrderItem(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效明细 ID")
+		return
+	}
+	var req model.PurchaseOrderItem
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, "请求参数无效")
+		return
+	}
+	item, err := h.svc.UpdateOrderItem(c.Request.Context(), id, &req)
+	if err != nil {
+		writePurchaseErr(c, err)
+		return
+	}
+	response.OK(c, item)
+}
+
+func (h *PurchaseHandler) DeleteOrderItem(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效明细 ID")
+		return
+	}
+	if err := h.svc.DeleteOrderItem(c.Request.Context(), id); err != nil {
+		writePurchaseErr(c, err)
+		return
+	}
+	response.OK(c, map[string]bool{"ok": true})
+}
+
+type batchReceiveReq struct {
+	Receipts map[string]float64 `json:"receipts" binding:"required"`
+}
+
+func (h *PurchaseHandler) BatchReceiveItems(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效订单 ID")
+		return
+	}
+	var req batchReceiveReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, "请求参数无效")
+		return
+	}
+	receipts := map[model.ID]float64{}
+	for k, v := range req.Receipts {
+		receipts[model.NewID(k)] = v
+	}
+	if err := h.svc.BatchReceiveItems(c.Request.Context(), id, receipts); err != nil {
+		writePurchaseErr(c, err)
+		return
+	}
+	response.OK(c, map[string]bool{"ok": true})
+}

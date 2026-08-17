@@ -16,7 +16,7 @@ func newTestService(t *testing.T) (*Service, *gorm.DB) {
 	db := testutil.NewTestDB(t)
 	testutil.SeedRoles(t, db, [2]string{"admin", "管理员"}, [2]string{"user", "普通用户"})
 	jwt := jwtmgr.NewManagerWithRefresh("test-secret-key-1234567890", time.Hour, 7*24*time.Hour)
-	return NewService(db, jwt), db
+	return NewService(db, jwt, nil), db
 }
 
 func TestLogin_Success(t *testing.T) {
@@ -24,7 +24,7 @@ func TestLogin_Success(t *testing.T) {
 	testutil.SeedUserWithRoles(t, db, "admin", "password123", []string{"admin"})
 
 	ctx := context.Background()
-	result, err := svc.Login(ctx, "admin", "password123")
+	result, err := svc.Login(ctx, "admin", "password123", "")
 	if err != nil {
 		t.Fatalf("Login error: %v", err)
 	}
@@ -52,7 +52,7 @@ func TestLogin_InvalidPassword(t *testing.T) {
 	svc, db := newTestService(t)
 	testutil.SeedUserWithRoles(t, db, "admin", "password123", []string{"admin"})
 
-	_, err := svc.Login(context.Background(), "admin", "wrongpassword")
+	_, err := svc.Login(context.Background(), "admin", "wrongpassword", "")
 	if err != ErrInvalidCredentials {
 		t.Errorf("error = %v, want ErrInvalidCredentials", err)
 	}
@@ -61,7 +61,7 @@ func TestLogin_InvalidPassword(t *testing.T) {
 func TestLogin_UserNotFound(t *testing.T) {
 	svc, _ := newTestService(t)
 
-	_, err := svc.Login(context.Background(), "nonexistent", "password")
+	_, err := svc.Login(context.Background(), "nonexistent", "password", "")
 	if err != ErrInvalidCredentials {
 		t.Errorf("error = %v, want ErrInvalidCredentials", err)
 	}
@@ -72,7 +72,7 @@ func TestLogin_DisabledUser(t *testing.T) {
 	user := testutil.SeedUserWithRoles(t, db, "disabled", "password123", nil)
 	db.Model(&model.User{}).Where("id = ?", user.ID).Update("is_active", false)
 
-	_, err := svc.Login(context.Background(), "disabled", "password123")
+	_, err := svc.Login(context.Background(), "disabled", "password123", "")
 	if err != ErrUserDisabled {
 		t.Errorf("error = %v, want ErrUserDisabled", err)
 	}
@@ -82,7 +82,7 @@ func TestRefresh_Success(t *testing.T) {
 	svc, db := newTestService(t)
 	testutil.SeedUserWithRoles(t, db, "admin", "password123", []string{"admin"})
 
-	result, _ := svc.Login(context.Background(), "admin", "password123")
+	result, _ := svc.Login(context.Background(), "admin", "password123", "")
 
 	refreshed, err := svc.Refresh(context.Background(), result.RefreshToken)
 	if err != nil {
@@ -281,12 +281,12 @@ func TestUpdateUser_ChangePassword(t *testing.T) {
 		t.Fatalf("UpdateUser password error: %v", err)
 	}
 
-	_, err = svc.Login(context.Background(), "admin", "oldpassword")
+	_, err = svc.Login(context.Background(), "admin", "oldpassword", "")
 	if err != ErrInvalidCredentials {
 		t.Errorf("old password should fail: error = %v, want ErrInvalidCredentials", err)
 	}
 
-	_, err = svc.Login(context.Background(), "admin", "newpassword456")
+	_, err = svc.Login(context.Background(), "admin", "newpassword456", "")
 	if err != nil {
 		t.Errorf("login with new password error: %v", err)
 	}
@@ -343,7 +343,7 @@ func TestLogin_UpdatesLastLoginAt(t *testing.T) {
 	svc, db := newTestService(t)
 	testutil.SeedUserWithRoles(t, db, "admin", "password123", []string{"admin"})
 
-	_, err := svc.Login(context.Background(), "admin", "password123")
+	_, err := svc.Login(context.Background(), "admin", "password123", "")
 	if err != nil {
 		t.Fatalf("Login error: %v", err)
 	}

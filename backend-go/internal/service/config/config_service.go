@@ -15,8 +15,10 @@ import (
 
 // ConfigService 配置服务 - 从数据库读取系统配置并缓存
 type ConfigService struct {
-	db    *gorm.DB
-	cache sync.Map // 内存缓存
+	db     *gorm.DB
+	cache  sync.Map // 内存缓存
+	stopCh chan struct{}
+	stopOnce sync.Once
 }
 
 var (
@@ -27,7 +29,10 @@ var (
 // GetConfigService 获取配置服务单例
 func GetConfigService(db *gorm.DB) *ConfigService {
 	configServiceOnce.Do(func() {
-		configServiceInstance = &ConfigService{db: db}
+		configServiceInstance = &ConfigService{
+			db:     db,
+			stopCh: make(chan struct{}),
+		}
 		// 初始化时加载所有配置
 		configServiceInstance.loadAllConfigs(context.Background())
 	})
@@ -355,12 +360,24 @@ func (s *ConfigService) StartCacheRefresh(interval time.Duration) {
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 
-		for range ticker.C {
-			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
-			s.RefreshCache(ctx)
-			cancel()
+		for {
+			select {
+			case <-ticker.C:
+				ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+				s.RefreshCache(ctx)
+				cancel()
+			case <-s.stopCh:
+				return
+			}
 		}
 	}()
+}
+
+// Close 停止定时缓存刷新 goroutine，可安全调用多次
+func (s *ConfigService) Close() {
+	s.stopOnce.Do(func() {
+		close(s.stopCh)
+	})
 }
 
 // ========== 各模块 loader（启动时预加载常用配置） ==========

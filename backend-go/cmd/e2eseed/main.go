@@ -54,7 +54,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("list: %v", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	fmt.Println("\n当前用户列表：")
 	fmt.Println(strings.Repeat("-", 70))
 	fmt.Printf("%-38s %-15s %-30s\n", "ID", "USERNAME", "EMAIL")

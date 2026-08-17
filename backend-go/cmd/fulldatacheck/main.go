@@ -159,7 +159,7 @@ func getAllTables() []string {
 	if err != nil {
 		panic(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	var tables []string
 	for rows.Next() {
@@ -175,7 +175,7 @@ func getTableInfo(tableName string) TableInfo {
 	if err != nil {
 		return TableInfo{Name: tableName, Columns: map[string]ColumnInfo{}}
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	info := TableInfo{Name: tableName, Columns: make(map[string]ColumnInfo)}
 	for rows.Next() {

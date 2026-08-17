@@ -1,0 +1,6 @@
+2026/08/16 15:24:44 数据库连接健康检查通过
+2026/08/16 15:24:44 AutoMigrate 已跳过（默认关闭）。如需开发环境自动迁移：传入 --auto-migrate 或设置 AUTO_MIGRATE=1；生产环境请使用 cmd/migrate
+2026/08/16 15:24:44 cache: Redis 已连接
+2026/08/16 15:24:45 智造系统 Go 服务启动于 http://localhost:15055
+2026/08/16 15:24:45 警告: 生产环境未启用HTTPS，建议配置 TLS_CERT_FILE 和 TLS_KEY_FILE 环境变量
+2026/08/16 15:24:45 服务启动失败: listen tcp :15055: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.

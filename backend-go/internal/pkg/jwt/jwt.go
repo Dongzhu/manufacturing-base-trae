@@ -1,6 +1,7 @@
 package jwt
 
 import (
+	"context"
 	"errors"
 	"time"
 
@@ -26,6 +27,7 @@ type Manager struct {
 	secret        []byte
 	expire        time.Duration
 	refreshExpire time.Duration
+	revocation    RevocationStore
 }
 
 // NewManager 创建 JWT 管理器，refresh 过期时间默认为 access 的 7 倍。
@@ -48,6 +50,11 @@ func NewManagerWithRefresh(secret string, expire, refreshExpire time.Duration) *
 		refreshExpire = expire
 	}
 	return &Manager{secret: []byte(secret), expire: expire, refreshExpire: refreshExpire}
+}
+
+// SetRevocationStore 设置吊销存储，支持 JWT 主动吊销功能
+func (m *Manager) SetRevocationStore(store RevocationStore) {
+	m.revocation = store
 }
 
 // Sign 签发 access token。
@@ -79,6 +86,7 @@ func (m *Manager) signWithType(userID, username string, roles []string, tokenTyp
 }
 
 // Parse 解析 access token。refresh token 会被拒绝。
+// 如果设置了吊销存储，会检查 token 是否已被吊销。
 // 旧令牌（无 token_type claim）视为 access token，保持向后兼容。
 func (m *Manager) Parse(tokenStr string) (*Claims, error) {
 	claims, err := m.parse(tokenStr)
@@ -88,6 +96,23 @@ func (m *Manager) Parse(tokenStr string) (*Claims, error) {
 	if claims.TokenType == TokenTypeRefresh {
 		return nil, errors.New("refresh token cannot be used for access")
 	}
+	
+	// 检查黑名单
+	if m.revocation != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		defer cancel()
+		
+		// 检查 jti 是否在黑名单
+		if revoked, err := m.revocation.IsRevoked(ctx, claims.ID); err == nil && revoked {
+			return nil, errors.New("token has been revoked")
+		}
+		
+		// 检查用户级别吊销
+		if revoked, err := m.revocation.IsUserRevoked(ctx, claims.UserID, claims.ID, claims.IssuedAt.Time); err == nil && revoked {
+			return nil, errors.New("token has been revoked")
+		}
+	}
+	
 	return claims, nil
 }
 
@@ -100,7 +125,39 @@ func (m *Manager) ParseRefresh(tokenStr string) (*Claims, error) {
 	if claims.TokenType != TokenTypeRefresh {
 		return nil, errors.New("not a refresh token")
 	}
+	
+	// 检查黑名单
+	if m.revocation != nil {
+		ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+		defer cancel()
+		
+		if revoked, err := m.revocation.IsRevoked(ctx, claims.ID); err == nil && revoked {
+			return nil, errors.New("token has been revoked")
+		}
+		
+		if revoked, err := m.revocation.IsUserRevoked(ctx, claims.UserID, claims.ID, claims.IssuedAt.Time); err == nil && revoked {
+			return nil, errors.New("token has been revoked")
+		}
+	}
+	
 	return claims, nil
+}
+
+// Revoke 将指定 token 加入黑名单
+func (m *Manager) Revoke(ctx context.Context, claims *Claims) error {
+	if m.revocation == nil {
+		return nil
+	}
+	return m.revocation.Revoke(ctx, claims.ID, claims.ExpiresAt.Time)
+}
+
+// RevokeAllForUser 吊销用户所有 token
+func (m *Manager) RevokeAllForUser(ctx context.Context, userID string) error {
+	if m.revocation == nil {
+		return nil
+	}
+	// refresh token 最长7天，所以吊销7天足够
+	return m.revocation.RevokeAllForUser(ctx, userID, 7*24*time.Hour)
 }
 
 func (m *Manager) parse(tokenStr string) (*Claims, error) {

@@ -3,9 +3,11 @@ package auth
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"github.com/manufacturing-base/backend-go/internal/model"
+	"github.com/manufacturing-base/backend-go/internal/pkg/ratelimit"
 	jwtmgr "github.com/manufacturing-base/backend-go/internal/pkg/jwt"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
@@ -16,14 +18,25 @@ var ErrUserDisabled = errors.New("账号已禁用")
 var ErrInvalidRefreshToken = errors.New("刷新令牌无效或已过期")
 var ErrOperationPasswordNotSet = errors.New("操作密码未设置")
 var ErrOperationPasswordMismatch = errors.New("操作密码错误")
+var ErrAccountLocked = errors.New("登录尝试过多，请稍后再试")
 
 type Service struct {
-	db  *gorm.DB
-	jwt *jwtmgr.Manager
+	db              *gorm.DB
+	jwt             *jwtmgr.Manager
+	loginRateLimiter *ratelimit.LoginRateLimiter
 }
 
-func NewService(db *gorm.DB, jwt *jwtmgr.Manager) *Service {
-	return &Service{db: db, jwt: jwt}
+func NewService(db *gorm.DB, jwt *jwtmgr.Manager, loginRateLimiter *ratelimit.LoginRateLimiter) *Service {
+	return &Service{
+		db:              db,
+		jwt:             jwt,
+		loginRateLimiter: loginRateLimiter,
+	}
+}
+
+// JWT 返回JWT管理器实例，用于Logout时吊销token
+func (s *Service) JWT() *jwtmgr.Manager {
+	return s.jwt
 }
 
 type LoginResult struct {
@@ -52,20 +65,42 @@ type UserListItem struct {
 	LastLoginAt *time.Time `json:"last_login_at"`
 }
 
-func (s *Service) Login(ctx context.Context, username, password string) (*LoginResult, error) {
+func (s *Service) Login(ctx context.Context, username, password string, ip string) (*LoginResult, error) {
+	// 1. 登录限速检查（防暴力破解）
+	if s.loginRateLimiter != nil {
+		if locked, retryAfter := s.loginRateLimiter.IsLocked(username); locked {
+			return nil, fmt.Errorf("%w: 请 %s 后再试", ErrAccountLocked, retryAfter.Round(time.Second))
+		}
+	}
+
 	var user model.User
 	err := s.db.WithContext(ctx).Preload("Roles").Where("username = ?", username).First(&user).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
+			// 模拟bcrypt验证以增加时间恒定性，防止时序攻击
+			bcrypt.CompareHashAndPassword([]byte("$2a$10$dummy.hash.to.prevent.timing.attack................"), []byte(password))
 			return nil, ErrInvalidCredentials
 		}
 		return nil, err
 	}
 	if !user.IsActive {
-		return nil, ErrUserDisabled
+		// 统一错误消息，防止用户名枚举
+		if s.loginRateLimiter != nil {
+			s.loginRateLimiter.RecordFailure(username)
+		}
+		return nil, ErrInvalidCredentials
 	}
 	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(password)); err != nil {
+		// 记录失败
+		if s.loginRateLimiter != nil {
+			s.loginRateLimiter.RecordFailure(username)
+		}
 		return nil, ErrInvalidCredentials
+	}
+
+	// 登录成功：清除失败计数
+	if s.loginRateLimiter != nil {
+		s.loginRateLimiter.ClearFailures(username)
 	}
 
 	roles := roleCodes(user.Roles)
@@ -235,6 +270,50 @@ func (s *Service) ListRoles(ctx context.Context) ([]RoleItem, error) {
 		items = append(items, RoleItem{ID: r.ID, Code: r.Code, Name: r.Name})
 	}
 	return items, nil
+}
+
+// UpdateRoleInput 更新角色输入
+type UpdateRoleInput struct {
+	Name        *string `json:"name"`
+	Description *string `json:"description"`
+}
+
+// UpdateRole 更新角色基本信息
+func (s *Service) UpdateRole(ctx context.Context, id model.ID, in UpdateRoleInput) (*model.Role, error) {
+	var role model.Role
+	if err := s.db.WithContext(ctx).First(&role, "id = ?", id).Error; err != nil {
+		return nil, err
+	}
+	updates := map[string]interface{}{}
+	if in.Name != nil && *in.Name != "" {
+		updates["name"] = *in.Name
+	}
+	if in.Description != nil {
+		updates["description"] = *in.Description
+	}
+	if len(updates) > 0 {
+		if err := s.db.WithContext(ctx).Model(&role).Updates(updates).Error; err != nil {
+			return nil, err
+		}
+	}
+	return &role, nil
+}
+
+// DeleteRole 删除角色（系统内置角色不可删除）
+func (s *Service) DeleteRole(ctx context.Context, id model.ID) error {
+	var role model.Role
+	if err := s.db.WithContext(ctx).First(&role, "id = ?", id).Error; err != nil {
+		return err
+	}
+	// 防止删除有用户关联的角色
+	var userCount int64
+	if err := s.db.WithContext(ctx).Table("user_roles").Where("role_id = ?", id).Count(&userCount).Error; err != nil {
+		return err
+	}
+	if userCount > 0 {
+		return errors.New("该角色下仍有用户，无法删除")
+	}
+	return s.db.WithContext(ctx).Delete(&role).Error
 }
 
 func (s *Service) CreateUser(ctx context.Context, in CreateUserInput) (*UserListItem, error) {

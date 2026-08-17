@@ -302,7 +302,7 @@ func seedFieldDocument(t *testing.T, db *gorm.DB, doc model.FieldDocument) *mode
 			"total_items":         float64(20),
 		}
 	}
-	if err := doc.BeforeSave(); err != nil {
+	if err := doc.BeforeSave(nil); err != nil {
 		t.Fatalf("before save field doc: %v", err)
 	}
 	if err := db.Create(&doc).Error; err != nil {
@@ -312,7 +312,7 @@ func seedFieldDocument(t *testing.T, db *gorm.DB, doc model.FieldDocument) *mode
 	if err := db.First(&doc, "id = ?", doc.ID).Error; err != nil {
 		t.Fatalf("reload field document: %v", err)
 	}
-	_ = doc.AfterFind()
+	_ = doc.AfterFind(nil)
 	return &doc
 }
 

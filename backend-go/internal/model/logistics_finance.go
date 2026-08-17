@@ -472,3 +472,40 @@ type CashReceiptSummary struct {
 }
 
 func (CashReceiptSummary) TableName() string { return "cash_receipt_summaries" }
+
+// GoodsSettlement 货品结算
+type GoodsSettlement struct {
+	ID             ID         `gorm:"type:varchar(36);primaryKey" json:"id"`
+	SettlementNo   string     `gorm:"size:50;uniqueIndex;not null" json:"settlement_no"`
+	GoodsName      string     `gorm:"size:200;not null" json:"goods_name"`
+	Amount         float64    `gorm:"type:decimal(15,2);not null;default:0" json:"amount"`
+	Status         string     `gorm:"size:20;not null;default:draft" json:"status"` // draft/settled/cancelled
+	SettlementDate *time.Time `json:"settlement_date,omitempty"`
+	ProjectID      *ID        `gorm:"type:varchar(36);index" json:"project_id,omitempty"`
+	BatchID        *ID        `gorm:"type:varchar(36);index" json:"batch_id,omitempty"`
+	CorrelationID  *ID        `gorm:"type:varchar(36);index" json:"correlation_id,omitempty"`
+	Remark         string     `gorm:"size:500" json:"remark,omitempty"`
+	CreatedBy      *ID        `gorm:"type:varchar(36)" json:"created_by,omitempty"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+}
+
+func (GoodsSettlement) TableName() string { return "goods_settlements" }
+
+// ProjectSettlement 项目结算
+type ProjectSettlement struct {
+	ID             ID         `gorm:"type:varchar(36);primaryKey" json:"id"`
+	SettlementNo   string     `gorm:"size:50;uniqueIndex;not null" json:"settlement_no"`
+	ProjectName    string     `gorm:"size:200;not null" json:"project_name"`
+	ProjectID      *ID        `gorm:"type:varchar(36);index" json:"project_id,omitempty"`
+	Amount         float64    `gorm:"type:decimal(15,2);not null;default:0" json:"amount"`
+	Status         string     `gorm:"size:20;not null;default:draft" json:"status"`
+	SettlementDate *time.Time `json:"settlement_date,omitempty"`
+	CorrelationID  *ID        `gorm:"type:varchar(36);index" json:"correlation_id,omitempty"`
+	Remark         string     `gorm:"size:500" json:"remark,omitempty"`
+	CreatedBy      *ID        `gorm:"type:varchar(36)" json:"created_by,omitempty"`
+	CreatedAt      time.Time  `json:"created_at"`
+	UpdatedAt      time.Time  `json:"updated_at"`
+}
+
+func (ProjectSettlement) TableName() string { return "project_settlements" }

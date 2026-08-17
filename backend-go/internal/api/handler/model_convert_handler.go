@@ -147,7 +147,15 @@ func (h *ModelConvertHandler) Convert(c *gin.Context) {
 		return
 	}
 
-	if _, err := io.Copy(mustOpen(permanentPath), outputFile); err != nil {
+	dstFile, err := openFile(permanentPath)
+	if err != nil {
+		h.logger.Error("创建永久存储文件失败", zap.Error(err), zap.String("path", permanentPath))
+		response.Error(c, http.StatusInternalServerError, 500, "保存转换结果失败")
+		return
+	}
+	defer dstFile.Close()
+	if _, err := io.Copy(dstFile, outputFile); err != nil {
+		h.logger.Error("写入转换结果失败", zap.Error(err))
 		response.Error(c, http.StatusInternalServerError, 500, "保存转换结果失败")
 		return
 	}
@@ -175,13 +183,13 @@ func saveUploadedFile(src io.Reader, dst string) error {
 	return err
 }
 
-// mustOpen 打开或创建文件
-func mustOpen(path string) *os.File {
+// openFile 打开或创建文件，失败时返回 error 而非 panic
+func openFile(path string) (*os.File, error) {
 	f, err := os.Create(path)
 	if err != nil {
-		panic(err)
+		return nil, fmt.Errorf("创建文件失败 %s: %w", path, err)
 	}
-	return f
+	return f, nil
 }
 
 // convertModel 执行模型转换
@@ -218,8 +226,8 @@ func (h *ModelConvertHandler) convertModel(inputPath, outputPath, targetFormat s
 	// 	return fmt.Errorf("执行转换命令失败: %w", err)
 	// }
 
-	// 临时返回错误，提示需要配置转换工具
-	return fmt.Errorf("模型转换功能需要配置外部转换工具（如 Assimp 或 Aspose.CAD），请联系管理员配置 MODEL_CONVERTER_PATH")
+	// 外部命令执行尚未启用，返回友好提示
+	return fmt.Errorf("模型转换服务暂不可用：外部转换工具（Assimp/Aspose.CAD）尚未接入，请联系系统管理员完成配置后再试")
 }
 
 // DownloadConverted 下载转换后的文件

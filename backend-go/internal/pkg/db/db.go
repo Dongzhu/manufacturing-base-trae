@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strconv"
 	"time"
 
 	"gorm.io/driver/mysql"
@@ -39,6 +40,36 @@ func getSlowThreshold() time.Duration {
 	return d
 }
 
+// getMaxOpenConns 从环境变量 DB_MAX_OPEN_CONNS 读取最大打开连接数,默认 25
+func getMaxOpenConns() int {
+	return getEnvInt("DB_MAX_OPEN_CONNS", 25)
+}
+
+// getMaxIdleConns 从环境变量 DB_MAX_IDLE_CONNS 读取最大空闲连接数,默认 10
+func getMaxIdleConns() int {
+	return getEnvInt("DB_MAX_IDLE_CONNS", 10)
+}
+
+// getConnMaxLifetime 从环境变量 DB_CONN_MAX_LIFETIME 读取连接最大生命周期(秒),默认 3600 秒(1小时)
+func getConnMaxLifetime() time.Duration {
+	seconds := getEnvInt("DB_CONN_MAX_LIFETIME", 3600)
+	return time.Duration(seconds) * time.Second
+}
+
+// getEnvInt 读取环境变量为整数,若未设置或解析失败则返回默认值
+func getEnvInt(key string, defaultVal int) int {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return defaultVal
+	}
+	val, err := strconv.Atoi(raw)
+	if err != nil || val <= 0 {
+		log.Printf("db: 环境变量 %s 值 %q 无效,使用默认值 %d", key, raw, defaultVal)
+		return defaultVal
+	}
+	return val
+}
+
 func Connect(dsn string) (*gorm.DB, error) {
 	if dsn == "" {
 		return nil, fmt.Errorf("DB_DSN 未配置")
@@ -64,9 +95,9 @@ func Connect(dsn string) (*gorm.DB, error) {
 	if err != nil {
 		return nil, err
 	}
-	sqlDB.SetMaxOpenConns(25)
-	sqlDB.SetMaxIdleConns(10)
-	sqlDB.SetConnMaxLifetime(time.Hour)
+	sqlDB.SetMaxOpenConns(getMaxOpenConns())
+	sqlDB.SetMaxIdleConns(getMaxIdleConns())
+	sqlDB.SetConnMaxLifetime(getConnMaxLifetime())
 	return db, nil
 }
 

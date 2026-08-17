@@ -86,7 +86,7 @@ func InventoryTransactionsList(page, pageSize int, projectID, batchID, correlati
 }
 
 func WarehousesList() string {
-	return Prefix + "list:warehouses"
+	return Prefix + "list:warehouses:"
 }
 
 func InspectionsList(page, pageSize int, inspType, status, projectID, batchID, correlationID string) string {

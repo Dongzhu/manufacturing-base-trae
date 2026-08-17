@@ -3,6 +3,7 @@ package router
 import (
 	"context"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -10,6 +11,7 @@ import (
 	"github.com/manufacturing-base/backend-go/internal/api/middleware"
 	"github.com/manufacturing-base/backend-go/internal/config"
 	"github.com/manufacturing-base/backend-go/internal/pkg/cache"
+	"github.com/manufacturing-base/backend-go/internal/pkg/ratelimit"
 	jwtmgr "github.com/manufacturing-base/backend-go/internal/pkg/jwt"
 	"github.com/manufacturing-base/backend-go/internal/pkg/sandbox"
 	"github.com/manufacturing-base/backend-go/internal/pkg/stateguard"
@@ -26,6 +28,7 @@ import (
 	dataintegritysvc "github.com/manufacturing-base/backend-go/internal/service/dataintegrity"
 	dataiosvc "github.com/manufacturing-base/backend-go/internal/service/dataio"
 	docsvc "github.com/manufacturing-base/backend-go/internal/service/document"
+	eqsvc "github.com/manufacturing-base/backend-go/internal/service/equipment"
 	fieldsvc "github.com/manufacturing-base/backend-go/internal/service/field"
 	finsvc "github.com/manufacturing-base/backend-go/internal/service/finance"
 	invoicedesignsvc "github.com/manufacturing-base/backend-go/internal/service/invoicedesign"
@@ -33,6 +36,7 @@ import (
 	logsvc "github.com/manufacturing-base/backend-go/internal/service/logistics"
 	modelsrc "github.com/manufacturing-base/backend-go/internal/service/model_source"
 	ocrsvc "github.com/manufacturing-base/backend-go/internal/service/ocr"
+	procsvc "github.com/manufacturing-base/backend-go/internal/service/process"
 	prodsvc "github.com/manufacturing-base/backend-go/internal/service/production"
 	projsvc "github.com/manufacturing-base/backend-go/internal/service/project"
 	purchsvc "github.com/manufacturing-base/backend-go/internal/service/purchase"
@@ -55,18 +59,80 @@ type Deps struct {
 	Config config.Config
 	DB     *gorm.DB
 	Cache  *cache.Cache
+	Logger *zap.Logger // optional; if nil, defaults to zap.NewNop()
+}
+
+// shutdownHooks 存储需要在服务关闭时执行的清理函数（如停止 goroutine）
+var shutdownHooks []func()
+
+// Shutdown 执行所有已注册的清理钩子，停止后台 goroutine 防止泄漏
+func Shutdown() {
+	for _, hook := range shutdownHooks {
+		hook()
+	}
+	shutdownHooks = nil
+}
+
+// isDebugRoutesEnabled 安全检查：调试路由仅在完全受控的开发环境启用
+// 必须同时满足以下条件：
+// 1. GIN_MODE=debug（非生产模式）
+// 2. ENABLE_DEBUG_ROUTES=1（显式启用）
+// 3. 不在生产构建中（通过 GIN_MODE 检测）
+func isDebugRoutesEnabled() bool {
+	// 生产模式严格禁用
+	if gin.Mode() == gin.ReleaseMode {
+		return false
+	}
+	// 必须显式启用
+	if os.Getenv("ENABLE_DEBUG_ROUTES") != "1" {
+		return false
+	}
+	// 额外的安全检查：确保不是通过环境变量注入的恶意构建
+	ginMode := strings.ToLower(os.Getenv("GIN_MODE"))
+	if ginMode != "debug" && ginMode != "development" && ginMode != "test" {
+		return false
+	}
+	return true
 }
 
 func New(deps Deps) *gin.Engine {
 	gin.SetMode(gin.ReleaseMode)
+	if deps.Logger == nil {
+		deps.Logger = zap.NewNop()
+	}
 	r := gin.New()
-	r.Use(gin.Recovery(), middleware.CORS(), middleware.Trace(), middleware.SecurityHeaders(), middleware.InputValidation(), middleware.RateLimit(deps.Config.RateLimitMax, deps.Config.RateLimitWindow))
+
+	// 创建速率限制器并保存引用，以便 Shutdown 时停止其后台 goroutine
+	rateLimiter := middleware.NewRateLimiter(deps.Config.RateLimitMax, deps.Config.RateLimitWindow)
+	shutdownHooks = append(shutdownHooks, func() { rateLimiter.Stop() })
+
+	// 创建登录专用限速器（防暴力破解）
+	loginRateLimiter := ratelimit.NewLoginRateLimiter()
+
+	r.Use(gin.Recovery(), middleware.CORS(), middleware.CSRFProtection(), middleware.Trace(), middleware.SecurityHeaders(), middleware.InputValidation(), middleware.Timeout(nil), rateLimiter.Handler())
 
 	expire, _ := time.ParseDuration(deps.Config.JWTExpire)
 	if expire == 0 {
 		expire = 24 * time.Hour
 	}
 	jwt := jwtmgr.NewManager(deps.Config.JWTSecret, expire)
+	
+	// 初始化JWT吊销存储（支持Redis或内存）
+	var revocationStore jwtmgr.RevocationStore
+	if deps.Config.RedisAddr != "" {
+		store, err := jwtmgr.NewRedisRevocationStore(deps.Config.RedisAddr, deps.Config.RedisPassword)
+		if err != nil {
+			deps.Logger.Warn("JWT revocation: Redis connection failed, falling back to in-memory store")
+			revocationStore = jwtmgr.NewInMemoryRevocationStore()
+		} else {
+			revocationStore = store
+			deps.Logger.Info("JWT revocation: using Redis storage")
+		}
+	} else {
+		revocationStore = jwtmgr.NewInMemoryRevocationStore()
+		deps.Logger.Info("JWT revocation: using in-memory storage (single instance mode)")
+	}
+	jwt.SetRevocationStore(revocationStore)
 	traceSvc := tracesvc.NewService(deps.DB)
 	storageSvc, err := storagesvc.NewService(deps.Config)
 	if err != nil {
@@ -92,7 +158,9 @@ func New(deps Deps) *gin.Engine {
 	qualSvc.SetWorkflow(wfSvc)
 	dataioSvc := dataiosvc.NewService(deps.DB)
 
-	authSvc := authsvc.NewService(deps.DB, jwt)
+	authSvc := authsvc.NewService(deps.DB, jwt, loginRateLimiter)
+	oauthSvc := authsvc.NewOAuthService(deps.DB, jwt)
+	oauthH := handler.NewOAuthHandler(oauthSvc)
 	approvalSvc := approvalsvc.NewService(deps.DB)
 	contractSvc := contractsvc.NewService(deps.DB, traceSvc, appCache)
 	// M5: 注入电子签署服务商适配器（自建 SM2 模拟实现，生产环境替换为 e签宝/法大大/CFCA）
@@ -115,7 +183,7 @@ func New(deps Deps) *gin.Engine {
 	bomSandboxCli := sandbox.Default()
 	if err := bomSandboxCli.Init(deps.DB); err != nil {
 		// 不阻塞启动,只在调用 guard 端点时再报
-		println("[bomguard] sandbox init warn:", err.Error())
+		deps.Logger.Warn("bomguard sandbox init", zap.Error(err))
 	}
 	bomAuditSvc := bomguardsvc.NewAuditLogService(deps.DB)
 	bomRiskSvc := bomguardsvc.NewRiskService(deps.DB)
@@ -130,11 +198,16 @@ func New(deps Deps) *gin.Engine {
 		deps.DB, bomSessionSvc, bomBackupSvc, bomRiskSvc, bomApprovalSvc,
 		bomStagingSvc, bomCommitSvc, bomRollbackSvc, bomAuditSvc, bomSandboxCli,
 	)
+	// v3.2 直接审批服务 + handler(轻量级审批通路,无需沙箱会话)
+	bomDirectApprovalSvc := bomguardsvc.NewDirectApprovalService(deps.DB, bomApprovalSvc, bomAuditSvc)
+	bomGuardDirectHandler := handler.NewBOMGuardDirectHandler(bomDirectApprovalSvc)
 	// v3.2 BOM 写保护中间件:自动快照+审计,挂载到 sensitive 组(密码校验之后)
 	bomWriteProtect := middleware.NewBOMWriteProtect(bomBackupSvc, bomAuditSvc, deps.DB)
 
 	// 全系统审计日志中间件 + 服务 + handler(覆盖所有写操作)
 	auditLogSvc := auditlogsvc.NewService(deps.DB)
+	// 注册优雅关闭钩子: 服务关闭时排空异步审计队列, 避免日志丢失
+	shutdownHooks = append(shutdownHooks, func() { auditLogSvc.Close() })
 	auditLogMw := middleware.NewAuditLog(deps.DB, middleware.AuditLogConfig{
 		SkippedPathPrefixes: []string{
 			"/api/v1/bom-guard/operations/logs", // 自身审计日志读取不重复记录
@@ -171,6 +244,7 @@ func New(deps Deps) *gin.Engine {
 	dashboard := handler.NewDashboardHandler(dashSvc)
 	purchase := handler.NewPurchaseHandler(purchSvc, reportSvc)
 	production := handler.NewProductionHandler(prodSvc)
+	production.SetDB(deps.DB)
 	// P1.3-A: 注入可视化服务到 ProductionHandler（用于关系图/拆解图/seed）
 	bomvisSvc := bomvisual.NewService(deps.DB)
 	production.SetBOMVisualService(bomvisSvc)
@@ -182,6 +256,7 @@ func New(deps Deps) *gin.Engine {
 	quality := handler.NewQualityHandler(qualSvc, reportSvc)
 	warehouse := handler.NewWarehouseHandler(whSvc)
 	logistics := handler.NewLogisticsHandler(logSvc, reportSvc)
+	salesOverview := handler.NewSalesOverviewHandler()
 	finance := handler.NewFinanceHandler(finSvc)
 	contracts := handler.NewContractHandler(contractSvc)
 	// 发票设计模块处理器
@@ -217,6 +292,12 @@ func New(deps Deps) *gin.Engine {
 	recycle := handler.NewRecycleHandler(deps.DB)
 	signature := handler.NewSignatureHandler(sigSvc)
 
+	// 设备与工艺服务(覆盖率提升)
+	equipmentSvc := eqsvc.NewService(deps.DB)
+	equipmentH := handler.NewEquipmentHandler(equipmentSvc)
+	processSvc := procsvc.NewService(deps.DB)
+	processH := handler.NewProcessHandler(processSvc)
+
 	// 全局聚合搜索服务
 	searchSvc := searchsvc.NewService(deps.DB)
 	search := handler.NewSearchHandler(searchSvc)
@@ -227,6 +308,7 @@ func New(deps Deps) *gin.Engine {
 
 	// 配置服务 - 从数据库读取系统配置
 	configService := configsvc.GetConfigService(deps.DB)
+	shutdownHooks = append(shutdownHooks, func() { configService.Close() })
 	configHandler := handler.NewConfigHandler(configService)
 	stateGuard := stateguard.New(configService)
 	purchSvc.SetStateGuard(stateGuard)
@@ -239,11 +321,14 @@ func New(deps Deps) *gin.Engine {
 	v1 := r.Group("/api/v1")
 	{
 		v1.GET("/health", health.Get)
-		if os.Getenv("ENABLE_DEBUG_ROUTES") == "1" {
+		// 调试路由：仅在开发构建时启用（需要同时设置 ENABLE_DEBUG_ROUTES=1 和 GIN_MODE=debug）
+		// 生产环境自动禁用，无法通过环境变量绕过
+		if isDebugRoutesEnabled() {
 			dbg := handler.NewDebugHandler(deps.DB)
 			v1.GET("/debug/user", dbg.CheckUser)
 			v1.POST("/debug/login", dbg.TestLogin)
 			v1.POST("/debug/password", dbg.TestPassword)
+			// 高危：set-password 端点仅在完全受控的开发环境启用
 			v1.POST("/debug/set-password", dbg.SetPassword)
 		}
 		v1.POST("/auth/login", auth.Login)
@@ -256,8 +341,11 @@ func New(deps Deps) *gin.Engine {
 		authed.Use(auditLogMw.Middleware())
 		{
 			authed.GET("/auth/me", auth.Me)
+			authed.POST("/auth/logout", auth.Logout)
 			authed.GET("/auth/users", auth.ListUsers)
 			authed.GET("/auth/roles", auth.ListRoles)
+			authed.PUT("/auth/roles/:id", middleware.RequirePermission(authSvc, "system:admin"), auth.UpdateRole)
+			authed.DELETE("/auth/roles/:id", middleware.RequirePermission(authSvc, "system:admin"), auth.DeleteRole)
 			authed.POST("/auth/users", middleware.RequirePermission(authSvc, "system:admin"), auth.CreateUser)
 			authed.PUT("/auth/users/:id", middleware.RequirePermission(authSvc, "system:admin"), auth.UpdateUser)
 			// v4.4 二层防篡改操作密码：设置/修改/验证/状态查询
@@ -283,12 +371,35 @@ func New(deps Deps) *gin.Engine {
 				cfg.POST("/refresh", middleware.RequirePermission(authSvc, "system:admin"), configHandler.RefreshConfigCache)
 			}
 
-			authed.GET("/dashboard/summary", dashboard.GetSummary)
-			authed.GET("/traceability/graph", traceability.GetGraph)
-			authed.GET("/traceability/links", traceability.GetLinks)
-			authed.GET("/traceability/timeline", traceability.GetTimeline)
-			authed.GET("/capabilities/entities", capabilities.ListEntities)
-			authed.GET("/capabilities/entities/:key", capabilities.GetEntity)
+authed.GET("/dashboard/summary", dashboard.GetSummary)
+	authed.GET("/traceability/graph", traceability.GetGraph)
+	authed.GET("/traceability/links", traceability.GetLinks)
+	authed.GET("/traceability/timeline", traceability.GetTimeline)
+	authed.GET("/capabilities/entities", capabilities.ListEntities)
+	authed.GET("/capabilities/entities/:key", capabilities.GetEntity)
+
+	// =============== OAuth2.0 / SSO 单点登录 ===============
+	oauth := v1.Group("/auth")
+	{
+		oauth.GET("/oauth/:code/authorize", oauthH.Authorize)
+		oauth.GET("/oauth/:code/callback", oauthH.Callback)
+		oauth.GET("/sso/:name/login", oauthH.SAMLAuthnRequest)
+		oauth.POST("/sso/:name/acs", oauthH.SAMLAcs)
+	}
+	// 已登录 OAuth/SSO 管理
+	authedOAuth := authed.Group("/auth/oauth")
+	{
+		authedOAuth.GET("/bindings", oauthH.ListMyBindings)
+		authedOAuth.DELETE("/bindings/:code", oauthH.Unbind)
+		authedOAuth.GET("/providers", oauthH.ListProviders)
+		authedOAuth.GET("/providers/:code", oauthH.GetProvider)
+		authedOAuth.POST("/providers", middleware.RequirePermission(authSvc, "system:admin"), oauthH.CreateProvider)
+		authedOAuth.PUT("/providers/:id", middleware.RequirePermission(authSvc, "system:admin"), oauthH.UpdateProvider)
+		authedOAuth.DELETE("/providers/:id", middleware.RequirePermission(authSvc, "system:admin"), oauthH.DeleteProvider)
+		authedOAuth.GET("/sso-configs", oauthH.ListSSOConfigs)
+		authedOAuth.POST("/sso-configs", middleware.RequirePermission(authSvc, "system:admin"), oauthH.CreateSSOConfig)
+		authedOAuth.DELETE("/sso-configs/:id", middleware.RequirePermission(authSvc, "system:admin"), oauthH.DeleteSSOConfig)
+	}
 
 			// 全局聚合搜索（顶栏搜索框 / 跨业务搜索）
 			//   GET /api/v1/search/global  - 分组返回 + 扁平 items（用于完整结果模态）
@@ -525,7 +636,14 @@ func New(deps Deps) *gin.Engine {
 				p.GET("/orders/:id/preview-report", purchase.PreviewPurchaseReport)
 				p.POST("/orders/:id/generate-report", purchase.GeneratePurchaseReport)
 				p.GET("/orders/:id/trace", purchase.GetOrderTrace)
+				p.POST("/orders/:id/receive", purchase.BatchReceiveItems)
 				p.POST("/orders/:id/:action", middleware.RequireWorkflowAction(authSvc, "purchase", "action"), purchase.OrderAction)
+				// 订单明细独立 CRUD
+				p.GET("/orders/:id/items", purchase.ListOrderItems)
+				p.GET("/order-items/:itemId", purchase.GetOrderItem)
+				p.POST("/order-items", purchase.CreateOrderItem)
+				p.PUT("/order-items/:itemId", purchase.UpdateOrderItem)
+				p.DELETE("/order-items/:itemId", purchase.DeleteOrderItem)
 			}
 
 			pr := authed.Group("/production")
@@ -570,6 +688,11 @@ func New(deps Deps) *gin.Engine {
 				pr.POST("/orders/:id/revise", production.ReviseOrder)
 				pr.POST("/orders/:id/report", production.ReportWork)
 				pr.POST("/orders/:id/:action", middleware.RequireWorkflowAction(authSvc, "production", "action"), production.OrderAction)
+
+				// v8.x 报工记录 REST API
+				pr.GET("/work-reports", production.ListWorkReports)
+				pr.POST("/work-reports", production.CreateWorkReport)
+				pr.GET("/work-reports/:id", production.GetWorkReport)
 			}
 
 			// ─── 三级BOM管理（项目级/批次级/产品级） ─────────────────────
@@ -797,14 +920,24 @@ func New(deps Deps) *gin.Engine {
 				bg.GET("/operations/snapshots", bomGuardHandler.ListSnapshots)
 				bg.GET("/operations/logs", bomGuardHandler.ListLogs)
 
-				// Admin(system:admin 权限)
-				admin := bg.Group("/admin")
-				admin.Use(middleware.RequirePermission(authSvc, "system:admin"))
-				{
-					admin.GET("/sandbox-stats", bomGuardHandler.SandboxStats)
-					admin.POST("/sandbox-rebuild", bomGuardHandler.RebuildSandbox)
-				}
+			// Admin(system:admin 权限)
+			admin := bg.Group("/admin")
+			admin.Use(middleware.RequirePermission(authSvc, "system:admin"))
+			{
+				admin.GET("/sandbox-stats", bomGuardHandler.SandboxStats)
+				admin.POST("/sandbox-rebuild", bomGuardHandler.RebuildSandbox)
 			}
+
+			// ─── 直接审批(轻量级通路,无需沙箱会话) ──────────────────
+			direct := bg.Group("/direct-approvals")
+			{
+				direct.POST("", bomGuardDirectHandler.CreateDirectApproval)
+				direct.GET("", bomGuardDirectHandler.ListDirectApprovals)
+				direct.GET("/:id", bomGuardDirectHandler.GetStatus)
+				direct.POST("/:id/steps/:level", bomGuardDirectHandler.SubmitStep)
+				direct.POST("/:id/cancel", bomGuardDirectHandler.CancelDirectApproval)
+			}
+		}
 
 			q := authed.Group("/quality")
 			q.Use(middleware.RequireModule(authSvc, "quality"))
@@ -833,28 +966,74 @@ func New(deps Deps) *gin.Engine {
 				q.POST("/reports/:id/render", quality.RenderReportDownload)
 			}
 
-			w := authed.Group("/warehouse")
-			w.Use(middleware.RequireModule(authSvc, "warehouse"))
-			{
-				w.GET("/warehouses", warehouse.ListWarehouses)
-				w.POST("/warehouses", warehouse.CreateWarehouse)             // v1.7.3-phase2: 补全
-				w.GET("/warehouses/:id", warehouse.GetWarehouse)            // v1.7.3-phase2: 补全
-				w.PUT("/warehouses/:id", warehouse.UpdateWarehouse)          // v1.7.3-phase2: 补全
-				w.DELETE("/warehouses/:id", warehouse.DeleteWarehouse)      // v1.7.3-phase2: 补全
-				w.GET("/inventory", warehouse.ListInventory)
-				w.GET("/transactions", warehouse.ListTransactions)
-				w.POST("/receipt", warehouse.Receipt)
-				w.POST("/issue", warehouse.Issue)
-				w.POST("/transfer", warehouse.Transfer)
-				w.GET("/transfers", warehouse.ListTransfers)
-				w.GET("/outbound", field.ListOutbound)
-				w.POST("/outbound", field.CreateOutbound)
-				w.GET("/outbound/:id", field.GetOutbound)
-				w.PUT("/outbound/:id", field.UpdateOutbound)
-				w.DELETE("/outbound/:id", field.DeleteOutbound)
-				w.POST("/outbound/:id/confirm", middleware.RequireApproveOrWrite(authSvc, "warehouse"), field.ConfirmOutbound)
-				w.POST("/outbound/:id/revise", field.ReviseOutbound)
-			}
+w := authed.Group("/warehouse")
+	w.Use(middleware.RequireModule(authSvc, "warehouse"))
+	{
+		w.GET("/warehouses", warehouse.ListWarehouses)
+		w.POST("/warehouses", warehouse.CreateWarehouse)             // v1.7.3-phase2: 补全
+		w.GET("/warehouses/:id", warehouse.GetWarehouse)            // v1.7.3-phase2: 补全
+		w.PUT("/warehouses/:id", warehouse.UpdateWarehouse)          // v1.7.3-phase2: 补全
+		w.DELETE("/warehouses/:id", warehouse.DeleteWarehouse)      // v1.7.3-phase2: 补全
+		w.GET("/inventory", warehouse.ListInventory)
+		w.GET("/inventory/stats", warehouse.InventoryStats)
+		w.GET("/inventory/:id", warehouse.GetInventoryItem)
+		w.PUT("/inventory/:id", warehouse.UpdateInventoryItem)
+		w.POST("/inventory/:id/adjust", warehouse.AdjustInventory)
+		w.DELETE("/inventory/:id", warehouse.DeleteInventoryItem)
+		w.GET("/transactions", warehouse.ListTransactions)
+		w.GET("/transactions/:id", warehouse.GetTransaction)
+		w.GET("/transactions/material/:id", warehouse.ListTransactionsByMaterial)
+		w.POST("/receipt", warehouse.Receipt)
+		w.POST("/issue", warehouse.Issue)
+		w.POST("/transfer", warehouse.Transfer)
+		w.GET("/transfers", warehouse.ListTransfers)
+		w.GET("/outbound", field.ListOutbound)
+		w.POST("/outbound", field.CreateOutbound)
+		w.GET("/outbound/:id", field.GetOutbound)
+		w.PUT("/outbound/:id", field.UpdateOutbound)
+		w.DELETE("/outbound/:id", field.DeleteOutbound)
+		w.POST("/outbound/:id/confirm", middleware.RequireApproveOrWrite(authSvc, "warehouse"), field.ConfirmOutbound)
+		w.POST("/outbound/:id/revise", field.ReviseOutbound)
+	}
+
+	// =============== 设备管理(覆盖率提升) ===============
+	eq := authed.Group("/equipment")
+	eq.Use(middleware.RequireModule(authSvc, "production"))
+	{
+		eq.GET("", equipmentH.ListEquipment)
+		eq.GET("/stats", equipmentH.Stats)
+		eq.GET("/:id", equipmentH.GetEquipment)
+		eq.POST("", equipmentH.CreateEquipment)
+		eq.PUT("/:id", equipmentH.UpdateEquipment)
+		eq.DELETE("/:id", equipmentH.DeleteEquipment)
+		eq.POST("/:id/status", equipmentH.UpdateEquipmentStatus)
+		eq.GET("/:id/status-history", equipmentH.GetStatusHistory)
+		// 维护日志
+		eq.GET("/:id/maintenance", equipmentH.ListMaintenanceLogs)
+		eq.POST("/:id/maintenance", equipmentH.CreateMaintenanceLog)
+		eq.POST("/maintenance/:id/complete", equipmentH.CompleteMaintenanceLog)
+	}
+
+	// =============== 工艺管理(覆盖率提升) ===============
+	proc := authed.Group("/processes")
+	proc.Use(middleware.RequireModule(authSvc, "production"))
+	{
+		proc.GET("", processH.ListProcesses)
+		proc.GET("/stats", processH.Stats)
+		proc.GET("/:id", processH.GetProcess)
+		proc.POST("", processH.CreateProcess)
+		proc.PUT("/:id", processH.UpdateProcess)
+		proc.DELETE("/:id", processH.DeleteProcess)
+		proc.POST("/:id/clone", processH.CloneProcess)
+		// 工序步骤
+		proc.GET("/steps", processH.ListSteps)
+		proc.GET("/steps/:id", processH.GetStep)
+		proc.POST("/steps", processH.CreateStep)
+		proc.PUT("/steps/:id", processH.UpdateStep)
+		proc.DELETE("/steps/:id", processH.DeleteStep)
+		proc.POST("/steps/:id/status", processH.UpdateStepStatus)
+		proc.POST("/steps/reorder", processH.ReorderSteps)
+	}
 
 			fld := authed.Group("/field")
 			fld.Use(middleware.RequireModule(authSvc, "field"))
@@ -885,6 +1064,8 @@ func New(deps Deps) *gin.Engine {
 				l.PUT("/sales-orders/:id", logistics.UpdateSalesOrder)
 				l.DELETE("/sales-orders/:id", logistics.DeleteSalesOrder)
 				l.POST("/sales-orders/:id/:action", middleware.RequireWorkflowAction(authSvc, "logistics", "action"), logistics.SalesOrderAction)
+				// 阶段 2 设计系统样板页 — 销售总览看板聚合端点
+				authed.GET("/salesoverview", salesOverview.Get)
 				l.GET("/receipts", logistics.ListDeliveryReceipts)
 				l.GET("/receipts/:id", logistics.GetDeliveryReceipt)
 				l.POST("/receipts/:id/void", middleware.RequireApproveOrWrite(authSvc, "logistics"), logistics.VoidDeliveryReceipt)
@@ -978,6 +1159,7 @@ func New(deps Deps) *gin.Engine {
 				f.POST("/goods-settlements", finance.CreateGoodsSettlement)
 				f.PUT("/goods-settlements/:id", finance.UpdateGoodsSettlement)
 				f.DELETE("/goods-settlements/:id", finance.DeleteGoodsSettlement)
+				f.POST("/goods-settlements/:id/settle", middleware.RequireApproveOrWrite(authSvc, "finance"), finance.SettleGoodsSettlement)
 
 				// 项目结算
 				f.GET("/project-settlements", finance.ListProjectSettlements)
@@ -985,6 +1167,7 @@ func New(deps Deps) *gin.Engine {
 				f.POST("/project-settlements", finance.CreateProjectSettlement)
 				f.PUT("/project-settlements/:id", finance.UpdateProjectSettlement)
 				f.DELETE("/project-settlements/:id", finance.DeleteProjectSettlement)
+				f.POST("/project-settlements/:id/settle", middleware.RequireApproveOrWrite(authSvc, "finance"), finance.SettleProjectSettlement)
 			}
 
 			ct := authed.Group("/contracts")
@@ -1120,8 +1303,9 @@ func New(deps Deps) *gin.Engine {
 				contractFlows.POST("", contractExt.CreateFlow)
 				contractFlows.POST("/:id/process-step", contractExt.ProcessStep)
 			}
+		}
 
-			// 签名/印章管理
+		// 签名/印章管理
 	sig := authed.Group("/signatures")
 	{
 		sig.GET("/seals", signature.ListSeals)
@@ -1147,7 +1331,7 @@ func New(deps Deps) *gin.Engine {
 	// v4.0: WMS/MES生产执行引擎（SN管理/扫码过站/防跳站/产线看板）
 	wmsmesEngine := wmsmessvc.NewEngine(deps.DB)
 	if err := wmsmesEngine.LoadAdapter(); err != nil {
-		println("[wmsmes] adapter load warn (run migration first):", err.Error())
+		deps.Logger.Warn("wmsmes adapter load (run migration first)", zap.Error(err))
 	}
 	wmsmesHandler := handler.NewWMSMESHandler(wmsmesEngine)
 	mes := authed.Group("/mes")
@@ -1181,7 +1365,6 @@ func New(deps Deps) *gin.Engine {
 		mes.GET("/equipment/records", wmsmesHandler.ListEquipmentRecords)
 		mes.GET("/equipment/:equipmentId/status", wmsmesHandler.GetEquipmentStatus)
 	}
-		}
 	}
 
 	return r

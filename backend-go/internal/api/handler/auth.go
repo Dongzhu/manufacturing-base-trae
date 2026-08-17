@@ -30,16 +30,22 @@ func (h *AuthHandler) Login(c *gin.Context) {
 		response.Error(c, http.StatusBadRequest, 400, "请求参数无效")
 		return
 	}
-	result, err := h.svc.Login(c.Request.Context(), req.Username, req.Password)
+	// 获取客户端IP用于登录限速
+	clientIP := c.ClientIP()
+	result, err := h.svc.Login(c.Request.Context(), req.Username, req.Password, clientIP)
 	if err != nil {
-		if errors.Is(err, authsvc.ErrInvalidCredentials) || errors.Is(err, authsvc.ErrUserDisabled) {
+		// 统一错误消息，防止用户名枚举
+		if errors.Is(err, authsvc.ErrInvalidCredentials) ||
+			errors.Is(err, authsvc.ErrUserDisabled) ||
+			errors.Is(err, authsvc.ErrAccountLocked) {
 			response.Error(c, http.StatusUnauthorized, 401, err.Error())
 			return
 		}
-		response.Error(c, http.StatusInternalServerError, 500, err.Error())
+		// 内部错误不泄露详细信息
+		response.Error(c, http.StatusInternalServerError, 500, "服务器内部错误")
 		return
 	}
-	response.OK(c, result)
+	response.Success(c, result)
 }
 
 type refreshRequest struct {
@@ -63,7 +69,28 @@ func (h *AuthHandler) Refresh(c *gin.Context) {
 		response.Error(c, http.StatusInternalServerError, 500, err.Error())
 		return
 	}
-	response.OK(c, result)
+	response.Success(c, result)
+}
+
+// Logout 用户登出，将当前token加入黑名单
+// POST /api/v1/auth/logout
+func (h *AuthHandler) Logout(c *gin.Context) {
+	_, ok := middleware.GetUserID(c)
+	if !ok {
+		response.Error(c, http.StatusUnauthorized, 401, "未认证")
+		return
+	}
+	
+	// 获取token并吊销
+	authHeader := c.GetHeader("Authorization")
+	if authHeader != "" && len(authHeader) > 7 {
+		token := authHeader[7:] // 移除 "Bearer " 前缀
+		if claims, err := h.svc.JWT().Parse(token); err == nil {
+			_ = h.svc.JWT().Revoke(c.Request.Context(), claims)
+		}
+	}
+	
+	response.OK(c, gin.H{"message": "已成功登出"})
 }
 
 func (h *AuthHandler) Me(c *gin.Context) {
@@ -96,6 +123,37 @@ func (h *AuthHandler) ListRoles(c *gin.Context) {
 		return
 	}
 	response.OK(c, roles)
+}
+
+type updateRoleRequest struct {
+	Name        *string `json:"name"`
+	Description *string `json:"description"`
+}
+
+func (h *AuthHandler) UpdateRole(c *gin.Context) {
+	id := model.ID(c.Param("id"))
+	var req updateRoleRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, "请求参数无效")
+		return
+	}
+	role, err := h.svc.UpdateRole(c.Request.Context(), id, authsvc.UpdateRoleInput{
+		Name: req.Name, Description: req.Description,
+	})
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, 500, err.Error())
+		return
+	}
+	response.OK(c, role)
+}
+
+func (h *AuthHandler) DeleteRole(c *gin.Context) {
+	id := model.ID(c.Param("id"))
+	if err := h.svc.DeleteRole(c.Request.Context(), id); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, err.Error())
+		return
+	}
+	response.OK(c, gin.H{"id": id, "deleted": true})
 }
 
 type createUserRequest struct {

@@ -14,7 +14,7 @@ func main() {
 	defer db.Close()
 
 	rows, _ := db.Query("SELECT id FROM projects")
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	badIDs := []string{}
 	for rows.Next() {

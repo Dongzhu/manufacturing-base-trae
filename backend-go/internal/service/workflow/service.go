@@ -655,7 +655,7 @@ func (s *Service) ensureFieldDocument(
 	}
 	if extra != nil {
 		doc.Extra = extra
-		_ = doc.BeforeSave()
+		_ = doc.BeforeSave(nil)
 	}
 	dberr.LogWarn("workflow create field_document", s.db.WithContext(ctx).Create(&doc).Error)
 }

@@ -7,7 +7,7 @@ import (
 
 func TestLoad_DefaultConfig(t *testing.T) {
 	os.Unsetenv("GO_SERVER_PORT")
-	os.Setenv("JWT_SECRET", "dev-secret-change-in-production")
+	os.Setenv("JWT_SECRET", "dev-secret-change-in-production-1234567890")
 	os.Unsetenv("JWT_ACCESS_EXPIRE")
 	os.Unsetenv("STORAGE_PATH")
 	os.Unsetenv("DB_DSN")
@@ -32,7 +32,7 @@ func TestLoad_DefaultConfig(t *testing.T) {
 	if cfg.ServerPort != "15055" {
 		t.Errorf("Load ServerPort=%q, want %q", cfg.ServerPort, "15055")
 	}
-	if cfg.JWTSecret != "dev-secret-change-in-production" {
+	if cfg.JWTSecret != "dev-secret-change-in-production-1234567890" {
 		t.Errorf("Load JWTSecret=%q, want default", cfg.JWTSecret)
 	}
 	if cfg.JWTExpire != "24h" {
@@ -51,7 +51,7 @@ func TestLoad_DefaultConfig(t *testing.T) {
 
 func TestLoad_CustomEnv(t *testing.T) {
 	os.Setenv("GO_SERVER_PORT", "8080")
-	os.Setenv("JWT_SECRET", "custom-secret")
+	os.Setenv("JWT_SECRET", "custom-secret-1234567890123456789012")
 	os.Setenv("JWT_ACCESS_EXPIRE", "12h")
 	os.Setenv("STORAGE_PATH", "/custom/storage")
 	os.Unsetenv("DB_DSN")
@@ -68,8 +68,8 @@ func TestLoad_CustomEnv(t *testing.T) {
 	if cfg.ServerPort != "8080" {
 		t.Errorf("Load ServerPort=%q, want %q", cfg.ServerPort, "8080")
 	}
-	if cfg.JWTSecret != "custom-secret" {
-		t.Errorf("Load JWTSecret=%q, want %q", cfg.JWTSecret, "custom-secret")
+	if cfg.JWTSecret != "custom-secret-1234567890123456789012" {
+		t.Errorf("Load JWTSecret=%q, want %q", cfg.JWTSecret, "custom-secret-1234567890123456789012")
 	}
 	if cfg.JWTExpire != "12h" {
 		t.Errorf("Load JWTExpire=%q, want %q", cfg.JWTExpire, "12h")

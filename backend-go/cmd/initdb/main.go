@@ -49,6 +49,8 @@ func main() {
 		&model.Invoice{},
 		&model.InvoiceItem{},
 		&model.Payment{},
+		&model.GoodsSettlement{},
+		&model.ProjectSettlement{},
 		&model.Project{},
 		&model.GoodsBatch{},
 		&model.FieldDocument{},

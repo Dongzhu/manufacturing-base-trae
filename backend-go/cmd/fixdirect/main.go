@@ -28,7 +28,7 @@ func main() {
 		fmt.Printf("查询失败: %v\n", err)
 		return
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	fixed := 0
 	for rows.Next() {

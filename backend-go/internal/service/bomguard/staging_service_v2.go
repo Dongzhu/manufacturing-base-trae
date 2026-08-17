@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"time"
@@ -176,22 +177,28 @@ func (s *StagingServiceV2) ApplyToSandbox(ctx context.Context, in ApplyToSandbox
 	// 7. 持久化报告
 	s.persistReport(ctx, report)
 
-	// 8. 同步记录到主库 audit log
-	result := model.BOMGuardResultSuccess
-	if report.Status != "passed" {
-		result = model.BOMGuardResultFail
-	}
-	_ = s.audit.Record(ctx, RecordInput{
-		SessionID:  &in.SessionID,
-		ActorID:    in.ActorID,
-		Action:     model.BOMGuardOpStaging,
-		EntityType: "session",
-		BOMID:      &sess.BOMID,
-		BOMScope:   &sess.BOMScope,
-		Result:     result,
-		IP:         in.IP,
-		Payload:    report,
+	// 8. 同步记录到主库 audit log (使用主库事务确保一致性)
+	syncAuditErr := s.mainDB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		result := model.BOMGuardResultSuccess
+		if report.Status != "passed" {
+			result = model.BOMGuardResultFail
+		}
+		return s.audit.RecordWithTx(tx, RecordInput{
+			SessionID:  &in.SessionID,
+			ActorID:    in.ActorID,
+			Action:     model.BOMGuardOpStaging,
+			EntityType: "session",
+			BOMID:      &sess.BOMID,
+			BOMScope:   &sess.BOMScope,
+			Result:     result,
+			IP:         in.IP,
+			Payload:    report,
+		})
 	})
+	if syncAuditErr != nil {
+		// 审计日志失败应阻断主流程,返回错误
+		return nil, fmt.Errorf("审计日志记录失败: %w", syncAuditErr)
+	}
 	return report, nil
 }
 
@@ -204,10 +211,13 @@ func (s *StagingServiceV2) clearStagingByBOM(ctx context.Context, bomID string) 
 	return s.stgDB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		for _, t := range tables {
 			if err := tx.Exec(fmt.Sprintf("DELETE FROM `%s` WHERE bom_id = ?", t), bomID).Error; err != nil {
-				continue
+				return fmt.Errorf("清空表 %s 失败: %w", t, err)
 			}
 		}
-		return tx.Exec("DELETE FROM `boms` WHERE id = ?", bomID).Error
+		if err := tx.Exec("DELETE FROM `boms` WHERE id = ?", bomID).Error; err != nil {
+			return fmt.Errorf("清空表 boms 失败: %w", err)
+		}
+		return nil
 	})
 }
 
@@ -389,11 +399,18 @@ func (s *StagingServiceV2) runValidations(ctx context.Context, bomID string) []S
 
 func (s *StagingServiceV2) checkForeignKeysV2(ctx context.Context, bomID string) StagingValidationV2 {
 	var n1 int64
-	s.stgDB.WithContext(ctx).Raw(`
+	if err := s.stgDB.WithContext(ctx).Raw(`
 		SELECT COUNT(*) FROM bom_items i
 		LEFT JOIN materials m ON i.material_id = m.id
 		WHERE i.bom_id = ? AND m.id IS NULL
-	`, bomID).Count(&n1)
+	`, bomID).Count(&n1).Error; err != nil {
+		log.Printf("[staging-v2] checkForeignKeysV2 query failed: %v", err)
+		return StagingValidationV2{
+			Check:   "fk_bom_items_material",
+			Passed:  false,
+			Message: fmt.Sprintf("校验查询失败: %v", err),
+		}
+	}
 	return StagingValidationV2{
 		Check:   "fk_bom_items_material",
 		Passed:  n1 == 0,
@@ -403,9 +420,16 @@ func (s *StagingServiceV2) checkForeignKeysV2(ctx context.Context, bomID string)
 
 func (s *StagingServiceV2) checkQuantityNonNegativeV2(ctx context.Context, bomID string) StagingValidationV2 {
 	var n int64
-	s.stgDB.WithContext(ctx).Raw(`
+	if err := s.stgDB.WithContext(ctx).Raw(`
 		SELECT COUNT(*) FROM bom_items WHERE bom_id = ? AND quantity < 0
-	`, bomID).Count(&n)
+	`, bomID).Count(&n).Error; err != nil {
+		log.Printf("[staging-v2] checkQuantityNonNegativeV2 query failed: %v", err)
+		return StagingValidationV2{
+			Check:   "qty_non_negative",
+			Passed:  false,
+			Message: fmt.Sprintf("校验查询失败: %v", err),
+		}
+	}
 	return StagingValidationV2{
 		Check:   "qty_non_negative",
 		Passed:  n == 0,
@@ -415,9 +439,16 @@ func (s *StagingServiceV2) checkQuantityNonNegativeV2(ctx context.Context, bomID
 
 func (s *StagingServiceV2) checkNoOrphanItemsV2(ctx context.Context, bomID string) StagingValidationV2 {
 	var n int64
-	s.stgDB.WithContext(ctx).Raw(`
+	if err := s.stgDB.WithContext(ctx).Raw(`
 		SELECT COUNT(*) FROM bom_items WHERE bom_id = ? AND material_id IS NULL
-	`, bomID).Count(&n)
+	`, bomID).Count(&n).Error; err != nil {
+		log.Printf("[staging-v2] checkNoOrphanItemsV2 query failed: %v", err)
+		return StagingValidationV2{
+			Check:   "no_null_material",
+			Passed:  false,
+			Message: fmt.Sprintf("校验查询失败: %v", err),
+		}
+	}
 	return StagingValidationV2{
 		Check:   "no_null_material",
 		Passed:  n == 0,
@@ -427,7 +458,14 @@ func (s *StagingServiceV2) checkNoOrphanItemsV2(ctx context.Context, bomID strin
 
 func (s *StagingServiceV2) checkBOMExistsV2(ctx context.Context, bomID string) StagingValidationV2 {
 	var n int64
-	s.stgDB.WithContext(ctx).Raw(`SELECT COUNT(*) FROM boms WHERE id = ?`, bomID).Count(&n)
+	if err := s.stgDB.WithContext(ctx).Raw(`SELECT COUNT(*) FROM boms WHERE id = ?`, bomID).Count(&n).Error; err != nil {
+		log.Printf("[staging-v2] checkBOMExistsV2 query failed: %v", err)
+		return StagingValidationV2{
+			Check:   "bom_exists",
+			Passed:  false,
+			Message: fmt.Sprintf("校验查询失败: %v", err),
+		}
+	}
 	return StagingValidationV2{
 		Check:   "bom_exists",
 		Passed:  n > 0,
@@ -437,9 +475,21 @@ func (s *StagingServiceV2) checkBOMExistsV2(ctx context.Context, bomID string) S
 
 // persistReport 把报告写入 bom_staging.bom_staging_reports
 func (s *StagingServiceV2) persistReport(ctx context.Context, report *StagingReportV2) {
-	affectedJSON, _ := json.Marshal(report.AffectedTables)
-	validationJSON, _ := json.Marshal(report.ValidationResults)
-	errorsJSON, _ := json.Marshal(report.Errors)
+	affectedJSON, err := json.Marshal(report.AffectedTables)
+	if err != nil {
+		log.Printf("[staging-v2] marshal AffectedTables failed: %v", err)
+		return
+	}
+	validationJSON, err := json.Marshal(report.ValidationResults)
+	if err != nil {
+		log.Printf("[staging-v2] marshal ValidationResults failed: %v", err)
+		return
+	}
+	errorsJSON, err := json.Marshal(report.Errors)
+	if err != nil {
+		log.Printf("[staging-v2] marshal Errors failed: %v", err)
+		return
+	}
 
 	rec := &StagingReportRecord{
 		ID:                string(model.NewUUID()),
@@ -450,7 +500,9 @@ func (s *StagingServiceV2) persistReport(ctx context.Context, report *StagingRep
 		Errors:            string(errorsJSON),
 		TestedAt:          nowUTC(),
 	}
-	_ = s.stgDB.WithContext(ctx).Create(rec).Error
+	if err := s.stgDB.WithContext(ctx).Create(rec).Error; err != nil {
+		log.Printf("[staging-v2] persist report failed: %v, sessionID=%s", err, report.SessionID)
+	}
 }
 
 // ─── Commit 时把 staging 写回主库 ─────────────────────

@@ -30,7 +30,7 @@ type SplitItemInput struct {
 }
 
 // SplitOrder 将采购单行项目拆分到另一项目，生成子采购关联单。
-func (s *Service) SplitOrder(ctx context.Context, in SplitOrderInput) (*model.PurchaseOrder, error) {
+func (s *Service) SplitOrder(ctx context.Context, in SplitOrderInput) (*PurchaseOrderResponse, error) {
 	parent, err := s.GetOrder(ctx, in.OrderID)
 	if err != nil {
 		return nil, err

@@ -19,7 +19,7 @@ const (
 
 func bomGuardStrictMode() bool {
 	v := strings.ToLower(strings.TrimSpace(os.Getenv("BOM_GUARD_STRICT")))
-	return v != "false" && v != "0" && v != "off"
+	return v == "true" || v == "1"
 }
 
 func isBOMWriteMethod(method string) bool {

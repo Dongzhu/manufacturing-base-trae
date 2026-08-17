@@ -91,7 +91,7 @@ func main() {
 	fmt.Println("  Suppliers表未删除数据详情")
 	fmt.Println(strings.Repeat("=", 90))
 	rows, _ := db.Query("SELECT id, code, name, contact_name, status, LENGTH(id) as id_len FROM suppliers WHERE deleted_at IS NULL")
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	for rows.Next() {
 		var id, code, name, contact, status string
 		var idLen int

@@ -76,7 +76,7 @@ func main() {
 	fmt.Println("\n当前 goods_batches 表关键字段:")
 	rows, err := db.Query(`DESCRIBE goods_batches`)
 	if err == nil {
-		defer rows.Close()
+		defer func() { _ = rows.Close() }()
 		for rows.Next() {
 			var field, colType, null, key, extra string
 			var def sql.NullString

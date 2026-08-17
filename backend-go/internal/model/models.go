@@ -135,6 +135,7 @@ type PurchaseOrderItem struct {
 	MaterialID   ID         `gorm:"type:varchar(36);not null" json:"material_id"`
 	Material     *Material  `gorm:"foreignKey:MaterialID" json:"material,omitempty"`
 	Quantity     float64    `gorm:"type:decimal(12,3);not null" json:"quantity"`
+	ReceivedQty  float64    `gorm:"type:decimal(12,3);default:0" json:"received_qty"`
 	UnitPrice    float64    `gorm:"type:decimal(15,2);not null" json:"unit_price"`
 	Amount       float64    `gorm:"type:decimal(15,2);not null" json:"amount"`
 	LotNo        string     `gorm:"size:50" json:"lot_no"`

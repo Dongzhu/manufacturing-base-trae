@@ -1,11 +1,17 @@
 package main
 
 import (
+	"context"
 	"flag"
 	"log"
+	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
+	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 	"github.com/manufacturing-base/backend-go/internal/api/router"
 	"github.com/manufacturing-base/backend-go/internal/config"
@@ -54,6 +60,8 @@ func migrateModels() []interface{} {
 		&model.CashReceipt{},
 		&model.CashReceiptWriteOff{},
 		&model.CashReceiptSummary{},
+		&model.GoodsSettlement{},
+		&model.ProjectSettlement{},
 		&model.Project{},
 		&model.ProjectRelation{},
 		&model.GoodsBatch{},
@@ -160,6 +168,14 @@ func main() {
 		log.Fatalf("数据库连接失败: %v\n请先运行: go run ./cmd/migrate up\n并确保 MySQL 已启动", err)
 	}
 
+	// 验证数据库连接健康
+	if sqlDB, err := database.DB(); err == nil {
+		if err := sqlDB.Ping(); err != nil {
+			log.Fatalf("数据库 ping 失败: %v", err)
+		}
+		log.Println("数据库连接健康检查通过")
+	}
+
 	if shouldAutoMigrate(*autoMigrateFlag) {
 		log.Println("AutoMigrate 已启用，正在检查并更新数据库表结构...")
 		for _, m := range migrateModels() {
@@ -177,8 +193,57 @@ func main() {
 	r := router.New(router.Deps{Config: cfg, DB: database, Cache: cacheLayer})
 
 	addr := ":" + cfg.ServerPort
-	log.Printf("智造系统 Go 服务启动于 http://localhost%s", addr)
-	if err := r.Run(addr); err != nil {
-		log.Fatal(err)
+	srv := &http.Server{
+		Addr:    addr,
+		Handler: r,
 	}
+
+	// 启动服务 - 添加 panic 恢复防止服务意外崩溃
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				log.Printf("服务启动 goroutine panic 恢复: %v", r)
+				log.Println("请检查配置并重新启动服务")
+			}
+		}()
+
+		log.Printf("智造系统 Go 服务启动于 http://localhost%s", addr)
+		
+		// 检查是否启用HTTPS
+		certFile := os.Getenv("TLS_CERT_FILE")
+		keyFile := os.Getenv("TLS_KEY_FILE")
+		
+		if certFile != "" && keyFile != "" {
+			// HTTPS模式
+			log.Printf("启用HTTPS: cert=%s, key=%s", certFile, keyFile)
+			if err := srv.ListenAndServeTLS(certFile, keyFile); err != nil && err != http.ErrServerClosed {
+				log.Fatalf("HTTPS服务启动失败: %v", err)
+			}
+		} else {
+			// HTTP模式 - 仅允许开发环境
+			if gin.Mode() == gin.ReleaseMode {
+				log.Println("警告: 生产环境未启用HTTPS，建议配置 TLS_CERT_FILE 和 TLS_KEY_FILE 环境变量")
+			}
+			if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+				log.Fatalf("服务启动失败: %v", err)
+			}
+		}
+	}()
+
+	// 等待中断信号优雅关闭
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Println("正在关闭服务...")
+
+	// 停止后台 goroutine（速率限制器清理等）
+	router.Shutdown()
+
+	// 5 秒超时强制关闭 HTTP 服务
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Printf("服务关闭异常: %v", err)
+	}
+	log.Println("服务已停止")
 }

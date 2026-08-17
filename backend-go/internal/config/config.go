@@ -45,10 +45,23 @@ func Load() Config {
 	}
 	secret := os.Getenv("JWT_SECRET")
 	if secret == "" {
-		log.Fatal("config: JWT_SECRET 环境变量未设置，拒绝启动。请在 .env 中配置 32 字符以上的随机字符串")
+		log.Fatal("config: JWT_SECRET environment variable is not set. Please configure a 32+ character random string in .env file")
 	}
-	if len(secret) < 16 {
-		log.Fatalf("config: JWT_SECRET 长度仅 %d 字符，不满足最低 16 字符安全要求，拒绝启动", len(secret))
+	// 验证JWT Secret最小长度为32字符(256 bit，与HS256推荐强度对齐)
+	if len(secret) < 32 {
+		log.Fatalf("config: JWT_SECRET length is only %d characters, minimum 32 characters (256 bit) required for security. Rejecting startup", len(secret))
+	}
+	// 检测常见弱secret
+	weakSecrets := []string{
+		"secret", "changeme", "dev-secret", "test", "manufacturing",
+		"12345678901234567890123456789012", "default",
+		"password", "admin", "login", "jwt-secret",
+	}
+	lower := strings.ToLower(secret)
+	for _, weak := range weakSecrets {
+		if strings.Contains(lower, weak) {
+			log.Fatalf("config: JWT_SECRET contains weak password keyword '%s'. Rejecting startup for security", weak)
+		}
 	}
 	expire := os.Getenv("JWT_ACCESS_EXPIRE")
 	if expire == "" {

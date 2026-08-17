@@ -21,7 +21,7 @@ func main() {
 		fmt.Printf("查询失败: %v\n", err)
 		return
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	fmt.Printf("%-20s %-20s %-10s %-10s %-20s %s\n", 
 		"字段名", "类型", "是否为空", "键", "默认值", "额外")

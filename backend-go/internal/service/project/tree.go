@@ -152,11 +152,14 @@ func (s *Service) SearchScope(ctx context.Context, query string, limit int) ([]S
 		return nil, err
 	}
 	s.fillProjectNames(ctx, batches)
+
+	// 批量预加载 Material, 避免 N+1 查询
+	materialMap := s.batchLoadMaterials(ctx, batches)
+
 	for _, b := range batches {
 		label := b.LotNo
 		if b.MaterialID != nil {
-			var mat model.Material
-			if err := s.db.WithContext(ctx).First(&mat, "id = ?", *b.MaterialID).Error; err == nil {
+			if mat, ok := materialMap[*b.MaterialID]; ok {
 				label = fmt.Sprintf("%s · %s", b.LotNo, mat.Name)
 			}
 		}
@@ -759,4 +762,32 @@ func (s *Service) fillInvoiceProjectNames(ctx context.Context, invoices []model.
 			invoices[i].ProjectName = nameMap[*invoices[i].ProjectID]
 		}
 	}
+}
+
+// batchLoadMaterials 批量预加载批次关联的物料信息,避免 N+1 查询
+func (s *Service) batchLoadMaterials(ctx context.Context, batches []model.GoodsBatch) map[model.ID]model.Material {
+	result := make(map[model.ID]model.Material)
+	if len(batches) == 0 {
+		return result
+	}
+	materialIDs := make([]model.ID, 0)
+	seen := map[model.ID]struct{}{}
+	for _, b := range batches {
+		if b.MaterialID != nil {
+			if _, ok := seen[*b.MaterialID]; !ok {
+				materialIDs = append(materialIDs, *b.MaterialID)
+				seen[*b.MaterialID] = struct{}{}
+			}
+		}
+	}
+	if len(materialIDs) == 0 {
+		return result
+	}
+	var materials []model.Material
+	dberr.LogWarn("project tree batch load materials",
+		s.db.WithContext(ctx).Where("id IN ?", materialIDs).Find(&materials).Error)
+	for _, m := range materials {
+		result[m.ID] = m
+	}
+	return result
 }

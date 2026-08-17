@@ -2,6 +2,8 @@
 
 import (
 	"encoding/json"
+
+	"gorm.io/gorm"
 )
 
 type FieldDocument struct {
@@ -21,7 +23,7 @@ type FieldDocument struct {
 
 func (FieldDocument) TableName() string { return "field_documents" }
 
-func (d *FieldDocument) AfterFind() error {
+func (d *FieldDocument) AfterFind(tx *gorm.DB) error {
 	if len(d.ExtData) == 0 {
 		d.Extra = map[string]interface{}{}
 		return nil
@@ -29,7 +31,7 @@ func (d *FieldDocument) AfterFind() error {
 	return json.Unmarshal(d.ExtData, &d.Extra)
 }
 
-func (d *FieldDocument) BeforeSave() error {
+func (d *FieldDocument) BeforeSave(tx *gorm.DB) error {
 	if d.Extra == nil {
 		d.ExtData = nil
 		return nil

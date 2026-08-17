@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
-	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -45,7 +44,7 @@ func TestOK(t *testing.T) {
 	if body.TraceID == "" {
 		t.Error("OK() TraceID should not be empty")
 	}
-	if body.Timestamp == "" {
+	if body.Timestamp == 0 {
 		t.Error("OK() Timestamp should not be empty")
 	}
 }
@@ -109,7 +108,7 @@ func TestError(t *testing.T) {
 	if body.TraceID == "" {
 		t.Error("Error() TraceID should not be empty")
 	}
-	if body.Timestamp == "" {
+	if body.Timestamp == 0 {
 		t.Error("Error() Timestamp should not be empty")
 	}
 }
@@ -215,13 +214,8 @@ func TestTimestamp_Format(t *testing.T) {
 		t.Fatalf("Failed to unmarshal response: %v", err)
 	}
 
-	if body.Timestamp == "" {
+	if body.Timestamp == 0 {
 		t.Error("Timestamp should not be empty")
-	}
-
-	_, err := time.Parse(time.RFC3339, body.Timestamp)
-	if err != nil {
-		t.Errorf("Timestamp format is not RFC3339: %q", body.Timestamp)
 	}
 }
 

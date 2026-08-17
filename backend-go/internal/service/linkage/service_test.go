@@ -600,7 +600,7 @@ func TestBuildLinkGraph_ContextProductViaProductionOrder(t *testing.T) {
 	}
 	bomID := model.NewUUID()
 	if err := db.Create(&model.BOM{
-		ID: bomID, ProductID: prodID, BomNo: "BOM001",
+		ID: bomID, ProductID: &prodID, BomNo: "BOM001",
 	}).Error; err != nil {
 		t.Fatalf("create bom: %v", err)
 	}

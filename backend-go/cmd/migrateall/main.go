@@ -22,6 +22,7 @@ func main() {
 		&model.CustomsPaymentCertificate{},
 		&model.Payment{},
 		&model.CashReceipt{}, &model.CashReceiptWriteOff{}, &model.CashReceiptSummary{},
+		&model.GoodsSettlement{}, &model.ProjectSettlement{},
 		&model.Shipment{}, &model.ShipmentTrack{},
 		&model.DeliveryReceipt{}, &model.DeliveryConfirmation{},
 		&model.FieldDocument{},

@@ -169,7 +169,7 @@ func TestInventoryTransactionsList_DistinguishesPages(t *testing.T) {
 }
 
 func TestWarehousesList_StableSingleton(t *testing.T) {
-	if WarehousesList() != Prefix+"list:warehouses" {
+	if WarehousesList() != Prefix+"list:warehouses:" {
 		t.Fatalf("WarehousesList 是单例缓存键；当前=%q", WarehousesList())
 	}
 }

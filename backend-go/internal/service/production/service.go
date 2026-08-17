@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -37,7 +38,7 @@ func normalizeJSONString(s string) string {
 	// 验证是合法 JSON
 	var v interface{}
 	if err := json.Unmarshal([]byte(s), &v); err != nil {
-		fmt.Printf("[normalizeJSONString] INVALID JSON: %q err=%v\n", s, err)
+		log.Printf("[normalizeJSONString] INVALID JSON: %q err=%v\n", s, err)
 		return "null"
 	}
 	return s
@@ -635,7 +636,7 @@ func (s *Service) UpdateBOM(ctx context.Context, id model.ID, in CreateBOMInput)
 			// 自定义字段：空值用 nil 指针，让 GORM 写入 SQL NULL（MySQL JSON 字段不接受空字符串）
 			cfNorm := normalizeJSONString(item.CustomFields)
 			m3dNorm := normalizeJSONString(item.Model3D)
-			fmt.Printf("[UpdateBOM-debug] item[%d] material=%s cf_in=%q cf_norm=%q m3d_in=%q m3d_norm=%q\n",
+			log.Printf("[UpdateBOM-debug] item[%d] material=%s cf_in=%q cf_norm=%q m3d_in=%q m3d_norm=%q\n",
 				i, item.MaterialID, item.CustomFields, cfNorm, item.Model3D, m3dNorm)
 			bomItem := model.BOMItem{
 				ID:                    model.NewUUID(),

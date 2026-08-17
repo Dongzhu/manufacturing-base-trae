@@ -16,7 +16,7 @@ func main() {
 	db.Exec("SET FOREIGN_KEY_CHECKS = 0")
 
 	rows, _ := db.Query("SELECT id FROM projects")
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	fixed := 0
 	for rows.Next() {

@@ -20,7 +20,7 @@ func main() {
 	badPattern := regexp.MustCompile(`^a[01]00000[01]-0000-0000-0000-0{11}[0-9]+$`)
 
 	rows, _ := db.Query("SELECT id FROM projects")
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	fixed := 0
 	for rows.Next() {

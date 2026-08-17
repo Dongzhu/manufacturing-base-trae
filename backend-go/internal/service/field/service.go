@@ -25,12 +25,86 @@ var (
 	ErrInvalidInput = errors.New("请求参数无效")
 )
 
+// FieldDocumentResponse 增强的字段文档响应结构
+type FieldDocumentResponse struct {
+	model.FieldDocument
+	// 预填充的可读字段名称
+	ProjectName    string `json:"project_name,omitempty"`
+	BatchName      string `json:"batch_name,omitempty"`
+	CreatorName    string `json:"creator_name,omitempty"`
+	SupplierName   string `json:"supplier_name,omitempty"`
+	MaterialName   string `json:"material_name,omitempty"`
+	WarehouseName  string `json:"warehouse_name,omitempty"`
+}
+
 type Service struct {
 	db       *gorm.DB
 	project  *projsvc.Service
 	workflow *workflow.Service
 	cache    *cache.Cache
 	contract *contract.Service
+}
+
+// EnrichDocumentResponse 将 FieldDocument 转换为 FieldDocumentResponse，填充可读字段
+func (s *Service) EnrichDocumentResponse(doc *model.FieldDocument) *FieldDocumentResponse {
+	resp := &FieldDocumentResponse{FieldDocument: *doc}
+
+	// 填充项目名称
+	if doc.ProjectID != nil {
+		var project model.Project
+		if err := s.db.Select("name").First(&project, "id = ?", doc.ProjectID).Error; err == nil {
+			resp.ProjectName = project.Name
+		}
+	}
+
+	// 填充批次名称
+	if doc.BatchID != nil {
+		var batch model.GoodsBatch
+		if err := s.db.Select("lot_no").First(&batch, "id = ?", doc.BatchID).Error; err == nil {
+			resp.BatchName = batch.LotNo
+		}
+	}
+
+	// 填充创建人名称
+	if doc.CreatedBy != nil {
+		var user model.User
+		if err := s.db.Select("display_name").First(&user, "id = ?", doc.CreatedBy).Error; err == nil {
+			resp.CreatorName = user.DisplayName
+		}
+	}
+
+	// 从 ext_data 中提取供应商、物料、仓库信息（如果存在）
+	if doc.Extra != nil {
+		if supplierID, ok := doc.Extra["supplier_id"].(string); ok && supplierID != "" {
+			var supplier model.Supplier
+			if err := s.db.Select("name").First(&supplier, "id = ?", supplierID).Error; err == nil {
+				resp.SupplierName = supplier.Name
+			}
+		}
+		if materialID, ok := doc.Extra["material_id"].(string); ok && materialID != "" {
+			var material model.Material
+			if err := s.db.Select("name").First(&material, "id = ?", materialID).Error; err == nil {
+				resp.MaterialName = material.Name
+			}
+		}
+		if warehouseID, ok := doc.Extra["warehouse_id"].(string); ok && warehouseID != "" {
+			var warehouse model.Warehouse
+			if err := s.db.Select("name").First(&warehouse, "id = ?", warehouseID).Error; err == nil {
+				resp.WarehouseName = warehouse.Name
+			}
+		}
+	}
+
+	return resp
+}
+
+// EnrichDocuments 批量填充文档的可读字段
+func (s *Service) EnrichDocuments(docs []model.FieldDocument) []FieldDocumentResponse {
+	responses := make([]FieldDocumentResponse, len(docs))
+	for i := range docs {
+		responses[i] = *s.EnrichDocumentResponse(&docs[i])
+	}
+	return responses
 }
 
 func NewService(db *gorm.DB, project *projsvc.Service, wf *workflow.Service, c *cache.Cache) *Service {
@@ -48,13 +122,13 @@ func (s *Service) invalidateFieldCache(ctx context.Context) {
 	s.cache.InvalidatePrefixes(ctx, cachekeys.FieldInvalidate()...)
 }
 
-func (s *Service) ListDocuments(ctx context.Context, modulePath string, q query.Page) (*query.Result[model.FieldDocument], error) {
+func (s *Service) ListDocuments(ctx context.Context, modulePath string, q query.Page) (*query.Result[FieldDocumentResponse], error) {
 	if s.cache == nil {
 		return s.listDocumentsDB(ctx, modulePath, q)
 	}
 	moduleType := model.ModuleTypeFromPath(modulePath)
 	key := cachekeys.FieldDocumentsList(moduleType, q.Page, q.PageSize, q.Status, q.ProjectID, q.BatchID, q.CorrelationID)
-	var result query.Result[model.FieldDocument]
+	var result query.Result[FieldDocumentResponse]
 	err := s.cache.GetJSON(ctx, key, &result, cache.TTLList, func() ([]byte, error) {
 		r, err := s.listDocumentsDB(ctx, modulePath, q)
 		if err != nil {
@@ -68,7 +142,7 @@ func (s *Service) ListDocuments(ctx context.Context, modulePath string, q query.
 	return &result, nil
 }
 
-func (s *Service) listDocumentsDB(ctx context.Context, modulePath string, q query.Page) (*query.Result[model.FieldDocument], error) {
+func (s *Service) listDocumentsDB(ctx context.Context, modulePath string, q query.Page) (*query.Result[FieldDocumentResponse], error) {
 	query.NormalizePage(&q)
 	moduleType := model.ModuleTypeFromPath(modulePath)
 	dbq := s.db.WithContext(ctx).Model(&model.FieldDocument{}).Where("module_type = ?", moduleType)
@@ -125,10 +199,12 @@ func (s *Service) listDocumentsDB(ctx context.Context, modulePath string, q quer
 	if err := dbq.Order("created_at DESC").Offset(offset).Limit(q.PageSize).Find(&items).Error; err != nil {
 		return nil, err
 	}
-	return &query.Result[model.FieldDocument]{Items: items, Total: total, Page: q.Page, PageSize: q.PageSize}, nil
+	// 填充可读字段
+	responses := s.EnrichDocuments(items)
+	return &query.Result[FieldDocumentResponse]{Items: responses, Total: total, Page: q.Page, PageSize: q.PageSize}, nil
 }
 
-func (s *Service) GetDocument(ctx context.Context, modulePath string, id model.ID) (*model.FieldDocument, error) {
+func (s *Service) GetDocument(ctx context.Context, modulePath string, id model.ID) (*FieldDocumentResponse, error) {
 	moduleType := model.ModuleTypeFromPath(modulePath)
 	var doc model.FieldDocument
 	err := s.db.WithContext(ctx).First(&doc, "id = ? AND module_type = ?", id, moduleType).Error
@@ -138,7 +214,8 @@ func (s *Service) GetDocument(ctx context.Context, modulePath string, id model.I
 		}
 		return nil, err
 	}
-	return &doc, nil
+	// 填充可读字段
+	return s.EnrichDocumentResponse(&doc), nil
 }
 
 type UpsertDocumentInput struct {
@@ -151,7 +228,7 @@ type UpsertDocumentInput struct {
 	UserID        model.ID
 }
 
-func (s *Service) CreateDocument(ctx context.Context, modulePath string, in UpsertDocumentInput) (*model.FieldDocument, error) {
+func (s *Service) CreateDocument(ctx context.Context, modulePath string, in UpsertDocumentInput) (*FieldDocumentResponse, error) {
 	moduleType := model.ModuleTypeFromPath(modulePath)
 	resolved, err := scopepkg.Resolve(ctx, s.db, in.ProjectID, in.BatchID)
 	if err != nil {
@@ -182,7 +259,7 @@ func (s *Service) CreateDocument(ctx context.Context, modulePath string, in Upse
 		Extra:         in.Extra,
 		CreatedBy:     &in.UserID,
 	}
-	if err := doc.BeforeSave(); err != nil {
+	if err := doc.BeforeSave(nil); err != nil {
 		return nil, err
 	}
 	if err := s.db.WithContext(ctx).Create(&doc).Error; err != nil {
@@ -190,10 +267,11 @@ func (s *Service) CreateDocument(ctx context.Context, modulePath string, in Upse
 	}
 	s.advanceBatchStage(ctx, resolved.BatchID, modulePath, in.UserID)
 	s.invalidateFieldCache(ctx)
-	return &doc, nil
+	// 返回带可读字段的响应
+	return s.EnrichDocumentResponse(&doc), nil
 }
 
-func (s *Service) UpdateDocument(ctx context.Context, modulePath string, id model.ID, in UpsertDocumentInput) (*model.FieldDocument, error) {
+func (s *Service) UpdateDocument(ctx context.Context, modulePath string, id model.ID, in UpsertDocumentInput) (*FieldDocumentResponse, error) {
 	doc, err := s.GetDocument(ctx, modulePath, id)
 	if err != nil {
 		return nil, err
@@ -211,7 +289,7 @@ func (s *Service) UpdateDocument(ctx context.Context, modulePath string, id mode
 	}
 	if in.Extra != nil {
 		doc.Extra = in.Extra
-		_ = doc.BeforeSave()
+		_ = doc.BeforeSave(nil)
 		updates["ext_data"] = doc.ExtData
 	}
 	if len(updates) == 0 {
@@ -240,9 +318,14 @@ func (s *Service) DeleteDocument(ctx context.Context, modulePath string, id mode
 	return nil
 }
 
-func (s *Service) ConfirmDocument(ctx context.Context, modulePath string, id model.ID, userID model.ID) (*model.FieldDocument, error) {
+func (s *Service) ConfirmDocument(ctx context.Context, modulePath string, id model.ID, userID model.ID) (*FieldDocumentResponse, error) {
 	doc, err := s.GetDocument(ctx, modulePath, id)
 	if err != nil {
+		return nil, err
+	}
+	// 获取原始 model 以便更新
+	var rawDoc model.FieldDocument
+	if err := s.db.First(&rawDoc, "id = ?", id).Error; err != nil {
 		return nil, err
 	}
 	status := map[string]string{
@@ -254,19 +337,18 @@ func (s *Service) ConfirmDocument(ctx context.Context, modulePath string, id mod
 	if status == "" {
 		status = "completed"
 	}
-	if err := s.db.WithContext(ctx).Model(doc).Update("status", status).Error; err != nil {
+	if err := s.db.Model(&rawDoc).Update("status", status).Error; err != nil {
 		return nil, err
 	}
-	doc.Status = status
 	if s.workflow != nil {
 		uid := userID
 		switch doc.ModuleType {
 		case "delivery_receipt":
-			_ = s.workflow.OnDeliveryReceiptConfirmed(ctx, doc, uid)
+			_ = s.workflow.OnDeliveryReceiptConfirmed(ctx, &rawDoc, uid)
 		case "installation":
-			_ = s.workflow.OnInstallationComplete(ctx, doc, uid)
+			_ = s.workflow.OnInstallationComplete(ctx, &rawDoc, uid)
 		case "acceptance":
-			_ = s.workflow.OnAcceptancePassed(ctx, doc, uid)
+			_ = s.workflow.OnAcceptancePassed(ctx, &rawDoc, uid)
 		}
 	}
 	stage := map[string]string{
@@ -279,16 +361,22 @@ func (s *Service) ConfirmDocument(ctx context.Context, modulePath string, id mod
 		_, _ = s.project.AdvanceBatchStage(ctx, *doc.BatchID, stage, userID)
 	}
 	if s.contract != nil && (doc.ModuleType == "installation" || doc.ModuleType == "acceptance" || doc.ModuleType == "delivery_receipt") {
-		_ = s.contract.EnsureFromFieldDocument(ctx, doc, userID)
+		_ = s.contract.EnsureFromFieldDocument(ctx, &rawDoc, userID)
 	}
 	s.invalidateFieldCache(ctx)
-	return doc, nil
+	// 重新获取填充后的数据
+	return s.GetDocument(ctx, modulePath, id)
 }
 
 // ReviseDocument 将已确认单据退回草稿以便修正（保留链路 ID 不变）
-func (s *Service) ReviseDocument(ctx context.Context, modulePath string, id model.ID, reason string) (*model.FieldDocument, error) {
+func (s *Service) ReviseDocument(ctx context.Context, modulePath string, id model.ID, reason string) (*FieldDocumentResponse, error) {
 	doc, err := s.GetDocument(ctx, modulePath, id)
 	if err != nil {
+		return nil, err
+	}
+	// 获取原始 model 以便更新
+	var rawDoc model.FieldDocument
+	if err := s.db.First(&rawDoc, "id = ?", id).Error; err != nil {
 		return nil, err
 	}
 	confirmed := map[string]bool{
@@ -304,12 +392,13 @@ func (s *Service) ReviseDocument(ctx context.Context, modulePath string, id mode
 		}
 		remark += "修正: " + reason
 	}
-	if err := s.db.WithContext(ctx).Model(doc).Updates(map[string]interface{}{
+	if err := s.db.Model(&rawDoc).Updates(map[string]interface{}{
 		"status": "draft",
 		"remark": remark,
 	}).Error; err != nil {
 		return nil, err
 	}
+	s.invalidateFieldCache(ctx)
 	return s.GetDocument(ctx, modulePath, id)
 }
 

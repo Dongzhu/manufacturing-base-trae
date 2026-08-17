@@ -18,6 +18,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log"
 	"sort"
 	"strings"
 	"time"
@@ -239,7 +240,7 @@ func (s *SnapshotService) RestoreFromSnapshot(ctx context.Context, snapshotID st
 			if len(rows) > 0 {
 				if err := tx.Table(table).Create(rows).Error; err != nil {
 					// 不阻塞其他表恢复, 仅打印警告
-					fmt.Printf("[auditlog/snapshot] restore %s failed: %v (rows=%d)\n", table, err, len(rows))
+					log.Printf("[auditlog/snapshot] restore %s failed: %v (rows=%d)\n", table, err, len(rows))
 				}
 			}
 			restoredTables = append(restoredTables, table)
@@ -332,7 +333,7 @@ func dumpTableAll(ctx context.Context, tx *gorm.DB, table string) ([]map[string]
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	columns, err := rows.Columns()
 	if err != nil {

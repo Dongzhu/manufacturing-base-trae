@@ -359,3 +359,183 @@ func (s *Service) generateTxNo(ctx context.Context, txType string) (string, erro
 	}
 	return docno.Sequential(ctx, s.db, tag, &model.InventoryTransaction{}, "transaction_no")
 }
+
+// =============== Inventory 单条 CRUD ===============
+
+// GetInventory 读取单条库存记录
+func (s *Service) GetInventory(ctx context.Context, id model.ID) (*model.Inventory, error) {
+	var inv model.Inventory
+	err := s.db.WithContext(ctx).Preload("Material").Preload("Warehouse").
+		Where("id = ?", id).First(&inv).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &inv, nil
+}
+
+// UpdateInventory 更新库存预留/批次/库位
+func (s *Service) UpdateInventory(ctx context.Context, id model.ID, updates map[string]interface{}) (*model.Inventory, error) {
+	allowed := map[string]bool{
+		"reserved_qty": true,
+		"lot_no":       true,
+	}
+	filtered := map[string]interface{}{}
+	for k, v := range updates {
+		if allowed[k] {
+			filtered[k] = v
+		}
+	}
+	if len(filtered) == 0 {
+		return nil, errors.New("无可更新字段")
+	}
+	res := s.db.WithContext(ctx).Model(&model.Inventory{}).Where("id = ?", id).Updates(filtered)
+	if res.Error != nil {
+		return nil, res.Error
+	}
+	if res.RowsAffected == 0 {
+		return nil, ErrNotFound
+	}
+	s.invalidateWarehouseCache(ctx)
+	return s.GetInventory(ctx, id)
+}
+
+// AdjustInventory 库存调整(盘点):手动覆盖数量,生成 adjustment 类型事务
+func (s *Service) AdjustInventory(ctx context.Context, id model.ID, newQty float64, reason string, userID model.ID) (*model.InventoryTransaction, error) {
+	if newQty < 0 {
+		return nil, errors.New("调整后数量不能为负")
+	}
+	txNo, err := s.generateTxNo(ctx, "adjust")
+	if err != nil {
+		return nil, err
+	}
+	var inv model.Inventory
+	err = s.db.WithContext(ctx).Transaction(func(dbtx *gorm.DB) error {
+		findErr := dbtx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("id = ?", id).First(&inv).Error
+		if findErr != nil {
+			return findErr
+		}
+		before := inv.Quantity
+		delta := newQty - before
+		inv.Quantity = newQty
+		inv.UpdatedAt = time.Now()
+		if err := dbtx.Save(&inv).Error; err != nil {
+			return err
+		}
+		txn := model.InventoryTransaction{
+			ID:              model.NewUUID(),
+			TransactionNo:   txNo,
+			MaterialID:      inv.MaterialID,
+			WarehouseID:     inv.WarehouseID,
+			LotNo:           inv.LotNo,
+			TransactionType: "adjust",
+			Quantity:        delta,
+			BeforeQty:       before,
+			AfterQty:        newQty,
+			ReferenceNo:     reason,
+			CreatedBy:       &userID,
+			CreatedAt:       time.Now(),
+		}
+		return dbtx.Create(&txn).Error
+	})
+	if err != nil {
+		return nil, err
+	}
+	s.invalidateWarehouseCache(ctx)
+	// 重新查询带 preload
+	var fullTxn model.InventoryTransaction
+	s.db.WithContext(ctx).Preload("Material").Preload("Warehouse").Where("transaction_no = ?", txNo).First(&fullTxn)
+	return &fullTxn, nil
+}
+
+// DeleteInventory 删除库存记录(仅在 quantity=0 时允许)
+func (s *Service) DeleteInventory(ctx context.Context, id model.ID) error {
+	var inv model.Inventory
+	if err := s.db.WithContext(ctx).Where("id = ?", id).First(&inv).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrNotFound
+		}
+		return err
+	}
+	if inv.Quantity != 0 {
+		return errors.New("库存数量不为 0,不可删除")
+	}
+	if err := s.db.WithContext(ctx).Where("id = ?", id).Delete(&model.Inventory{}).Error; err != nil {
+		return err
+	}
+	s.invalidateWarehouseCache(ctx)
+	return nil
+}
+
+// =============== InventoryTransaction 单条 CRUD ===============
+
+// GetTransaction 读取单条事务
+func (s *Service) GetTransaction(ctx context.Context, id model.ID) (*model.InventoryTransaction, error) {
+	var txn model.InventoryTransaction
+	err := s.db.WithContext(ctx).Preload("Material").Preload("Warehouse").
+		Where("id = ?", id).First(&txn).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &txn, nil
+}
+
+// ListTransactionsByMaterial 列出某物料的全部事务
+func (s *Service) ListTransactionsByMaterial(ctx context.Context, materialID model.ID, limit int) ([]model.InventoryTransaction, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 50
+	}
+	var txns []model.InventoryTransaction
+	err := s.db.WithContext(ctx).Preload("Warehouse").
+		Where("material_id = ?", materialID).
+		Order("created_at DESC").
+		Limit(limit).
+		Find(&txns).Error
+	return txns, err
+}
+
+// InventoryStats 库存汇总统计
+func (s *Service) InventoryStats(ctx context.Context) (map[string]interface{}, error) {
+	type statRow struct {
+		TotalQty     float64
+		TotalRecords int64
+	}
+	var row statRow
+	if err := s.db.WithContext(ctx).Model(&model.Inventory{}).
+		Select("COALESCE(SUM(quantity), 0) as total_qty, COUNT(*) as total_records").
+		Scan(&row).Error; err != nil {
+		return nil, err
+	}
+	// 按类型汇总今日事务数
+	var receiptCount, issueCount, adjustCount int64
+	now := time.Now()
+	todayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	if err := s.db.WithContext(ctx).Model(&model.InventoryTransaction{}).
+		Where("transaction_type = ? AND created_at >= ?", "receipt", todayStart).
+		Count(&receiptCount).Error; err != nil {
+		return nil, err
+	}
+	if err := s.db.WithContext(ctx).Model(&model.InventoryTransaction{}).
+		Where("transaction_type = ? AND created_at >= ?", "issue", todayStart).
+		Count(&issueCount).Error; err != nil {
+		return nil, err
+	}
+	if err := s.db.WithContext(ctx).Model(&model.InventoryTransaction{}).
+		Where("transaction_type = ? AND created_at >= ?", "adjust", todayStart).
+		Count(&adjustCount).Error; err != nil {
+		return nil, err
+	}
+	return map[string]interface{}{
+		"total_quantity":     row.TotalQty,
+		"inventory_records":  row.TotalRecords,
+		"today_receipts":     receiptCount,
+		"today_issues":       issueCount,
+		"today_adjustments":  adjustCount,
+	}, nil
+}

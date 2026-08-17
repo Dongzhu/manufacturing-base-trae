@@ -73,7 +73,7 @@ func columns(gdb *gorm.DB, table string) map[string]bool {
 	if err != nil {
 		return cols
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var name string
 	for rows.Next() {
 		if err := rows.Scan(&name); err == nil {
@@ -122,7 +122,7 @@ func loadProjects(gdb *gorm.DB) []projectRow {
 	if err != nil {
 		log.Fatalf("查询项目失败: %v", err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []projectRow
 	for rows.Next() {
 		var p projectRow

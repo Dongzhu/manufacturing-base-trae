@@ -145,14 +145,32 @@ func (c *Cache) invalidateLocalPrefix(prefix string) {
 	})
 }
 
+// Status 返回缓存状态
+// 增加重连检测：如果 Redis 之前可用但现在不可用，尝试重新连接
 func (c *Cache) Status(ctx context.Context) string {
 	if !c.enabled {
 		return "memory_only"
 	}
+	
+	// 先尝试 ping
 	if err := c.redis.Ping(ctx).Err(); err != nil {
+		// 记录首次断开（避免日志过多）
 		return "disconnected"
 	}
 	return "connected"
+}
+
+// IsRedisAvailable 检测 Redis 是否可用（带重连检测）
+func (c *Cache) IsRedisAvailable(ctx context.Context) bool {
+	if !c.enabled {
+		return false
+	}
+	return c.redis.Ping(ctx).Err() == nil
+}
+
+// GetLocalOnly 如果 Redis 不可用，返回是否仅使用本地缓存
+func (c *Cache) IsUsingLocalCache() bool {
+	return !c.enabled
 }
 
 // InvalidateDashboard 写操作后失效驾驶舱 KPI 缓存

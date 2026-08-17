@@ -265,3 +265,161 @@ func (h *WarehouseHandler) DeleteWarehouse(c *gin.Context) {
 	}
 	response.OK(c, gin.H{"deleted": true, "id": id})
 }
+
+// =============== Inventory 单条 CRUD ===============
+
+func (h *WarehouseHandler) GetInventoryItem(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效库存 ID")
+		return
+	}
+	inv, err := h.svc.GetInventory(c.Request.Context(), id)
+	if err != nil {
+		writeWarehouseErr(c, err)
+		return
+	}
+	response.OK(c, inv)
+}
+
+type updateInventoryReq struct {
+	ReservedQty *float64 `json:"reserved_qty"`
+	LotNo       *string  `json:"lot_no"`
+}
+
+func (h *WarehouseHandler) UpdateInventoryItem(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效库存 ID")
+		return
+	}
+	var req updateInventoryReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, "请求参数无效")
+		return
+	}
+	updates := map[string]interface{}{}
+	if req.ReservedQty != nil {
+		if *req.ReservedQty < 0 {
+			response.Error(c, http.StatusBadRequest, 400, "预留数量不能为负")
+			return
+		}
+		updates["reserved_qty"] = *req.ReservedQty
+	}
+	if req.LotNo != nil {
+		updates["lot_no"] = *req.LotNo
+	}
+	inv, err := h.svc.UpdateInventory(c.Request.Context(), id, updates)
+	if err != nil {
+		writeWarehouseErr(c, err)
+		return
+	}
+	response.OK(c, inv)
+}
+
+type adjustInventoryReq struct {
+	NewQuantity float64 `json:"new_quantity" binding:"required,gte=0"`
+	Reason      string  `json:"reason"`
+}
+
+func (h *WarehouseHandler) AdjustInventory(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效库存 ID")
+		return
+	}
+	var req adjustInventoryReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		response.Error(c, http.StatusBadRequest, 400, "请求参数无效")
+		return
+	}
+	uid, _ := middleware.GetUserID(c)
+	txn, err := h.svc.AdjustInventory(c.Request.Context(), id, req.NewQuantity, req.Reason, model.ID(uid))
+	if err != nil {
+		writeWarehouseErr(c, err)
+		return
+	}
+	response.OK(c, txn)
+}
+
+func (h *WarehouseHandler) DeleteInventoryItem(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效库存 ID")
+		return
+	}
+	if err := h.svc.DeleteInventory(c.Request.Context(), id); err != nil {
+		writeWarehouseErr(c, err)
+		return
+	}
+	response.OK(c, gin.H{"deleted": true, "id": id})
+}
+
+func (h *WarehouseHandler) InventoryStats(c *gin.Context) {
+	stats, err := h.svc.InventoryStats(c.Request.Context())
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, 500, err.Error())
+		return
+	}
+	response.OK(c, stats)
+}
+
+// =============== InventoryTransaction 单条/过滤 ===============
+
+func (h *WarehouseHandler) GetTransaction(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效事务 ID")
+		return
+	}
+	txn, err := h.svc.GetTransaction(c.Request.Context(), id)
+	if err != nil {
+		writeWarehouseErr(c, err)
+		return
+	}
+	response.OK(c, txn)
+}
+
+func (h *WarehouseHandler) ListTransactionsByMaterial(c *gin.Context) {
+	id := paramModelID(c)
+	if id.IsEmpty() {
+		response.Error(c, http.StatusBadRequest, 400, "无效物料 ID")
+		return
+	}
+	txns, err := h.svc.ListTransactionsByMaterial(c.Request.Context(), id, parseLimitQ(c.Query("limit")))
+	if err != nil {
+		response.Error(c, http.StatusInternalServerError, 500, err.Error())
+		return
+	}
+	response.OK(c, txns)
+}
+
+func writeWarehouseErr(c *gin.Context, err error) {
+	if errors.Is(err, whsvc.ErrNotFound) {
+		response.Error(c, http.StatusNotFound, 404, err.Error())
+		return
+	}
+	if errors.Is(err, whsvc.ErrInsufficientStock) {
+		response.Error(c, http.StatusBadRequest, 400, err.Error())
+		return
+	}
+	response.Error(c, http.StatusInternalServerError, 500, err.Error())
+}
+
+// parseLimitQ 安全解析查询参数 limit(默认 50)
+func parseLimitQ(s string) int {
+	if s == "" {
+		return 50
+	}
+	n := 0
+	for _, ch := range s {
+		if ch < '0' || ch > '9' {
+			return 50
+		}
+		n = n*10 + int(ch-'0')
+	}
+	if n <= 0 || n > 500 {
+		return 50
+	}
+	return n
+}

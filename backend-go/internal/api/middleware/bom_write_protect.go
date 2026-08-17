@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -89,8 +90,8 @@ func (p *BOMWriteProtect) Middleware() gin.HandlerFunc {
 			cancel()
 			if snapshotErr != nil {
 				// 快照失败不阻断写操作(审批+密码已通过),但打印警告便于运维排查
-				println("[bom-write-protect] pre-snapshot failed:", snapshotErr.Error(),
-					" bomId=", bomID, " scope=", scope, " path=", path)
+				log.Printf("[bom-write-protect] pre-snapshot failed: %v, bomId=%s, scope=%s, path=%s",
+					snapshotErr, bomID, scope, path)
 			}
 		}
 
@@ -153,9 +154,16 @@ func (p *BOMWriteProtect) Middleware() gin.HandlerFunc {
 
 		// 异步记录审计日志,不阻塞响应返回
 		go func(in bomguardsvc.RecordInput) {
+			defer func() {
+				if r := recover(); r != nil {
+					log.Printf("[bom-write-protect] async audit panic recovered: %v", r)
+				}
+			}()
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 			defer cancel()
-			_ = p.audit.Record(ctx, in)
+			if err := p.audit.Record(ctx, in); err != nil {
+				log.Printf("[bom-write-protect] async audit record failed: %v", err)
+			}
 		}(auditInput)
 	}
 }

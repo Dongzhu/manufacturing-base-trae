@@ -1925,8 +1925,7 @@ func TestApplyOCRResult_Success(t *testing.T) {
 	svc, db := newTestService(t)
 	ctx := context.Background()
 	c := seedContract(t, db, "draft", "purchase", func(c *model.Contract) {
-		c.Title = "" // so OCR title gets applied
-		c.ContractNo = c.ContractNo // keep
+		c.Title = "" // so OCR title gets applied; ContractNo is kept by not modifying it
 	})
 	db.Save(&c)
 

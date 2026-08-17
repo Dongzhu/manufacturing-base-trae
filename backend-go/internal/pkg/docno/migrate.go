@@ -4,12 +4,32 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
 
 	"gorm.io/gorm"
 )
+
+// safeIdentPattern SQL identifier whitelist: starts with letter/underscore,
+// followed by letters/digits/underscore, max 64 chars.
+// This is defense-in-depth: callers should still only pass values from a
+// hard-coded allowlist, but this guard prevents accidental misuse.
+var safeIdentPattern = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]{0,63}$`)
+
+// assertSafeIdent validates a SQL identifier against the whitelist.
+// Allowed: ASCII letters, digits, underscores; max 64 chars.
+// Returns nil if safe, descriptive error otherwise.
+func assertSafeIdent(field, ident string) error {
+	if ident == "" {
+		return fmt.Errorf("docno: %s is empty", field)
+	}
+	if !safeIdentPattern.MatchString(ident) {
+		return fmt.Errorf("docno: %s %q contains unsafe characters", field, ident)
+	}
+	return nil
+}
 
 // MigrateReport 单号迁移结果摘要。
 type MigrateReport struct {
@@ -214,13 +234,27 @@ func contractPrefix(contractType string) string {
 
 func loadRows(ctx context.Context, db *gorm.DB, table, noCol, timeCol string, prefixFn func(map[string]interface{}) string) ([]docRow, error) {
 	extraCols := extraColumns(table)
-	query := fmt.Sprintf("SELECT id, %s AS doc_no, %s AS sort_at%s FROM %s ORDER BY sort_at ASC, id ASC", noCol, timeCol, extraCols, table)
+	if err := assertSafeIdent("table", table); err != nil {
+		return nil, err
+	}
+	if err := assertSafeIdent("noCol", noCol); err != nil {
+		return nil, err
+	}
+	if err := assertSafeIdent("timeCol", timeCol); err != nil {
+		return nil, err
+	}
+	for _, c := range strings.Split(extraCols, ", ") {
+		if err := assertSafeIdent("extraCol", c); err != nil {
+			return nil, err
+		}
+	}
+	query := fmt.Sprintf("SELECT id, `%s` AS doc_no, `%s` AS sort_at%s FROM `%s` ORDER BY sort_at ASC, id ASC", noCol, timeCol, extraCols, table)
 
 	rrows, err := db.WithContext(ctx).Raw(query).Rows()
 	if err != nil {
 		return nil, err
 	}
-	defer rrows.Close()
+	defer func() { _ = rrows.Close() }()
 
 	cols, err := rrows.Columns()
 	if err != nil {
@@ -332,12 +366,18 @@ func parseTime(v interface{}) time.Time {
 }
 
 func applyTableRenumber(ctx context.Context, db *gorm.DB, table, noCol string, rows []docRow) error {
+	if err := assertSafeIdent("table", table); err != nil {
+		return err
+	}
+	if err := assertSafeIdent("noCol", noCol); err != nil {
+		return err
+	}
 	for _, row := range rows {
 		if row.oldNo == row.newNo {
 			continue
 		}
 		if err := db.WithContext(ctx).Exec(
-			fmt.Sprintf("UPDATE %s SET %s = ? WHERE id = ?", table, noCol),
+			fmt.Sprintf("UPDATE `%s` SET `%s` = ? WHERE id = ?", table, noCol),
 			row.tempNo, row.id,
 		).Error; err != nil {
 			return err
@@ -348,7 +388,7 @@ func applyTableRenumber(ctx context.Context, db *gorm.DB, table, noCol string, r
 			continue
 		}
 		if err := db.WithContext(ctx).Exec(
-			fmt.Sprintf("UPDATE %s SET %s = ? WHERE id = ?", table, noCol),
+			fmt.Sprintf("UPDATE `%s` SET `%s` = ? WHERE id = ?", table, noCol),
 			row.newNo, row.id,
 		).Error; err != nil {
 			return err
@@ -387,8 +427,11 @@ func applyReferences(ctx context.Context, db *gorm.DB, mapping map[string]string
 			{"FG-", "outbound_orders"},
 			{"PRJ-", "outbound_orders"},
 		} {
+			if err := assertSafeIdent("pair.col", pair.col); err != nil {
+				return err
+			}
 			res := db.WithContext(ctx).Exec(
-				fmt.Sprintf("UPDATE %s SET lot_no = ? WHERE lot_no = ?", pair.col),
+				fmt.Sprintf("UPDATE `%s` SET lot_no = ? WHERE lot_no = ?", pair.col),
 				pair.prefix+newNo, pair.prefix+old,
 			)
 			if res.Error != nil {

@@ -110,7 +110,7 @@ func seedAll(t *testing.T, db *gorm.DB) {
 
 	// BOM + BOMItem
 	bom := model.BOM{
-		ID: model.NewUUID(), ProductID: prod.ID, Version: "1.0", IsActive: true,
+		ID: model.NewUUID(), ProductID: &prod.ID, Version: "1.0", IsActive: true,
 	}
 	mustCreate(t, db, &bom)
 	mustCreate(t, db, &model.BOMItem{

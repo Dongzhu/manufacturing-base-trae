@@ -68,8 +68,20 @@ func GenerateByModule(module string) string {
 		return CashReceiptID()
 	case "customs_payment":
 		return CustomsPaymentID()
-	case "delivery_receipt":
-		return DeliveryReceiptID()
+case "delivery_receipt":
+			return DeliveryReceiptID()
+		case "process":
+			return ProcessID()
+		case "process_step":
+			return ProcessStepID()
+		case "equipment_maintenance_log":
+			return EquipmentMaintenanceLogID()
+		case "oauth_provider":
+			return OAuthProviderID()
+		case "oauth_binding":
+			return OAuthBindingID()
+		case "sso_config":
+			return SSOConfigID()
 	case "equipment":
 		return EquipmentID()
 	case "user":
@@ -173,4 +185,28 @@ func CustomsPaymentID() string {
 
 func DeliveryReceiptID() string {
 	return generateShortID("DR")
+}
+
+func ProcessID() string {
+	return generateShortID("PRC")
+}
+
+func ProcessStepID() string {
+	return generateShortID("PS")
+}
+
+func EquipmentMaintenanceLogID() string {
+	return generateShortID("EML")
+}
+
+func OAuthProviderID() string {
+	return generateShortID("OAP")
+}
+
+func OAuthBindingID() string {
+	return generateShortID("OAB")
+}
+
+func SSOConfigID() string {
+	return generateShortID("SSO")
 }

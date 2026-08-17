@@ -12,7 +12,7 @@ func main() {
 	defer db.Close()
 
 	rows, _ := db.Query("SHOW TABLES")
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 
 	fmt.Println("数据库中的表:")
 	for rows.Next() {

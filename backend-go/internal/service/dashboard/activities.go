@@ -78,119 +78,18 @@ func (s *Service) collectRecentActivities(ctx context.Context, scope query.Scope
 	if limit <= 0 {
 		limit = 15
 	}
-	var candidates []activityCandidate
 
-	var pos []model.PurchaseOrder
-	query.ApplyScope(s.db.WithContext(ctx).Model(&model.PurchaseOrder{}), scope).
-		Order("updated_at DESC").Limit(limit).Find(&pos)
-	for _, o := range pos {
-		candidates = append(candidates, activityCandidate{
-			ID: o.ID.String(), EntityType: "purchase_order", DocNo: o.PurchaseOrderNo,
-			Status: o.Status, Stage: "purchase", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
-		})
-	}
+	// 防止脏数据：过滤掉未来超过1小时的"伪时间戳"
+	now := time.Now()
+	futureCutoff := now.Add(1 * time.Hour)
+	// 防止太老数据占用列表：只看最近30天（足够覆盖看板场景）
+	pastCutoff := now.AddDate(0, 0, -30)
 
-	var mos []model.ProductionOrder
-	query.ApplyScope(s.db.WithContext(ctx).Model(&model.ProductionOrder{}), scope).
-		Order("updated_at DESC").Limit(limit).Find(&mos)
-	for _, o := range mos {
-		candidates = append(candidates, activityCandidate{
-			ID: o.ID.String(), EntityType: "production_order", DocNo: o.ProductionOrderNo,
-			Status: o.Status, Stage: "production", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
-		})
-	}
+	candidates := s.collectActivityCandidates(ctx, scope, limit, futureCutoff, pastCutoff)
 
-	var insps []model.QualityInspection
-	query.ApplyScope(s.db.WithContext(ctx).Model(&model.QualityInspection{}), scope).
-		Order("updated_at DESC").Limit(limit).Find(&insps)
-	for _, o := range insps {
-		corr := ""
-		if o.CorrelationID != nil {
-			corr = o.CorrelationID.String()
-		}
-		candidates = append(candidates, activityCandidate{
-			ID: o.ID.String(), EntityType: "quality_inspection", DocNo: o.InspectionNo,
-			Status: o.Result, Stage: "quality", CorrelationID: corr, OccurredAt: o.UpdatedAt,
-		})
-	}
-
-	var outbounds []model.OutboundOrder
-	query.ApplyScope(s.db.WithContext(ctx).Model(&model.OutboundOrder{}), scope).
-		Order("updated_at DESC").Limit(limit).Find(&outbounds)
-	for _, o := range outbounds {
-		candidates = append(candidates, activityCandidate{
-			ID: o.ID.String(), EntityType: "outbound_order", DocNo: o.OutboundOrderNo,
-			Status: o.Status, Stage: "warehouse", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
-		})
-	}
-
-	var ships []model.Shipment
-	query.ApplyScope(s.db.WithContext(ctx).Model(&model.Shipment{}), scope).
-		Order("updated_at DESC").Limit(limit).Find(&ships)
-	for _, o := range ships {
-		candidates = append(candidates, activityCandidate{
-			ID: o.ID.String(), EntityType: "shipment", DocNo: o.ShipmentNo,
-			Status: o.Status, Stage: "logistics", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
-		})
-	}
-
-	var invs []model.Invoice
-	query.ApplyScope(s.db.WithContext(ctx).Model(&model.Invoice{}), scope).
-		Order("updated_at DESC").Limit(limit).Find(&invs)
-	for _, o := range invs {
-		corr := ""
-		if o.CorrelationID != nil {
-			corr = o.CorrelationID.String()
-		}
-		candidates = append(candidates, activityCandidate{
-			ID: o.ID.String(), EntityType: "invoice", DocNo: o.InvoiceNo,
-			Status: o.Status, Stage: "finance", CorrelationID: corr, OccurredAt: o.UpdatedAt,
-		})
-	}
-
-	fieldQ := s.db.WithContext(ctx).Model(&model.FieldDocument{})
-	if scope.BatchID != "" {
-		fieldQ = fieldQ.Where("batch_id = ?", scope.BatchID)
-	} else if scope.ProjectID != "" {
-		fieldQ = fieldQ.Where("project_id = ?", scope.ProjectID)
-	} else if scope.CorrelationID != "" {
-		fieldQ = fieldQ.Where("correlation_id = ?", scope.CorrelationID)
-	}
-	var fields []model.FieldDocument
-	fieldQ.Order("updated_at DESC").Limit(limit).Find(&fields)
-	for _, o := range fields {
-		stage := entityStage[o.ModuleType]
-		if stage == "" {
-			stage = o.ModuleType
-		}
-		candidates = append(candidates, activityCandidate{
-			ID: string(o.ID), EntityType: o.ModuleType, DocNo: o.FieldDocNo,
-			Status: o.Status, Stage: stage, CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
-		})
-	}
-
-	var events []model.TraceabilityEvent
-	evQ := s.db.WithContext(ctx).Model(&model.TraceabilityEvent{})
-	if scope.CorrelationID != "" {
-		evQ = evQ.Where("correlation_id = ?", scope.CorrelationID)
-	} else if scope.ProjectID != "" || scope.BatchID != "" {
-		evQ = evQ.Where(`correlation_id IN (
-			SELECT correlation_id FROM purchase_orders WHERE project_id = ? OR batch_id = ?
-			UNION SELECT correlation_id FROM production_orders WHERE project_id = ? OR batch_id = ?
-			UNION SELECT correlation_id FROM shipments WHERE project_id = ? OR batch_id = ?
-		)`, scope.ProjectID, scope.BatchID, scope.ProjectID, scope.BatchID, scope.ProjectID, scope.BatchID)
-	}
-	evQ.Order("occurred_at DESC").Limit(limit).Find(&events)
-	for _, ev := range events {
-		corr := ""
-		if ev.CorrelationID != nil {
-			corr = ev.CorrelationID.String()
-		}
-		stage := entityStage[ev.AggregateType]
-		candidates = append(candidates, activityCandidate{
-			ID: ev.ID.String(), EntityType: ev.AggregateType, DocNo: ev.EventType,
-			Status: ev.EventType, Stage: stage, CorrelationID: corr, OccurredAt: ev.OccurredAt,
-		})
+	// scoped 模式下若结果为空，回退到全局数据，确保驾驶舱始终能展示数据
+	if len(candidates) == 0 && (scope.ProjectID != "" || scope.BatchID != "" || scope.CorrelationID != "") {
+		candidates = s.collectActivityCandidates(ctx, query.Scope{}, limit, futureCutoff, pastCutoff)
 	}
 
 	sort.Slice(candidates, func(i, j int) bool {
@@ -217,26 +116,177 @@ func (s *Service) collectRecentActivities(ctx context.Context, scope query.Scope
 	return out
 }
 
+// collectActivityCandidates 抽出"获取候选活动"逻辑，便于在 scoped/全局两种模式下复用
+func (s *Service) collectActivityCandidates(ctx context.Context, scope query.Scope, limit int, futureCutoff, pastCutoff time.Time) []activityCandidate {
+	var candidates []activityCandidate
+
+	var pos []model.PurchaseOrder
+	query.ApplyScope(s.db.WithContext(ctx).Model(&model.PurchaseOrder{}), scope).
+		Where("updated_at <= ? AND updated_at >= ?", futureCutoff, pastCutoff).
+		Order("updated_at DESC").Limit(limit).Find(&pos)
+	for _, o := range pos {
+		candidates = append(candidates, activityCandidate{
+			ID: o.ID.String(), EntityType: "purchase_order", DocNo: o.PurchaseOrderNo,
+			Status: o.Status, Stage: "purchase", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
+		})
+	}
+
+	var mos []model.ProductionOrder
+	query.ApplyScope(s.db.WithContext(ctx).Model(&model.ProductionOrder{}), scope).
+		Where("updated_at <= ? AND updated_at >= ?", futureCutoff, pastCutoff).
+		Order("updated_at DESC").Limit(limit).Find(&mos)
+	for _, o := range mos {
+		candidates = append(candidates, activityCandidate{
+			ID: o.ID.String(), EntityType: "production_order", DocNo: o.ProductionOrderNo,
+			Status: o.Status, Stage: "production", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
+		})
+	}
+
+	var insps []model.QualityInspection
+	query.ApplyScope(s.db.WithContext(ctx).Model(&model.QualityInspection{}), scope).
+		Where("updated_at <= ? AND updated_at >= ?", futureCutoff, pastCutoff).
+		Order("updated_at DESC").Limit(limit).Find(&insps)
+	for _, o := range insps {
+		corr := ""
+		if o.CorrelationID != nil {
+			corr = o.CorrelationID.String()
+		}
+		candidates = append(candidates, activityCandidate{
+			ID: o.ID.String(), EntityType: "quality_inspection", DocNo: o.InspectionNo,
+			Status: o.Result, Stage: "quality", CorrelationID: corr, OccurredAt: o.UpdatedAt,
+		})
+	}
+
+	var outbounds []model.OutboundOrder
+	query.ApplyScope(s.db.WithContext(ctx).Model(&model.OutboundOrder{}), scope).
+		Where("updated_at <= ? AND updated_at >= ?", futureCutoff, pastCutoff).
+		Order("updated_at DESC").Limit(limit).Find(&outbounds)
+	for _, o := range outbounds {
+		candidates = append(candidates, activityCandidate{
+			ID: o.ID.String(), EntityType: "outbound_order", DocNo: o.OutboundOrderNo,
+			Status: o.Status, Stage: "warehouse", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
+		})
+	}
+
+	var ships []model.Shipment
+	query.ApplyScope(s.db.WithContext(ctx).Model(&model.Shipment{}), scope).
+		Where("updated_at <= ? AND updated_at >= ?", futureCutoff, pastCutoff).
+		Order("updated_at DESC").Limit(limit).Find(&ships)
+	for _, o := range ships {
+		candidates = append(candidates, activityCandidate{
+			ID: o.ID.String(), EntityType: "shipment", DocNo: o.ShipmentNo,
+			Status: o.Status, Stage: "logistics", CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
+		})
+	}
+
+	var invs []model.Invoice
+	query.ApplyScope(s.db.WithContext(ctx).Model(&model.Invoice{}), scope).
+		Where("updated_at <= ? AND updated_at >= ?", futureCutoff, pastCutoff).
+		Order("updated_at DESC").Limit(limit).Find(&invs)
+	for _, o := range invs {
+		corr := ""
+		if o.CorrelationID != nil {
+			corr = o.CorrelationID.String()
+		}
+		candidates = append(candidates, activityCandidate{
+			ID: o.ID.String(), EntityType: "invoice", DocNo: o.InvoiceNo,
+			Status: o.Status, Stage: "finance", CorrelationID: corr, OccurredAt: o.UpdatedAt,
+		})
+	}
+
+	fieldQ := s.db.WithContext(ctx).Model(&model.FieldDocument{})
+	if scope.BatchID != "" {
+		fieldQ = fieldQ.Where("batch_id = ?", scope.BatchID)
+	} else if scope.ProjectID != "" {
+		fieldQ = fieldQ.Where("project_id = ?", scope.ProjectID)
+	} else if scope.CorrelationID != "" {
+		fieldQ = fieldQ.Where("correlation_id = ?", scope.CorrelationID)
+	}
+	var fields []model.FieldDocument
+	fieldQ.Where("updated_at <= ? AND updated_at >= ?", futureCutoff, pastCutoff).
+		Order("updated_at DESC").Limit(limit).Find(&fields)
+	for _, o := range fields {
+		stage := entityStage[o.ModuleType]
+		if stage == "" {
+			stage = o.ModuleType
+		}
+		candidates = append(candidates, activityCandidate{
+			ID: string(o.ID), EntityType: o.ModuleType, DocNo: o.FieldDocNo,
+			Status: o.Status, Stage: stage, CorrelationID: o.CorrelationID.String(), OccurredAt: o.UpdatedAt,
+		})
+	}
+
+	var events []model.TraceabilityEvent
+	evQ := s.db.WithContext(ctx).Model(&model.TraceabilityEvent{})
+	if scope.CorrelationID != "" {
+		evQ = evQ.Where("correlation_id = ?", scope.CorrelationID)
+	} else if scope.ProjectID != "" || scope.BatchID != "" {
+		evQ = evQ.Where(`correlation_id IN (
+			SELECT correlation_id FROM purchase_orders WHERE project_id = ? OR batch_id = ?
+			UNION SELECT correlation_id FROM production_orders WHERE project_id = ? OR batch_id = ?
+			UNION SELECT correlation_id FROM shipments WHERE project_id = ? OR batch_id = ?
+		)`, scope.ProjectID, scope.BatchID, scope.ProjectID, scope.BatchID, scope.ProjectID, scope.BatchID)
+	}
+	evQ.Where("occurred_at <= ? AND occurred_at >= ?", futureCutoff, pastCutoff).
+		Order("occurred_at DESC").Limit(limit).Find(&events)
+	for _, ev := range events {
+		corr := ""
+		if ev.CorrelationID != nil {
+			corr = ev.CorrelationID.String()
+		}
+		stage := entityStage[ev.AggregateType]
+		candidates = append(candidates, activityCandidate{
+			ID: ev.ID.String(), EntityType: ev.AggregateType, DocNo: ev.EventType,
+			Status: ev.EventType, Stage: stage, CorrelationID: corr, OccurredAt: ev.OccurredAt,
+		})
+	}
+
+	return candidates
+}
+
 func (s *Service) collectRecentOrders(ctx context.Context, scope query.Scope, limit int) []RecentOrder {
 	if limit <= 0 {
 		limit = 5
 	}
-	type row struct {
-		ID            string
-		OrderNo       string
-		Type          string
-		Status        string
-		Amount        float64
-		CorrelationID string
-		CreatedAt     time.Time
+
+	// 过滤未来日期的脏数据
+	now := time.Now()
+	futureCutoff := now.Add(1 * time.Hour)
+	pastCutoff := now.AddDate(0, 0, -60) // 最近60天的订单
+
+	candidates := s.collectOrderCandidates(ctx, scope, limit, futureCutoff, pastCutoff)
+
+	// scoped 模式下若结果为空，回退到全局数据
+	if len(candidates) == 0 && (scope.ProjectID != "" || scope.BatchID != "" || scope.CorrelationID != "") {
+		candidates = s.collectOrderCandidates(ctx, query.Scope{}, limit, futureCutoff, pastCutoff)
 	}
-	var rows []row
+
+	sort.Slice(candidates, func(i, j int) bool {
+		return candidates[i].CreatedAt.After(candidates[j].CreatedAt)
+	})
+	if len(candidates) > limit {
+		candidates = candidates[:limit]
+	}
+
+	out := make([]RecentOrder, 0, len(candidates))
+	for _, r := range candidates {
+		out = append(out, RecentOrder{
+			ID: r.ID, OrderNo: r.OrderNo, Type: r.Type, Status: r.Status,
+			Amount: r.Amount, CorrelationID: r.CorrelationID, CreatedAt: r.CreatedAt,
+		})
+	}
+	return out
+}
+
+func (s *Service) collectOrderCandidates(ctx context.Context, scope query.Scope, limit int, futureCutoff, pastCutoff time.Time) []RecentOrder {
+	out := make([]RecentOrder, 0, limit)
 
 	var pos []model.PurchaseOrder
 	query.ApplyScope(s.db.WithContext(ctx).Model(&model.PurchaseOrder{}), scope).
+		Where("created_at <= ? AND created_at >= ?", futureCutoff, pastCutoff).
 		Order("created_at DESC").Limit(limit).Find(&pos)
 	for _, o := range pos {
-		rows = append(rows, row{
+		out = append(out, RecentOrder{
 			ID: o.ID.String(), OrderNo: o.PurchaseOrderNo, Type: "purchase", Status: o.Status,
 			Amount: o.TotalAmount, CorrelationID: o.CorrelationID.String(), CreatedAt: o.CreatedAt,
 		})
@@ -244,27 +294,14 @@ func (s *Service) collectRecentOrders(ctx context.Context, scope query.Scope, li
 
 	var mos []model.ProductionOrder
 	query.ApplyScope(s.db.WithContext(ctx).Model(&model.ProductionOrder{}), scope).
+		Where("created_at <= ? AND created_at >= ?", futureCutoff, pastCutoff).
 		Order("created_at DESC").Limit(limit).Find(&mos)
 	for _, o := range mos {
-		rows = append(rows, row{
+		out = append(out, RecentOrder{
 			ID: o.ID.String(), OrderNo: o.ProductionOrderNo, Type: "production", Status: o.Status,
 			Amount: 0, CorrelationID: o.CorrelationID.String(), CreatedAt: o.CreatedAt,
 		})
 	}
 
-	sort.Slice(rows, func(i, j int) bool {
-		return rows[i].CreatedAt.After(rows[j].CreatedAt)
-	})
-	if len(rows) > limit {
-		rows = rows[:limit]
-	}
-
-	out := make([]RecentOrder, 0, len(rows))
-	for _, r := range rows {
-		out = append(out, RecentOrder{
-			ID: r.ID, OrderNo: r.OrderNo, Type: r.Type, Status: r.Status,
-			Amount: r.Amount, CorrelationID: r.CorrelationID, CreatedAt: r.CreatedAt,
-		})
-	}
 	return out
 }

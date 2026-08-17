@@ -79,7 +79,7 @@ func loadProjects(db *sql.DB) []projectRow {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	var out []projectRow
 	i := 1
 	for rows.Next() {

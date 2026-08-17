@@ -968,7 +968,7 @@ func (s *SampleService) queryRaw(ctx context.Context, q string) ([]map[string]an
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	cols, err := rows.Columns()
 	if err != nil {
 		return nil, err

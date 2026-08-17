@@ -40,7 +40,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer rows.Close()
+	defer func() { _ = rows.Close() }()
 	fmt.Println("\nExisting bom_items rows for 6e01c793:")
 	for rows.Next() {
 		var id, cf, m3d sql.NullString

@@ -407,7 +407,7 @@ func (s *Service) buildAcceptanceData(ctx context.Context, docID model.ID) (map[
 	if err := s.db.WithContext(ctx).First(&doc, "id = ? AND module_type = ?", docID, "acceptance").Error; err != nil {
 		return nil, err
 	}
-	_ = doc.AfterFind()
+	_ = doc.AfterFind(nil)
 	statusLabel := map[string]string{
 		"draft": "草稿", "submitted": "已提交", "confirmed": "已确认",
 		"completed": "已完成", "cancelled": "已取消", "passed": "验收通过", "pending": "待验收",

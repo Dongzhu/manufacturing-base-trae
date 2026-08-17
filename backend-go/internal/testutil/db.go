@@ -62,6 +62,8 @@ func NewTestDB(t *testing.T) *gorm.DB {
 		&model.Payment{},
 		&model.CashReceipt{},
 		&model.CashReceiptWriteOff{},
+		&model.GoodsSettlement{},
+		&model.ProjectSettlement{},
 		&model.SystemSetting{},
 		// warehouse service models
 		&model.Warehouse{},
@@ -154,6 +156,15 @@ func NewTestDB(t *testing.T) *gorm.DB {
 		&model.ModelVersion{},
 		&model.ModelTag{},
 		&model.BOMItemModel{},
+		// v4.7+: equipment / process / oauth / sso (覆盖率提升)
+		&model.Equipment{},
+		&model.EquipmentMaintenanceLog{},
+		&model.EquipmentStatusHistory{},
+		&model.Process{},
+		&model.ProcessStep{},
+		&model.OAuthProvider{},
+		&model.OAuthBinding{},
+		&model.SSOConfig{},
 	); err != nil {
 		t.Fatalf("failed to migrate: %v", err)
 	}

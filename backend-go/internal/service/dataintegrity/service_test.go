@@ -513,7 +513,8 @@ func TestCheckOrphanRecords_Pass(t *testing.T) {
 	bomID := model.NewUUID()
 	poID := model.NewUUID()
 	prodOrderID := model.NewUUID()
-	if err := db.Create(&model.BOM{ID: bomID, BomNo: "BOM001", ProductID: model.NewUUID()}).Error; err != nil {
+	prodID := model.NewUUID()
+	if err := db.Create(&model.BOM{ID: bomID, BomNo: "BOM001", ProductID: &prodID}).Error; err != nil {
 		t.Fatalf("create bom: %v", err)
 	}
 	if err := db.Create(&model.BOMItem{
